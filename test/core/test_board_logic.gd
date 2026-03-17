@@ -62,7 +62,7 @@ func test_turn_does_not_switch_after_invalid_move() -> void:
 # --- Активная доска ---
 
 func test_active_board_changes_after_move() -> void:
-	game.make_move(FREE_CHOICE, 3)  # ходим в клетку 3 → активная доска станет 3
+	game.make_move(0, 3)  # P1 на доску 0, клетку 3 → active_board станет 3
 	assert_eq(game.active_board, 3, "После хода в клетку 3 активная доска = 3")
 
 func test_free_choice_when_sent_to_won_board() -> void:
@@ -125,7 +125,7 @@ func test_no_meta_win_without_three_in_row() -> void:
 # --- Валидные ходы ---
 
 func test_get_valid_moves_respects_active_board() -> void:
-	game.make_move(FREE_CHOICE, 2)  # P1 в клетку 2 → активная доска = 2
+	game.make_move(0, 2)  # P1 на доску 0, клетку 2 → active_board станет 2
 	var moves: Array = game.get_valid_moves()
 	for move: Vector2i in moves:
 		assert_eq(move.x, 2, "Все валидные ходы должны быть на активной доске 2")
