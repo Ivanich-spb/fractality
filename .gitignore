@@ -1,0 +1,17 @@
+# Godot 4
+.godot/
+*.translation
+
+# Export
+/export/
+*.apk
+*.aab
+*.ipa
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
