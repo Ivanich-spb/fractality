@@ -1,0 +1,161 @@
+extends GutTest
+
+## Тесты для GameState — RED фаза TDD
+## GameState оборачивает BoardLogic, управляет режимами игры и эмитит сигналы
+
+var GameState = load("res://scripts/core/game_state.gd")
+var state: Node
+
+const EMPTY   := 0
+const PLAYER1 := 1
+const PLAYER2 := 2
+
+
+func before_each() -> void:
+	state = GameState.new()
+	add_child(state)
+
+
+func after_each() -> void:
+	state.queue_free()
+
+
+# --- Начальное состояние ---
+
+func test_initial_mode_is_pvp() -> void:
+	assert_eq(state.mode, GameState.Mode.PVP, "По умолчанию режим PVP")
+
+func test_initial_state_is_waiting() -> void:
+	assert_eq(state.game_active, false, "Игра не начата по умолчанию")
+
+func test_start_game_sets_active() -> void:
+	state.start_game()
+	assert_true(state.game_active, "После start_game игра активна")
+
+func test_start_game_resets_board() -> void:
+	state.start_game()
+	state.make_move(0, 0)
+	state.start_game()
+	assert_eq(state.current_player, PLAYER1, "После повторного start_game ход снова у P1")
+
+
+# --- Ходы и переключение хода ---
+
+func test_make_move_switches_turn() -> void:
+	state.start_game()
+	state.make_move(0, 0)
+	assert_eq(state.current_player, PLAYER2, "После хода P1 ходит P2")
+
+func test_make_move_invalid_does_not_switch_turn() -> void:
+	state.start_game()
+	state.make_move(0, 0)   # P1 → active_board = 0
+	state.make_move(5, 0)   # P2 пытается ходить на неактивную доску 5
+	assert_eq(state.current_player, PLAYER2, "Невалидный ход не переключает ход")
+
+func test_cannot_move_when_game_not_active() -> void:
+	var result: bool = state.make_move(0, 0)
+	assert_false(result, "Нельзя ходить если игра не начата")
+
+
+# --- Сигналы ---
+
+func test_signal_move_made_emitted_on_valid_move() -> void:
+	state.start_game()
+	watch_signals(state)
+	state.make_move(0, 0)
+	assert_signal_emitted(state, "move_made", "Сигнал move_made эмитируется при валидном ходе")
+
+func test_signal_move_made_not_emitted_on_invalid_move() -> void:
+	state.start_game()
+	state.make_move(0, 0)   # P1 → active_board = 0
+	watch_signals(state)
+	state.make_move(5, 5)   # P2 на неактивную доску
+	assert_signal_not_emitted(state, "move_made", "Сигнал move_made не эмитируется при невалидном ходе")
+
+func test_signal_move_made_has_correct_args() -> void:
+	state.start_game()
+	watch_signals(state)
+	state.make_move(0, 4)
+	assert_signal_emitted_with_args(state, "move_made", [0, 4, PLAYER1],
+		"move_made передаёт (board_idx, cell_idx, player)")
+
+func test_signal_board_won_emitted_when_small_board_won() -> void:
+	state.start_game()
+	watch_signals(state)
+	_make_player1_win_board(state, 0)
+	assert_signal_emitted(state, "board_won", "Сигнал board_won эмитируется при победе на малой доске")
+
+func test_signal_turn_changed_emitted_after_move() -> void:
+	state.start_game()
+	watch_signals(state)
+	state.make_move(0, 0)
+	assert_signal_emitted(state, "turn_changed", "Сигнал turn_changed эмитируется после хода")
+
+func test_signal_turn_changed_has_correct_player() -> void:
+	state.start_game()
+	watch_signals(state)
+	state.make_move(0, 0)
+	assert_signal_emitted_with_args(state, "turn_changed", [PLAYER2],
+		"turn_changed передаёт нового текущего игрока")
+
+func test_signal_active_board_changed_emitted() -> void:
+	state.start_game()
+	watch_signals(state)
+	state.make_move(0, 3)
+	assert_signal_emitted(state, "active_board_changed",
+		"Сигнал active_board_changed эмитируется после хода")
+
+func test_signal_game_won_emitted() -> void:
+	state.start_game()
+	watch_signals(state)
+	_make_player1_win_meta(state)
+	assert_signal_emitted(state, "game_won", "Сигнал game_won эмитируется при победе в партии")
+
+func test_signal_game_won_has_correct_player() -> void:
+	state.start_game()
+	watch_signals(state)
+	_make_player1_win_meta(state)
+	assert_signal_emitted_with_args(state, "game_won", [PLAYER1],
+		"game_won передаёт победителя")
+
+
+# --- Доступ к состоянию ---
+
+func test_active_board_matches_board_logic() -> void:
+	state.start_game()
+	state.make_move(0, 5)
+	assert_eq(state.active_board, 5, "active_board отражает состояние BoardLogic")
+
+func test_new_game_clears_game_won() -> void:
+	state.start_game()
+	_make_player1_win_meta(state)
+	state.start_game()
+	assert_false(state.game_active == false and state.game_won_by != EMPTY,
+		"После новой игры победитель сброшен")
+
+
+# --- Вспомогательные ---
+
+## Игрок 1 выигрывает малую доску 0: ходы по строке 0-1-2
+## Чередование: P1 (0,0) P2 (0,x) P1 (0,1) P2 (0,x) P1 (0,2)
+func _make_player1_win_board(s: Node, board_idx: int) -> void:
+	# P1 ставит в клетки 0,1,2 — P2 отправляется в клетки 0,1,2 тех же досок
+	# Проще напрямую патчить через board и затем сделать ход
+	s.board.small_boards[board_idx][0] = PLAYER1
+	s.board.small_boards[board_idx][1] = PLAYER1
+	# Делаем финальный ход через make_move чтобы сработали сигналы
+	s.board.active_board = board_idx
+	s.board.current_player = PLAYER1
+	s.make_move(board_idx, 2)
+
+## Игрок 1 выигрывает мета-доску: выигрывает доски 0,1,2 (верхняя строка)
+func _make_player1_win_meta(s: Node) -> void:
+	# Патчим board_winners напрямую, затем делаем финальный ход
+	s.board.board_winners[0] = PLAYER1
+	s.board.board_winners[1] = PLAYER1
+	# Выигрываем доску 2 через make_move чтобы сработали сигналы
+	s.board.small_boards[2][0] = PLAYER1
+	s.board.small_boards[2][1] = PLAYER1
+	s.board.active_board = 2
+	s.board.current_player = PLAYER1
+	s.make_move(2, 2)
