@@ -169,9 +169,9 @@ func _is_board_finished(board_idx: int) -> bool:
 
 func _check_win_in_cells(cells: Array) -> int:
 	for line in WIN_LINES:
-		var a := cells[line[0]]
-		var b := cells[line[1]]
-		var c := cells[line[2]]
+		var a: int = cells[line[0]]
+		var b: int = cells[line[1]]
+		var c: int = cells[line[2]]
 		if a != EMPTY and a == b and b == c:
 			return a
 	return EMPTY
