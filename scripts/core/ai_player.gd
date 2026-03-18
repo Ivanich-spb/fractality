@@ -91,7 +91,7 @@ func _minimax(board: BoardLogic, depth: int, alpha: int, beta: int,
 
 
 ## Эвристическая оценка позиции для AI игрока.
-## Считает количество выигранных досок и потенциальных линий.
+## Считает выигранные доски, 2-в-ряд угрозы, потенциальные линии.
 func _evaluate(board: BoardLogic, ai_player: int) -> int:
 	var opponent: int = BoardLogic.PLAYER2 if ai_player == BoardLogic.PLAYER1 else BoardLogic.PLAYER1
 	var score: int = 0
@@ -104,11 +104,34 @@ func _evaluate(board: BoardLogic, ai_player: int) -> int:
 		elif winner == opponent:
 			score -= 10
 
+	# Штраф/бонус за 2-в-ряд на малых досках (важно для тактики)
+	for b: int in 9:
+		if board.board_winners[b] != BoardLogic.EMPTY:
+			continue  # доска уже завершена
+		score += _count_two_in_row(board.small_boards[b], ai_player) * 4
+		score -= _count_two_in_row(board.small_boards[b], opponent) * 4
+
 	# Очки за потенциальные линии на мета-доске
 	score += _count_potential_lines(board.board_winners, ai_player) * 3
 	score -= _count_potential_lines(board.board_winners, opponent) * 3
 
 	return score
+
+
+## Считает количество линий где у игрока ровно 2 фигуры и третья клетка пуста.
+func _count_two_in_row(cells: Array, player: int) -> int:
+	var count: int = 0
+	for line: Array in BoardLogic.WIN_LINES:
+		var player_count: int = 0
+		var empty_count: int = 0
+		for idx: int in line:
+			if cells[idx] == player:
+				player_count += 1
+			elif cells[idx] == BoardLogic.EMPTY:
+				empty_count += 1
+		if player_count == 2 and empty_count == 1:
+			count += 1
+	return count
 
 
 ## Считает линии где есть хотя бы одна фигура и нет чужих.
