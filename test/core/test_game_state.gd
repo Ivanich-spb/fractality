@@ -76,8 +76,7 @@ func test_signal_move_made_has_correct_args() -> void:
 	state.start_game()
 	watch_signals(state)
 	state.make_move(0, 4)
-	assert_signal_emitted_with_args(state, "move_made", [0, 4, PLAYER1],
-		"move_made передаёт (board_idx, cell_idx, player)")
+	assert_signal_emitted_with_parameters(state, "move_made", [0, 4, PLAYER1])
 
 func test_signal_board_won_emitted_when_small_board_won() -> void:
 	state.start_game()
@@ -95,8 +94,7 @@ func test_signal_turn_changed_has_correct_player() -> void:
 	state.start_game()
 	watch_signals(state)
 	state.make_move(0, 0)
-	assert_signal_emitted_with_args(state, "turn_changed", [PLAYER2],
-		"turn_changed передаёт нового текущего игрока")
+	assert_signal_emitted_with_parameters(state, "turn_changed", [PLAYER2])
 
 func test_signal_active_board_changed_emitted() -> void:
 	state.start_game()
@@ -115,8 +113,7 @@ func test_signal_game_won_has_correct_player() -> void:
 	state.start_game()
 	watch_signals(state)
 	_make_player1_win_meta(state)
-	assert_signal_emitted_with_args(state, "game_won", [PLAYER1],
-		"game_won передаёт победителя")
+	assert_signal_emitted_with_parameters(state, "game_won", [PLAYER1])
 
 
 # --- Доступ к состоянию ---
