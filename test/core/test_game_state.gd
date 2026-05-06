@@ -17,7 +17,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
-	state.queue_free()
+	state.free()
 
 
 # --- Начальное состояние ---
