@@ -1,0 +1,81 @@
+class_name MetaBoard
+extends GridContainer
+
+## Визуальная мета-доска 3x3 из девяти малых досок.
+
+signal cell_selected(board_idx: int, cell_idx: int)
+
+const EMPTY := 0
+const FREE_CHOICE := -1
+const BoardScene := preload("res://scenes/game/board.tscn")
+
+var boards: Array[PanelContainer] = []
+
+
+func _ready() -> void:
+	columns = 3
+	add_theme_constant_override("h_separation", 6)
+	add_theme_constant_override("v_separation", 6)
+	_ensure_boards()
+
+
+func reset_meta_board() -> void:
+	_ensure_boards()
+	for board: PanelContainer in boards:
+		board.reset_board()
+
+
+func refresh_from_game_state(game_state: Node) -> void:
+	_ensure_boards()
+	var logic = game_state.board
+	for board_idx: int in 9:
+		var board: PanelContainer = boards[board_idx]
+		for cell_idx: int in 9:
+			board.set_cell_owner(cell_idx, logic.small_boards[board_idx][cell_idx])
+		board.mark_winner(logic.board_winners[board_idx])
+		board.set_active_highlight(_should_highlight_board(logic, board_idx, game_state.game_active))
+
+
+func update_cell(board_idx: int, cell_idx: int, player: int) -> void:
+	_ensure_boards()
+	boards[board_idx].set_cell_owner(cell_idx, player)
+
+
+func mark_board_winner(board_idx: int, player: int) -> void:
+	_ensure_boards()
+	boards[board_idx].mark_winner(player)
+
+
+func get_board(board_idx: int) -> PanelContainer:
+	_ensure_boards()
+	return boards[board_idx]
+
+
+func _ensure_boards() -> void:
+	if boards.size() == 9:
+		return
+
+	for i: int in 9:
+		var board: PanelContainer = BoardScene.instantiate()
+		board.setup(i)
+		board.cell_selected.connect(_on_board_cell_selected)
+		boards.append(board)
+		add_child(board)
+
+
+func _on_board_cell_selected(board_idx: int, cell_idx: int) -> void:
+	cell_selected.emit(board_idx, cell_idx)
+
+
+func _should_highlight_board(logic, board_idx: int, game_active: bool) -> bool:
+	if not game_active:
+		return false
+	if logic.active_board == FREE_CHOICE:
+		return not _is_board_finished(logic, board_idx)
+	return logic.active_board == board_idx
+
+
+func _is_board_finished(logic, board_idx: int) -> bool:
+	if logic.board_winners[board_idx] != EMPTY:
+		return true
+	return logic.is_board_full(board_idx)

@@ -115,6 +115,16 @@ func test_signal_game_won_has_correct_player() -> void:
 	_make_player1_win_meta(state)
 	assert_signal_emitted_with_parameters(state, "game_won", [PLAYER1])
 
+func test_signal_game_draw_emitted_when_no_moves_left() -> void:
+	state.start_game()
+	_prepare_final_draw_move(state)
+	watch_signals(state)
+
+	state.make_move(8, 8)
+
+	assert_false(state.game_active, "После полной мета-доски партия завершается")
+	assert_signal_emitted(state, "game_draw", "Сигнал game_draw эмитируется при ничьей")
+
 
 # --- Доступ к состоянию ---
 
@@ -156,3 +166,20 @@ func _make_player1_win_meta(s: Node) -> void:
 	s.board.active_board = 2
 	s.board.current_player = PLAYER1
 	s.make_move(2, 2)
+
+func _prepare_final_draw_move(s: Node) -> void:
+	var draw_state: Array = [PLAYER1, PLAYER2, PLAYER1,
+							 PLAYER1, PLAYER2, PLAYER2,
+							 PLAYER2, PLAYER1, PLAYER1]
+	for board_idx: int in 8:
+		for cell_idx: int in 9:
+			s.board.small_boards[board_idx][cell_idx] = draw_state[cell_idx]
+
+	var almost_draw: Array = [PLAYER1, PLAYER2, PLAYER1,
+							  PLAYER1, PLAYER2, PLAYER2,
+							  PLAYER2, PLAYER1, EMPTY]
+	for cell_idx: int in 9:
+		s.board.small_boards[8][cell_idx] = almost_draw[cell_idx]
+
+	s.board.active_board = 8
+	s.board.current_player = PLAYER1

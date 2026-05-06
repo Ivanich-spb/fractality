@@ -66,6 +66,11 @@ func make_move(board_idx: int, cell_idx: int) -> bool:
 	if board.active_board != prev_active:
 		emit_signal("active_board_changed", board.active_board)
 
+	if board.get_valid_moves().is_empty():
+		game_active = false
+		emit_signal("game_draw")
+		return true
+
 	emit_signal("turn_changed", board.current_player)
 
 	return true

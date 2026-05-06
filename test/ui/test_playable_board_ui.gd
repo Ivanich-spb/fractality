@@ -1,0 +1,99 @@
+extends GutTest
+
+## UI smoke-тесты Phase 1.
+## Проверяют контракт контроллеров без визуального pixel-perfect сравнения.
+
+var Cell = load("res://scripts/ui/cell.gd")
+var Board = load("res://scripts/ui/board.gd")
+var GameScreen = load("res://scripts/ui/game_screen.gd")
+
+const PLAYER1 := 1
+const PLAYER2 := 2
+
+var created_nodes: Array[Node] = []
+
+
+func after_each() -> void:
+	for node: Node in created_nodes:
+		if is_instance_valid(node):
+			node.free()
+	created_nodes.clear()
+
+
+func test_cell_click_emits_board_and_cell_indices() -> void:
+	var cell: Button = Cell.new()
+	_track_child(cell)
+	cell.setup(2, 7)
+	watch_signals(cell)
+
+	var accepted: bool = cell.try_select()
+
+	assert_true(accepted, "Пустая клетка принимает выбор")
+	assert_signal_emitted_with_parameters(cell, "cell_selected", [2, 7])
+
+
+func test_occupied_cell_blocks_click() -> void:
+	var cell: Button = Cell.new()
+	_track_child(cell)
+	cell.setup(0, 4)
+	cell.set_cell_owner(PLAYER1)
+	watch_signals(cell)
+
+	var accepted: bool = cell.try_select()
+
+	assert_false(accepted, "Занятая клетка не принимает повторный выбор")
+	assert_signal_not_emitted(cell, "cell_selected")
+	assert_true(cell.disabled, "Занятая клетка выключается для ввода")
+
+
+func test_board_active_highlight_can_be_toggled() -> void:
+	var board: Control = Board.new()
+	_track_child(board)
+	board.setup(4)
+
+	board.set_active_highlight(true)
+	assert_true(board.is_active_highlighted(), "Активная доска подсвечена")
+
+	board.set_active_highlight(false)
+	assert_false(board.is_active_highlighted(), "Неактивная доска без подсветки")
+
+
+func test_won_board_marks_winner() -> void:
+	var board: Control = Board.new()
+	_track_child(board)
+	board.setup(1)
+
+	board.mark_winner(PLAYER2)
+
+	assert_eq(board.winner_player, PLAYER2, "Доска хранит победителя")
+	assert_true(board.has_winner_badge(), "Победитель виден в бейдже доски")
+
+
+func test_game_screen_cell_click_makes_move() -> void:
+	var screen: Control = GameScreen.new()
+	_track_child(screen)
+	await wait_process_frames(1)
+
+	var accepted: bool = screen.handle_cell_selected(0, 0)
+
+	assert_true(accepted, "GameScreen прокидывает клик в GameState")
+	assert_eq(screen.game_state.board.small_boards[0][0], PLAYER1, "Клетка занята игроком 1")
+	assert_eq(screen.game_state.current_player, PLAYER2, "После хода очередь переходит к игроку 2")
+
+
+func test_game_screen_restart_resets_match() -> void:
+	var screen: Control = GameScreen.new()
+	_track_child(screen)
+	await wait_process_frames(1)
+	screen.handle_cell_selected(0, 0)
+
+	screen.restart_game()
+
+	assert_eq(screen.game_state.current_player, PLAYER1, "Restart возвращает ход игроку 1")
+	assert_eq(screen.game_state.board.small_boards[0][0], 0, "Restart очищает клетки")
+	assert_true(screen.game_state.game_active, "После restart партия сразу активна")
+
+
+func _track_child(node: Node) -> void:
+	add_child(node)
+	created_nodes.append(node)
