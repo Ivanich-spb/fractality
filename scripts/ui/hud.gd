@@ -4,14 +4,18 @@ extends PanelContainer
 ## Компактный HUD партии: ход, активная доска, статус и restart.
 
 signal restart_requested()
+signal ability_requested()
 
 const PLAYER1 := 1
 const PLAYER2 := 2
 const FREE_CHOICE := -1
 
 var _turn_label: Label
+var _fighter_label: Label
 var _active_board_label: Label
 var _status_label: Label
+var _ability_button: Button
+var _ability_status_label: Label
 var _restart_button: Button
 
 
@@ -25,12 +29,44 @@ func update_turn(player: int) -> void:
 	_turn_label.text = "Ход: %s" % _player_label(player)
 
 
+func update_character(character) -> void:
+	_ensure_layout()
+	if character == null:
+		_fighter_label.text = "Боец: ?"
+		return
+
+	_fighter_label.text = "Боец: %s" % character.display_name
+	_fighter_label.add_theme_color_override("font_color", character.color)
+
+
 func update_active_board(active_board: int) -> void:
 	_ensure_layout()
 	if active_board == FREE_CHOICE:
 		_active_board_label.text = "Доска: любая"
 	else:
 		_active_board_label.text = "Доска: %d" % (active_board + 1)
+
+
+func update_ability(character, can_use: bool, targeting: bool) -> void:
+	_ensure_layout()
+	var ability_label := "Ability"
+	if character != null:
+		ability_label = _ability_label(character.ability_id)
+
+	_ability_button.text = ability_label
+	_ability_button.disabled = not can_use or targeting
+
+	if targeting:
+		_ability_status_label.text = "Выбери доску"
+	elif can_use:
+		_ability_status_label.text = "Ability готова"
+	else:
+		_ability_status_label.text = "Ability использована"
+
+
+func show_ability_result(message: String) -> void:
+	_ensure_layout()
+	_ability_status_label.text = message
 
 
 func show_winner(player: int) -> void:
@@ -73,12 +109,24 @@ func _ensure_layout() -> void:
 	_turn_label = _make_label("Ход: X")
 	row.add_child(_turn_label)
 
+	_fighter_label = _make_label("Боец: ?")
+	row.add_child(_fighter_label)
+
 	_active_board_label = _make_label("Доска: любая")
 	row.add_child(_active_board_label)
 
 	_status_label = _make_label("Игра идёт")
 	_status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(_status_label)
+
+	_ability_status_label = _make_label("Ability готова")
+	row.add_child(_ability_status_label)
+
+	_ability_button = Button.new()
+	_ability_button.text = "Ability"
+	_ability_button.focus_mode = Control.FOCUS_NONE
+	_ability_button.pressed.connect(_on_ability_pressed)
+	row.add_child(_ability_button)
 
 	_restart_button = Button.new()
 	_restart_button.text = "Restart"
@@ -99,6 +147,10 @@ func _on_restart_pressed() -> void:
 	restart_requested.emit()
 
 
+func _on_ability_pressed() -> void:
+	ability_requested.emit()
+
+
 func _player_label(player: int) -> String:
 	match player:
 		PLAYER1:
@@ -107,3 +159,13 @@ func _player_label(player: int) -> String:
 			return "O"
 		_:
 			return "?"
+
+
+func _ability_label(ability_id: String) -> String:
+	match ability_id:
+		"redirect_target_board":
+			return "Spear"
+		"freeze_board":
+			return "Freeze"
+		_:
+			return "Ability"

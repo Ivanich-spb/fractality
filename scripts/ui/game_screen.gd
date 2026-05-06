@@ -11,6 +11,7 @@ const HUDScene := preload("res://scenes/ui/hud.tscn")
 var game_state: Node
 var meta_board: GridContainer
 var hud: PanelContainer
+var ability_targeting: bool = false
 
 
 func _ready() -> void:
@@ -27,12 +28,34 @@ func start_new_game() -> void:
 
 
 func restart_game() -> void:
+	ability_targeting = false
 	start_new_game()
 
 
 func handle_cell_selected(board_idx: int, cell_idx: int) -> bool:
 	_ensure_game_state()
+	if ability_targeting:
+		var ability_accepted: bool = game_state.use_ability(board_idx)
+		if ability_accepted:
+			ability_targeting = false
+			_refresh_ui()
+		return ability_accepted
+
 	return game_state.make_move(board_idx, cell_idx)
+
+
+func enter_ability_targeting() -> bool:
+	_ensure_game_state()
+	if not game_state.can_current_player_use_ability():
+		return false
+
+	ability_targeting = true
+	_refresh_ui()
+	return true
+
+
+func is_ability_targeting() -> bool:
+	return ability_targeting
 
 
 func _ensure_layout() -> void:
@@ -56,6 +79,7 @@ func _ensure_layout() -> void:
 
 	hud = HUDScene.instantiate()
 	hud.restart_requested.connect(restart_game)
+	hud.ability_requested.connect(enter_ability_targeting)
 	layout.add_child(hud)
 
 	var board_wrap := CenterContainer.new()
@@ -88,12 +112,19 @@ func _connect_game_state_signals() -> void:
 		game_state.active_board_changed.connect(_on_active_board_changed)
 	if not game_state.turn_changed.is_connected(_on_turn_changed):
 		game_state.turn_changed.connect(_on_turn_changed)
+	if not game_state.ability_used.is_connected(_on_ability_used):
+		game_state.ability_used.connect(_on_ability_used)
+	if not game_state.ability_state_changed.is_connected(_on_ability_state_changed):
+		game_state.ability_state_changed.connect(_on_ability_state_changed)
 
 
 func _refresh_ui() -> void:
 	meta_board.refresh_from_game_state(game_state)
 	hud.update_turn(game_state.current_player)
+	hud.update_character(game_state.get_current_character())
 	hud.update_active_board(game_state.active_board)
+	hud.update_ability(game_state.get_current_character(),
+		game_state.can_current_player_use_ability(), ability_targeting)
 	if game_state.game_active:
 		hud.reset_status()
 	elif game_state.game_won_by != BoardLogic.EMPTY:
@@ -109,11 +140,13 @@ func _on_board_won(_board_idx: int, _player: int) -> void:
 
 
 func _on_game_won(player: int) -> void:
+	ability_targeting = false
 	_refresh_ui()
 	hud.show_winner(player)
 
 
 func _on_game_draw() -> void:
+	ability_targeting = false
 	_refresh_ui()
 	hud.show_draw()
 
@@ -124,3 +157,21 @@ func _on_active_board_changed(_board_idx: int) -> void:
 
 func _on_turn_changed(_player: int) -> void:
 	_refresh_ui()
+
+
+func _on_ability_used(_player: int, ability_id: String, target_board_idx: int) -> void:
+	hud.show_ability_result("%s: доска %d" % [_ability_label(ability_id), target_board_idx + 1])
+
+
+func _on_ability_state_changed() -> void:
+	_refresh_ui()
+
+
+func _ability_label(ability_id: String) -> String:
+	match ability_id:
+		"redirect_target_board":
+			return "Spear"
+		"freeze_board":
+			return "Freeze"
+		_:
+			return "Ability"
