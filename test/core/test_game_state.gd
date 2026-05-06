@@ -141,6 +141,58 @@ func test_new_game_clears_game_won() -> void:
 		"После новой игры победитель сброшен")
 
 
+# --- Способности ---
+
+func test_current_player_can_use_ability_at_match_start() -> void:
+	state.start_game()
+	assert_true(state.can_current_player_use_ability(), "Игрок может использовать ability в начале матча")
+
+func test_ability_cannot_be_used_twice() -> void:
+	state.start_game()
+
+	assert_true(state.use_ability(4), "Первое использование ability проходит")
+	assert_false(state.can_current_player_use_ability(), "Повторное использование ability запрещено")
+	assert_false(state.use_ability(5), "Повторный вызов use_ability возвращает false")
+
+func test_freeze_blocks_move_and_clears_after_valid_move() -> void:
+	state.start_game()
+	state.board.current_player = PLAYER2
+	state.use_ability(3)
+	state.board.current_player = PLAYER1
+	state.board.active_board = BoardLogic.FREE_CHOICE
+
+	assert_true(state.is_board_frozen_for_player(PLAYER1, 3))
+	assert_false(state.make_move(3, 0), "Нельзя сходить на замороженную доску")
+
+	assert_true(state.make_move(4, 0), "Валидный ход на другую доску проходит")
+	assert_false(state.is_board_frozen_for_player(PLAYER1, 3),
+		"Заморозка снимается после валидного хода")
+
+func test_redirect_overrides_active_board_after_move() -> void:
+	state.start_game()
+	state.use_ability(4)
+
+	state.make_move(0, 0)
+
+	assert_eq(state.active_board, 4, "Redirect меняет доску для противника после обычного хода")
+
+func test_start_game_resets_ability_state() -> void:
+	state.start_game()
+	state.use_ability(4)
+	state.start_game()
+
+	assert_true(state.can_current_player_use_ability(), "Новая партия возвращает ability")
+
+func test_signal_ability_used_emitted() -> void:
+	state.start_game()
+	watch_signals(state)
+
+	state.use_ability(4)
+
+	assert_signal_emitted_with_parameters(state, "ability_used",
+		[PLAYER1, "redirect_target_board", 4])
+
+
 # --- Вспомогательные ---
 
 ## Игрок 1 выигрывает малую доску 0: ходы по строке 0-1-2

@@ -94,6 +94,22 @@ func test_game_screen_restart_resets_match() -> void:
 	assert_true(screen.game_state.game_active, "После restart партия сразу активна")
 
 
+func test_game_screen_ability_mode_targets_board_without_making_move() -> void:
+	var screen: Control = GameScreen.new()
+	_track_child(screen)
+	await wait_process_frames(1)
+
+	screen.enter_ability_targeting()
+	var accepted: bool = screen.handle_cell_selected(4, 7)
+
+	assert_true(accepted, "Клик в ability mode применяет способность")
+	assert_eq(screen.game_state.board.small_boards[4][7], 0,
+		"Ability targeting не ставит символ в клетку")
+	assert_eq(screen.game_state.current_player, PLAYER1,
+		"После выбора цели ability игрок всё ещё делает обычный ход")
+	assert_false(screen.is_ability_targeting(), "После успешного выбора цель ability mode выключается")
+
+
 func _track_child(node: Node) -> void:
 	add_child(node)
 	created_nodes.append(node)
