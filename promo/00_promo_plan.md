@@ -19,10 +19,10 @@
 ## Большие шаги
 
 1. **Сейчас: аккаунты и инфраструктура**
-   - Зарегистрировать/оформить itch.io.
+   - Зарегистрировать/оформить itch.io: `https://ivanich-spb.itch.io`.
    - Создать Draft-страницу игры.
    - Подготовить Reddit-аккаунт и начать участие без ссылок.
-   - Собрать promo kit folder.
+   - Собрать promo kit folder: `promo/assets`.
 
 2. **До MVP: прогрев и материалы**
    - Публиковать процесс, GIF и dev-notes без прямой продажи.
@@ -58,3 +58,15 @@
 - `05_release_prep.md`
 - `06_release_day.md`
 - `07_post_release.md`
+
+## Promo Assets
+
+- `assets/README.md` - карта промо-набора.
+- `assets/profile_copy.md` - профиль itch.io, bio, pitch и dev bio.
+- `assets/itch_game_page_copy.md` - черновик страницы игры.
+- `assets/reddit_warmup_copy.md` - тексты для Reddit без спама.
+- `assets/social_posts.md` - короткие посты для Bluesky/X.
+- `assets/imagegen_prompts.md` - промпты для cover, avatar, screenshots и GIF references.
+- `assets/source_notes.md` - учет источников, лицензий и AI disclosure.
+- `assets/checklist.md` - что должно быть готово до Draft/MVP/Public.
+- `assets/avatars/` - временные SVG-аватарки для профилей и плейсхолдеров.

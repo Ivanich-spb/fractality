@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">Fractality ember cat avatar</title>
+  <desc id="desc">Original warm cat fighter emblem with a fractal board motif.</desc>
+  <defs>
+    <radialGradient id="bg" cx="52%" cy="36%" r="72%">
+      <stop offset="0%" stop-color="#4a251b"/>
+      <stop offset="58%" stop-color="#17151a"/>
+      <stop offset="100%" stop-color="#07080c"/>
+    </radialGradient>
+    <linearGradient id="ember" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#ffe0a6"/>
+      <stop offset="45%" stop-color="#ff9f43"/>
+      <stop offset="100%" stop-color="#db3e2f"/>
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="9" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" rx="220" fill="url(#bg)"/>
+  <g opacity=".22" stroke="#ffb35a" stroke-width="18" fill="none">
+    <path d="M248 246h528M248 402h528M248 558h528M248 714h528"/>
+    <path d="M326 168v624M482 168v624M638 168v624"/>
+  </g>
+  <path d="M176 715c34-148 107-249 180-312l-24-184 146 102c20-5 41-8 64-8 22 0 43 3 64 8l146-102-24 184c73 63 146 164 180 312-74 84-182 128-366 128S250 799 176 715Z" fill="#101014" stroke="url(#ember)" stroke-width="34" stroke-linejoin="round"/>
+  <path d="M340 518c58-34 125-51 202-51s144 17 202 51c-24 88-87 148-202 148s-178-60-202-148Z" fill="#2a1512"/>
+  <path d="M366 520c44-24 102-36 176-36s132 12 176 36" fill="none" stroke="#ffd48c" stroke-width="22" stroke-linecap="round"/>
+  <path d="M360 588h124M600 588h124" stroke="#ffb35a" stroke-width="28" stroke-linecap="round"/>
+  <path d="M516 625l26 36 26-36" fill="none" stroke="#fff0cc" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M438 729c62 38 146 38 208 0" fill="none" stroke="#ff7c3f" stroke-width="22" stroke-linecap="round"/>
+  <g filter="url(#glow)">
+    <path d="M292 736c50 16 101 16 151 0M641 736c50 16 101 16 151 0" stroke="#ff9f43" stroke-width="18" stroke-linecap="round"/>
+    <circle cx="282" cy="298" r="36" fill="#59dff4"/>
+  </g>
+</svg>

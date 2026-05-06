@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">Fractality ice cat avatar</title>
+  <desc id="desc">Original cat fighter emblem with a fractal board motif.</desc>
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="38%" r="70%">
+      <stop offset="0%" stop-color="#1f3f54"/>
+      <stop offset="58%" stop-color="#12202a"/>
+      <stop offset="100%" stop-color="#080b10"/>
+    </radialGradient>
+    <linearGradient id="ice" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#d7fbff"/>
+      <stop offset="45%" stop-color="#5ed8f1"/>
+      <stop offset="100%" stop-color="#1f87aa"/>
+    </linearGradient>
+    <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="10" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <rect width="1024" height="1024" rx="220" fill="url(#bg)"/>
+  <g opacity=".28" stroke="#7ee8ff" stroke-width="18" fill="none">
+    <path d="M254 228h516M254 384h516M254 540h516M254 696h516"/>
+    <path d="M332 150v624M488 150v624M644 150v624"/>
+  </g>
+  <g filter="url(#softGlow)" opacity=".55" stroke="#91efff" stroke-width="10" fill="none">
+    <path d="M310 318h404M310 506h404M310 694h404"/>
+    <path d="M404 224v564M592 224v564"/>
+  </g>
+  <path d="M210 708c28-150 96-256 166-322l-30-172 142 98c18-4 36-6 55-6 20 0 39 2 57 6l142-98-30 172c70 66 138 172 166 322-70 84-172 132-334 132s-264-48-334-132Z" fill="#0c1118" stroke="url(#ice)" stroke-width="34" stroke-linejoin="round"/>
+  <path d="M350 525c54-28 110-42 168-42s114 14 168 42c-18 88-72 150-168 150s-150-62-168-150Z" fill="#12293a"/>
+  <path d="M341 514c48-34 105-51 177-51s129 17 177 51" fill="none" stroke="#dffcff" stroke-width="22" stroke-linecap="round"/>
+  <path d="M350 583h118M568 583h118" stroke="#8ef3ff" stroke-width="28" stroke-linecap="round"/>
+  <path d="M493 626l25 34 25-34" fill="none" stroke="#f7fdff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M424 730c58 34 130 34 188 0" fill="none" stroke="#5ed8f1" stroke-width="22" stroke-linecap="round"/>
+  <circle cx="748" cy="750" r="44" fill="#f5a742"/>
+  <path d="M724 750h48M748 726v48" stroke="#24150a" stroke-width="14" stroke-linecap="round"/>
+</svg>

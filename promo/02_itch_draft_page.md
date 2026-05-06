@@ -9,17 +9,20 @@
 1. В itch.io создать новый project.
 2. Visibility оставить `Draft`.
 3. Название: `Fractality`.
-4. Short description:
+4. Creator profile: `https://ivanich-spb.itch.io`.
+5. Short description:
 
 ```text
 A browser tactics duel where cat fighters bend Ultimate Tic-Tac-Toe rules with once-per-match abilities.
 ```
 
-5. Classification: game.
-6. Kind of project: HTML.
-7. Platform: browser only, пока нет desktop builds.
+6. Classification: game.
+7. Kind of project: HTML.
+8. Platform: browser only, пока нет desktop builds.
 
 ## Page copy draft
+
+Актуальные расширенные тексты лежат в `promo/assets/itch_game_page_copy.md`.
 
 Описание:
 

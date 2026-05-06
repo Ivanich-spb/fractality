@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">Fractality mono cat avatar</title>
+  <desc id="desc">Original monochrome cat fighter emblem with a fractal board motif.</desc>
+  <rect width="1024" height="1024" rx="220" fill="#101216"/>
+  <g opacity=".18" stroke="#f1f5f9" stroke-width="18" fill="none">
+    <path d="M248 246h528M248 402h528M248 558h528M248 714h528"/>
+    <path d="M326 168v624M482 168v624M638 168v624"/>
+  </g>
+  <path d="M190 714c31-146 101-250 174-316l-27-180 146 101c20-4 39-6 59-6s39 2 59 6l146-101-27 180c73 66 143 170 174 316-74 82-182 126-352 126s-278-44-352-126Z" fill="#171a20" stroke="#f8fafc" stroke-width="34" stroke-linejoin="round"/>
+  <path d="M344 518c56-34 122-51 198-51s142 17 198 51c-24 88-86 150-198 150s-174-62-198-150Z" fill="#22262e"/>
+  <path d="M368 522c44-25 102-38 174-38s130 13 174 38" fill="none" stroke="#f8fafc" stroke-width="22" stroke-linecap="round"/>
+  <path d="M362 590h122M600 590h122" stroke="#f8fafc" stroke-width="28" stroke-linecap="round"/>
+  <path d="M516 628l26 34 26-34" fill="none" stroke="#f8fafc" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M438 730c62 36 146 36 208 0" fill="none" stroke="#f8fafc" stroke-width="22" stroke-linecap="round"/>
+  <circle cx="742" cy="748" r="42" fill="#101216" stroke="#f8fafc" stroke-width="18"/>
+  <path d="M720 748h44M742 726v44" stroke="#f8fafc" stroke-width="12" stroke-linecap="round"/>
+</svg>

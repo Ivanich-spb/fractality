@@ -6,8 +6,8 @@
 
 ## itch.io account
 
-1. Зарегистрировать аккаунт itch.io на постоянный email.
-2. Выбрать username, который можно оставить надолго.
+1. Аккаунт создан: `https://ivanich-spb.itch.io`.
+2. Использовать этот URL как основной публичный профиль проекта.
 3. Заполнить creator profile:
    - avatar или простая иконка проекта;
    - bio: `Solo dev making small browser tactics games in Godot`;
@@ -37,7 +37,7 @@
 
 ## Promo kit folder
 
-Подготовить локально:
+Подготовить локально в `promo/assets`:
 
 - one-line pitch;
 - 3-5 bullet features;
@@ -49,6 +49,6 @@
 
 ## Success Criteria
 
-- itch.io account готов.
+- itch.io account готов: `https://ivanich-spb.itch.io`.
 - Reddit account не выглядит как пустой промо-бот.
 - Есть место, где собирать promo assets и тексты.

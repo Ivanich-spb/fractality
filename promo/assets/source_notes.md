@@ -1,0 +1,20 @@
+# Asset Source Notes
+
+Keep one row per asset before committing or publishing it. If an asset is temporary and not public, still mark it as `internal placeholder`.
+
+| Asset | Path | Type | Source/tool | License/status | Public use | Notes |
+|---|---|---|---|---|---|---|
+| Ice avatar SVG | `promo/assets/avatars/fractality-avatar-ice.svg` | vector placeholder | hand-authored SVG | project-owned placeholder | yes, temporary | Original cat/fraction mark, no external source. |
+| Ice avatar PNG | `promo/assets/avatars/fractality-avatar-ice.png` | raster export | exported from hand-authored SVG with headless Chrome | project-owned placeholder | yes, temporary | 1024x1024 profile upload version. |
+| Ember avatar SVG | `promo/assets/avatars/fractality-avatar-ember.svg` | vector placeholder | hand-authored SVG | project-owned placeholder | yes, temporary | Original cat/fraction mark, no external source. |
+| Ember avatar PNG | `promo/assets/avatars/fractality-avatar-ember.png` | raster export | exported from hand-authored SVG with headless Chrome | project-owned placeholder | yes, temporary | 1024x1024 profile upload version. |
+| Mono avatar SVG | `promo/assets/avatars/fractality-avatar-mono.svg` | vector placeholder | hand-authored SVG | project-owned placeholder | yes, temporary | Original cat/fraction mark, no external source. |
+| Mono avatar PNG | `promo/assets/avatars/fractality-avatar-mono.png` | raster export | exported from hand-authored SVG with headless Chrome | project-owned placeholder | yes, temporary | 1024x1024 profile upload version. |
+| Cover image | TBD | bitmap | TBD | TBD | TBD | Add imagegen/source notes before upload. |
+| Gameplay screenshot 1 | TBD | screenshot | recorded from game build | project-owned | TBD | Must show real gameplay. |
+| Gameplay GIF 1 | TBD | GIF/video | recorded from game build | project-owned | TBD | Must show real gameplay. |
+| UI sound pack | TBD | audio | TBD, possible ElevenLabs | TBD | TBD | No API keys in repo. |
+
+## AI Disclosure Rule
+
+If a generated image or audio asset is included in the itch page or playable build, update this file and fill the itch.io AI Disclosure honestly. Do not publish unlabeled generated assets.
