@@ -6,6 +6,10 @@ extends Node
 
 enum Mode { PVP, PVE, CAMPAIGN }
 
+const AbilitySystemScript := preload("res://scripts/core/ability_system.gd")
+const PLAYER1_CHARACTER := preload("res://resources/characters/scorpion.tres")
+const PLAYER2_CHARACTER := preload("res://resources/characters/sub_zero.tres")
+
 # --- Сигналы ---
 signal move_made(board_idx: int, cell_idx: int, player: int)
 signal board_won(board_idx: int, player: int)
@@ -13,9 +17,12 @@ signal game_won(player: int)
 signal game_draw()
 signal active_board_changed(board_idx: int)
 signal turn_changed(player: int)
+signal ability_used(player: int, ability_id: String, target_board_idx: int)
+signal ability_state_changed()
 
 # --- Состояние ---
 var board: BoardLogic = BoardLogic.new()
+var ability_system = AbilitySystemScript.new()
 var mode: Mode = Mode.PVP
 var game_active: bool = false
 var game_won_by: int = BoardLogic.EMPTY
@@ -33,7 +40,9 @@ func start_game(game_mode: Mode = Mode.PVP) -> void:
 	mode = game_mode
 	game_won_by = BoardLogic.EMPTY
 	board.reset()
+	_setup_abilities()
 	game_active = true
+	emit_signal("ability_state_changed")
 
 
 ## Выполняет ход. Возвращает false если игра неактивна или ход невалиден.
@@ -42,11 +51,18 @@ func make_move(board_idx: int, cell_idx: int) -> bool:
 		return false
 
 	var prev_active: int = board.active_board
+	var moving_player: int = board.current_player
+
+	if not ability_system.can_player_move_to_board(moving_player, board_idx):
+		return false
 
 	if not board.make_move(board_idx, cell_idx):
 		return false
 
-	emit_signal("move_made", board_idx, cell_idx, _other_player(board.current_player))
+	ability_system.after_valid_move(moving_player, board)
+
+	emit_signal("move_made", board_idx, cell_idx, moving_player)
+	emit_signal("ability_state_changed")
 
 	# Проверяем победу на малой доске
 	var small_winner: int = board.board_winners[board_idx]
@@ -79,11 +95,50 @@ func make_move(board_idx: int, cell_idx: int) -> bool:
 ## Сбрасывает до начального состояния без старта
 func reset() -> void:
 	board.reset()
+	_setup_abilities()
 	game_active = false
 	game_won_by = BoardLogic.EMPTY
+
+
+func use_ability(target_board_idx: int) -> bool:
+	if not game_active:
+		return false
+
+	var player: int = board.current_player
+	var ability_id: String = ability_system.get_ability_id(player)
+	var prev_active: int = board.active_board
+
+	if not ability_system.use_ability(player, target_board_idx, board):
+		return false
+
+	emit_signal("ability_used", player, ability_id, target_board_idx)
+	emit_signal("ability_state_changed")
+	if board.active_board != prev_active:
+		emit_signal("active_board_changed", board.active_board)
+	return true
+
+
+func can_current_player_use_ability() -> bool:
+	return game_active and ability_system.can_use_ability(board.current_player)
+
+
+func is_board_frozen_for_player(player: int, board_idx: int) -> bool:
+	return ability_system.is_board_frozen_for_player(player, board_idx)
+
+
+func get_current_character():
+	return ability_system.get_character_for_player(board.current_player)
+
+
+func get_character_for_player(player: int):
+	return ability_system.get_character_for_player(player)
 
 
 # --- Приватные ---
 
 func _other_player(player: int) -> int:
 	return BoardLogic.PLAYER2 if player == BoardLogic.PLAYER1 else BoardLogic.PLAYER1
+
+
+func _setup_abilities() -> void:
+	ability_system.setup_characters(PLAYER1_CHARACTER, PLAYER2_CHARACTER)
