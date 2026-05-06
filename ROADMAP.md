@@ -16,6 +16,8 @@
 
 ## Phase 1 — Playable Board UI
 
+Статус: done.
+
 Цель: одна полностью играбельная партия Ultimate Tic-Tac-Toe без персонажей.
 
 - Создать сцены `MetaBoard`, `Board`, `Cell` и базовый HUD.
@@ -25,6 +27,8 @@
 - Добавить smoke/scene tests там, где это оправдано, и сохранить зелёные core-тесты.
 
 ## Phase 2 — Character Data и Ability System
+
+Статус: current.
 
 Цель: вертикальный срез на 2 персонажа.
 
@@ -66,4 +70,4 @@
 
 ## Текущий следующий шаг
 
-Начать Phase 1: сделать минимальный playable board UI на текущем `GameState`, без персонажей и способностей.
+Продолжать Phase 2: довести вертикальный срез `Scorpion`/`Sub-Zero` до удобного ручного playtest, затем отдельно решать character select и расширение ростера.
