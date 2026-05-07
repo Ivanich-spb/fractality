@@ -6,11 +6,30 @@ extends GutTest
 var Cell = load("res://scripts/ui/cell.gd")
 var Board = load("res://scripts/ui/board.gd")
 var GameScreen = load("res://scripts/ui/game_screen.gd")
+var LocalizationManagerScript = load("res://scripts/core/localization_manager.gd")
 
 const PLAYER1 := 1
 const PLAYER2 := 2
 
 var created_nodes: Array[Node] = []
+var localization_manager: Node
+
+const TEST_SETTINGS_PATH := "user://test_playable_ui_settings.cfg"
+
+
+func before_each() -> void:
+	if FileAccess.file_exists(TEST_SETTINGS_PATH):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS_PATH))
+
+	localization_manager = get_node_or_null("/root/LocalizationManager")
+	if localization_manager == null:
+		localization_manager = LocalizationManagerScript.new()
+		add_child(localization_manager)
+		created_nodes.append(localization_manager)
+
+	localization_manager.settings_path = TEST_SETTINGS_PATH
+	localization_manager.set_locale("en")
+	await wait_process_frames(1)
 
 
 func after_each() -> void:
@@ -18,6 +37,9 @@ func after_each() -> void:
 		if is_instance_valid(node):
 			node.free()
 	created_nodes.clear()
+	if FileAccess.file_exists(TEST_SETTINGS_PATH):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS_PATH))
+	TranslationServer.set_locale("en")
 
 
 func test_cell_click_emits_board_and_cell_indices() -> void:
@@ -108,6 +130,20 @@ func test_game_screen_ability_mode_targets_board_without_making_move() -> void:
 	assert_eq(screen.game_state.current_player, PLAYER1,
 		"После выбора цели ability игрок всё ещё делает обычный ход")
 	assert_false(screen.is_ability_targeting(), "После успешного выбора цель ability mode выключается")
+
+
+func test_game_screen_updates_hud_after_language_switch() -> void:
+	var screen: Control = GameScreen.new()
+	_track_child(screen)
+	await wait_process_frames(1)
+
+	assert_eq(screen.hud.get_restart_text(), "Restart")
+
+	screen.hud.select_language("ru")
+	await wait_process_frames(1)
+
+	assert_eq(screen.hud.get_restart_text(), "Заново")
+	assert_eq(screen.hud.get_language_code(), "ru")
 
 
 func _track_child(node: Node) -> void:
