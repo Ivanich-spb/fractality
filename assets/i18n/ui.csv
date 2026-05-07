@@ -5,6 +5,14 @@ UI_FIGHTER_UNKNOWN,Fighter: ?,Боец: ?
 UI_BOARD,Board: {board},Доска: {board}
 UI_BOARD_ANY,Board: any,Доска: любая
 UI_GAME_RUNNING,Running,Игра
+UI_HINT_PLACE_MARK,Place a mark,Поставь
+UI_HINT_PICK_TARGET,Pick target,Цель
+UI_HINT_WRONG_BOARD,Board {board} only,Только {board}
+UI_HINT_OCCUPIED,Taken,Занято
+UI_HINT_FROZEN,Frozen,Заморожено
+UI_HINT_INACTIVE,Game ended,Игра окончена
+UI_HINT_INVALID,Invalid,Нельзя
+UI_HINT_TARGET_BLOCKED,Pick open board,Нужна открытая
 UI_WIN,Victory {player},Победа {player}
 UI_DRAW,Draw,Ничья
 UI_RESTART,Restart,Заново

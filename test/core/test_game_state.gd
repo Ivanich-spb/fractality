@@ -72,6 +72,46 @@ func test_signal_move_made_not_emitted_on_invalid_move() -> void:
 	state.make_move(5, 5)   # P2 на неактивную доску
 	assert_signal_not_emitted(state, "move_made", "Сигнал move_made не эмитируется при невалидном ходе")
 
+func test_signal_move_rejected_emitted_for_wrong_board() -> void:
+	state.start_game()
+	state.make_move(0, 0)
+	watch_signals(state)
+
+	state.make_move(5, 0)
+
+	assert_signal_emitted_with_parameters(state, "move_rejected", ["wrong_board", 5, 0])
+	assert_eq(state.current_player, PLAYER2, "Отклонённый ход не меняет игрока")
+
+func test_signal_move_rejected_emitted_for_occupied_cell() -> void:
+	state.start_game()
+	state.make_move(0, 0)
+	watch_signals(state)
+
+	state.make_move(0, 0)
+
+	assert_signal_emitted_with_parameters(state, "move_rejected", ["occupied_cell", 0, 0])
+	assert_eq(state.current_player, PLAYER2, "Занятая клетка не меняет ход")
+
+func test_signal_move_rejected_emitted_for_frozen_board() -> void:
+	state.start_game()
+	state.board.current_player = PLAYER2
+	state.use_ability(3)
+	state.board.current_player = PLAYER1
+	state.board.active_board = BoardLogic.FREE_CHOICE
+	watch_signals(state)
+
+	state.make_move(3, 0)
+
+	assert_signal_emitted_with_parameters(state, "move_rejected", ["frozen_board", 3, 0])
+	assert_eq(state.current_player, PLAYER1, "Frozen board не меняет ход")
+
+func test_signal_move_rejected_emitted_when_game_inactive() -> void:
+	watch_signals(state)
+
+	state.make_move(0, 0)
+
+	assert_signal_emitted_with_parameters(state, "move_rejected", ["inactive_game", 0, 0])
+
 func test_signal_move_made_has_correct_args() -> void:
 	state.start_game()
 	watch_signals(state)

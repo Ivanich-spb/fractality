@@ -24,7 +24,8 @@ var _last_character = null
 var _last_active_board: int = FREE_CHOICE
 var _last_can_use_ability: bool = true
 var _last_targeting: bool = false
-var _last_status_key: String = "UI_GAME_RUNNING"
+var _last_status_key: String = "UI_HINT_PLACE_MARK"
+var _last_status_values: Dictionary = {}
 var _last_status_player: int = 0
 var _last_ability_result_id: String = ""
 var _last_ability_result_board: int = -1
@@ -96,6 +97,7 @@ func show_ability_result(ability_id: String, target_board_idx: int) -> void:
 func show_winner(player: int) -> void:
 	_ensure_layout()
 	_last_status_key = "UI_WIN"
+	_last_status_values = {"player": _player_label(player)}
 	_last_status_player = player
 	_status_label.text = _format_translation("UI_WIN", {"player": _player_label(player)})
 
@@ -103,15 +105,21 @@ func show_winner(player: int) -> void:
 func show_draw() -> void:
 	_ensure_layout()
 	_last_status_key = "UI_DRAW"
+	_last_status_values = {}
 	_last_status_player = 0
 	_status_label.text = tr("UI_DRAW")
 
 
 func reset_status() -> void:
+	show_hint("UI_HINT_PLACE_MARK")
+
+
+func show_hint(key: String, values: Dictionary = {}) -> void:
 	_ensure_layout()
-	_last_status_key = "UI_GAME_RUNNING"
+	_last_status_key = key
+	_last_status_values = values.duplicate()
 	_last_status_player = 0
-	_status_label.text = tr("UI_GAME_RUNNING")
+	_status_label.text = _format_translation(key, values)
 
 
 func refresh_texts() -> void:
@@ -134,7 +142,7 @@ func refresh_texts() -> void:
 		"UI_DRAW":
 			show_draw()
 		_:
-			reset_status()
+			show_hint(_last_status_key, _last_status_values)
 
 
 func refresh_language_options(locale: String) -> void:
@@ -165,6 +173,11 @@ func get_restart_text() -> String:
 func get_language_code() -> String:
 	_ensure_layout()
 	return str(_language_select.get_selected_metadata())
+
+
+func get_status_text() -> String:
+	_ensure_layout()
+	return _status_label.text
 
 
 func _ensure_layout() -> void:
@@ -198,7 +211,7 @@ func _ensure_layout() -> void:
 	_active_board_label = _make_label(tr("UI_BOARD_ANY"))
 	row.add_child(_active_board_label)
 
-	_status_label = _make_label(tr("UI_GAME_RUNNING"))
+	_status_label = _make_label(tr("UI_HINT_PLACE_MARK"))
 	_status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(_status_label)
 

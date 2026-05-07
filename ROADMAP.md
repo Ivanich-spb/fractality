@@ -50,7 +50,7 @@
 
 ## Phase 4 — Web Export и itch.io Draft
 
-Статус: current — itch.io draft assets.
+Статус: current — first-run polish.
 
 Цель: готовый тестовый HTML5-билд и закрытая itch.io-страница.
 
@@ -59,6 +59,7 @@
 - Установить matching Godot 4.6.2 Standard Export Templates. Статус: done локально.
 - Создать Web export preset с single-threaded/no-threads export и `index.html` entrypoint. Статус: done.
 - Экспортировать Web build, проверить запуск локально и в браузере. Статус: done.
+- Добавить first-run polish: короткие EN/RU hints, причины невалидных кликов, визуальные состояния доступности досок. Статус: current.
 - Подготовить cover image, минимум 3 скриншота/GIF и краткое описание без прямого упоминания Mortal Kombat.
 - Сначала использовать Draft/Restricted page, публично публиковать только после полировки первого впечатления.
 
@@ -74,4 +75,4 @@
 
 ## Текущий следующий шаг
 
-Подготовить первые itch.io draft assets: cover image, минимум 3 скриншота/GIF, controls и краткое описание без прямого упоминания Mortal Kombat.
+Закончить first-run polish и проверить Web build: игрок должен видеть доступные доски, получать короткий feedback на невалидный клик и понимать режим выбора цели способности.

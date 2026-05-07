@@ -19,6 +19,7 @@ signal active_board_changed(board_idx: int)
 signal turn_changed(player: int)
 signal ability_used(player: int, ability_id: String, target_board_idx: int)
 signal ability_state_changed()
+signal move_rejected(reason: String, board_idx: int, cell_idx: int)
 
 # --- Состояние ---
 var board: BoardLogic = BoardLogic.new()
@@ -48,15 +49,23 @@ func start_game(game_mode: Mode = Mode.PVP) -> void:
 ## Выполняет ход. Возвращает false если игра неактивна или ход невалиден.
 func make_move(board_idx: int, cell_idx: int) -> bool:
 	if not game_active:
+		_reject_move("inactive_game", board_idx, cell_idx)
 		return false
 
 	var prev_active: int = board.active_board
 	var moving_player: int = board.current_player
 
 	if not ability_system.can_player_move_to_board(moving_player, board_idx):
+		_reject_move("frozen_board", board_idx, cell_idx)
+		return false
+
+	var rejection_reason := _get_move_rejection_reason(board_idx, cell_idx)
+	if not rejection_reason.is_empty():
+		_reject_move(rejection_reason, board_idx, cell_idx)
 		return false
 
 	if not board.make_move(board_idx, cell_idx):
+		_reject_move("invalid_move", board_idx, cell_idx)
 		return false
 
 	ability_system.after_valid_move(moving_player, board)
@@ -142,3 +151,25 @@ func _other_player(player: int) -> int:
 
 func _setup_abilities() -> void:
 	ability_system.setup_characters(PLAYER1_CHARACTER, PLAYER2_CHARACTER)
+
+
+func _get_move_rejection_reason(board_idx: int, cell_idx: int) -> String:
+	if board_idx < 0 or board_idx > 8 or cell_idx < 0 or cell_idx > 8:
+		return "invalid_move"
+	if board.active_board != BoardLogic.FREE_CHOICE and board.active_board != board_idx:
+		return "wrong_board"
+	if _is_board_finished(board_idx):
+		return "finished_board"
+	if board.small_boards[board_idx][cell_idx] != BoardLogic.EMPTY:
+		return "occupied_cell"
+	return ""
+
+
+func _is_board_finished(board_idx: int) -> bool:
+	if board.board_winners[board_idx] != BoardLogic.EMPTY:
+		return true
+	return board.is_board_full(board_idx)
+
+
+func _reject_move(reason: String, board_idx: int, cell_idx: int) -> void:
+	emit_signal("move_rejected", reason, board_idx, cell_idx)

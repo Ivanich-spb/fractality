@@ -26,6 +26,8 @@
 - Новые публичные UI-строки планируй через локализацию, а не как навсегда зашитый текст.
 - Переводы текущего UI держи в `assets/i18n/ui.csv`; язык переключается через `LocalizationManager`.
 - Для Web export не полагайся только на raw CSV: Godot импортирует переводы в `ui.<locale>.translation`, и runtime должен поддерживать этот fallback.
+- First-run onboarding держи коротким: hint/status в HUD, без tutorial wall и без перекрытия игрового поля.
+- Невалидные клики должны давать UI-safe причину через `GameState`, не через `BoardLogic`.
 - `addons/gut/` хранится в git; `Godot.app/`, `.godot/` и экспортные сборки не коммитятся.
 
 ## Web export

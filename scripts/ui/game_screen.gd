@@ -35,10 +35,16 @@ func restart_game() -> void:
 func handle_cell_selected(board_idx: int, cell_idx: int) -> bool:
 	_ensure_game_state()
 	if ability_targeting:
+		var character = game_state.get_current_character()
+		var ability_id: String = "" if character == null else character.ability_id
 		var ability_accepted: bool = game_state.use_ability(board_idx)
 		if ability_accepted:
 			ability_targeting = false
 			_refresh_ui()
+			hud.reset_status()
+			hud.show_ability_result(ability_id, board_idx)
+		else:
+			hud.show_hint("UI_HINT_TARGET_BLOCKED")
 		return ability_accepted
 
 	return game_state.make_move(board_idx, cell_idx)
@@ -51,11 +57,16 @@ func enter_ability_targeting() -> bool:
 
 	ability_targeting = true
 	_refresh_ui()
+	hud.show_hint("UI_HINT_PICK_TARGET")
 	return true
 
 
 func is_ability_targeting() -> bool:
 	return ability_targeting
+
+
+func refresh_for_test() -> void:
+	_refresh_ui()
 
 
 func _ensure_layout() -> void:
@@ -117,6 +128,8 @@ func _connect_game_state_signals() -> void:
 		game_state.ability_used.connect(_on_ability_used)
 	if not game_state.ability_state_changed.is_connected(_on_ability_state_changed):
 		game_state.ability_state_changed.connect(_on_ability_state_changed)
+	if not game_state.move_rejected.is_connected(_on_move_rejected):
+		game_state.move_rejected.connect(_on_move_rejected)
 
 	var localization_manager := get_node_or_null("/root/LocalizationManager")
 	if localization_manager != null and localization_manager.has_signal("locale_changed"):
@@ -125,14 +138,17 @@ func _connect_game_state_signals() -> void:
 
 
 func _refresh_ui() -> void:
-	meta_board.refresh_from_game_state(game_state)
+	meta_board.refresh_from_game_state(game_state, ability_targeting)
 	hud.update_turn(game_state.current_player)
 	hud.update_character(game_state.get_current_character())
 	hud.update_active_board(game_state.active_board)
 	hud.update_ability(game_state.get_current_character(),
 		game_state.can_current_player_use_ability(), ability_targeting)
 	if game_state.game_active:
-		hud.reset_status()
+		if ability_targeting:
+			hud.show_hint("UI_HINT_PICK_TARGET")
+		else:
+			hud.reset_status()
 	elif game_state.game_won_by != BoardLogic.EMPTY:
 		hud.show_winner(game_state.game_won_by)
 
@@ -180,3 +196,19 @@ func _on_language_selected(_locale: String) -> void:
 func _on_locale_changed(locale: String) -> void:
 	hud.refresh_language_options(locale)
 	_refresh_ui()
+
+
+func _on_move_rejected(reason: String, _board_idx: int, _cell_idx: int) -> void:
+	match reason:
+		"wrong_board":
+			hud.show_hint("UI_HINT_WRONG_BOARD", {
+				"board": str(game_state.active_board + 1),
+			})
+		"occupied_cell":
+			hud.show_hint("UI_HINT_OCCUPIED")
+		"frozen_board":
+			hud.show_hint("UI_HINT_FROZEN")
+		"inactive_game":
+			hud.show_hint("UI_HINT_INACTIVE")
+		_:
+			hud.show_hint("UI_HINT_INVALID")

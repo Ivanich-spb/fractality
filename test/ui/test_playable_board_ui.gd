@@ -10,6 +10,7 @@ var LocalizationManagerScript = load("res://scripts/core/localization_manager.gd
 
 const PLAYER1 := 1
 const PLAYER2 := 2
+const FREE_CHOICE := -1
 
 var created_nodes: Array[Node] = []
 var localization_manager: Node
@@ -79,6 +80,20 @@ func test_board_active_highlight_can_be_toggled() -> void:
 	board.set_active_highlight(false)
 	assert_false(board.is_active_highlighted(), "Неактивная доска без подсветки")
 
+func test_board_access_state_can_be_toggled() -> void:
+	var board: Control = Board.new()
+	_track_child(board)
+	board.setup(4)
+
+	board.set_access_state("targetable")
+	assert_eq(board.get_access_state(), "targetable", "Ability target board получает отдельное состояние")
+
+	board.set_access_state("dimmed")
+	assert_eq(board.get_access_state(), "dimmed", "Недоступная доска приглушается")
+
+	board.set_access_state("frozen")
+	assert_eq(board.get_access_state(), "frozen", "Frozen board получает отдельное состояние")
+
 
 func test_won_board_marks_winner() -> void:
 	var board: Control = Board.new()
@@ -108,12 +123,26 @@ func test_game_screen_restart_resets_match() -> void:
 	_track_child(screen)
 	await wait_process_frames(1)
 	screen.handle_cell_selected(0, 0)
+	screen.handle_cell_selected(0, 0)
 
 	screen.restart_game()
 
 	assert_eq(screen.game_state.current_player, PLAYER1, "Restart возвращает ход игроку 1")
 	assert_eq(screen.game_state.board.small_boards[0][0], 0, "Restart очищает клетки")
 	assert_true(screen.game_state.game_active, "После restart партия сразу активна")
+	assert_eq(screen.hud.get_status_text(), "Place a mark", "Restart возвращает стартовый hint")
+
+func test_game_screen_invalid_move_updates_hud_hint() -> void:
+	var screen: Control = GameScreen.new()
+	_track_child(screen)
+	await wait_process_frames(1)
+
+	screen.handle_cell_selected(0, 0)
+	var accepted: bool = screen.handle_cell_selected(5, 0)
+
+	assert_false(accepted, "Wrong board отклоняется")
+	assert_eq(screen.hud.get_status_text(), "Board 1 only")
+	assert_eq(screen.game_state.current_player, PLAYER2, "Невалидный клик не меняет ход")
 
 
 func test_game_screen_ability_mode_targets_board_without_making_move() -> void:
@@ -130,6 +159,40 @@ func test_game_screen_ability_mode_targets_board_without_making_move() -> void:
 	assert_eq(screen.game_state.current_player, PLAYER1,
 		"После выбора цели ability игрок всё ещё делает обычный ход")
 	assert_false(screen.is_ability_targeting(), "После успешного выбора цель ability mode выключается")
+	assert_eq(screen.hud.get_status_text(), "Place a mark")
+
+func test_game_screen_ability_targeting_marks_all_available_boards() -> void:
+	var screen: Control = GameScreen.new()
+	_track_child(screen)
+	await wait_process_frames(1)
+
+	screen.enter_ability_targeting()
+
+	assert_eq(screen.meta_board.get_board(4).get_access_state(), "targetable")
+	assert_eq(screen.hud.get_status_text(), "Pick target")
+
+func test_game_screen_marks_forced_unavailable_boards_as_dimmed() -> void:
+	var screen: Control = GameScreen.new()
+	_track_child(screen)
+	await wait_process_frames(1)
+
+	screen.handle_cell_selected(0, 0)
+
+	assert_eq(screen.meta_board.get_board(0).get_access_state(), "normal")
+	assert_eq(screen.meta_board.get_board(1).get_access_state(), "dimmed")
+
+func test_game_screen_marks_current_players_frozen_board() -> void:
+	var screen: Control = GameScreen.new()
+	_track_child(screen)
+	await wait_process_frames(1)
+	screen.game_state.board.current_player = PLAYER2
+	screen.game_state.use_ability(3)
+	screen.game_state.board.current_player = PLAYER1
+	screen.game_state.board.active_board = FREE_CHOICE
+
+	screen.refresh_for_test()
+
+	assert_eq(screen.meta_board.get_board(3).get_access_state(), "frozen")
 
 
 func test_game_screen_updates_hud_after_language_switch() -> void:
@@ -144,6 +207,7 @@ func test_game_screen_updates_hud_after_language_switch() -> void:
 
 	assert_eq(screen.hud.get_restart_text(), "Заново")
 	assert_eq(screen.hud.get_language_code(), "ru")
+	assert_eq(screen.hud.get_status_text(), "Поставь")
 
 
 func _track_child(node: Node) -> void:

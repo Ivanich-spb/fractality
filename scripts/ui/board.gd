@@ -16,6 +16,7 @@ var winner_player: int = EMPTY
 var cells: Array[Button] = []
 
 var _active_highlighted: bool = false
+var _access_state: String = "normal"
 var _grid: GridContainer
 var _winner_badge: Label
 
@@ -40,6 +41,7 @@ func reset_board() -> void:
 	for cell: Button in cells:
 		cell.reset_cell()
 	set_active_highlight(false)
+	set_access_state("normal")
 
 
 func set_cell_owner(cell_idx: int, player: int) -> void:
@@ -64,8 +66,19 @@ func set_active_highlight(active: bool) -> void:
 	_refresh_style()
 
 
+func set_access_state(state: String) -> void:
+	if not ["normal", "dimmed", "targetable", "frozen"].has(state):
+		state = "normal"
+	_access_state = state
+	_refresh_style()
+
+
 func is_active_highlighted() -> bool:
 	return _active_highlighted
+
+
+func get_access_state() -> String:
+	return _access_state
 
 
 func has_winner_badge() -> bool:
@@ -122,14 +135,40 @@ func _on_cell_selected(selected_board_idx: int, selected_cell_idx: int) -> void:
 
 func _refresh_style() -> void:
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color("#10131b")
-	style.border_color = Color("#f6c453") if _active_highlighted else Color("#2d3342")
-	style.set_border_width_all(2 if _active_highlighted else 1)
+	style.bg_color = _state_bg_color()
+	style.border_color = _state_border_color()
+	style.set_border_width_all(2 if _active_highlighted or _access_state == "targetable" else 1)
 	style.set_corner_radius_all(0)
 	add_theme_stylebox_override("panel", style)
 
 	if _winner_badge != null:
 		_winner_badge.add_theme_color_override("font_color", _player_color(winner_player))
+
+
+func _state_bg_color() -> Color:
+	match _access_state:
+		"dimmed":
+			return Color("#070a10")
+		"frozen":
+			return Color("#0d1c2b")
+		"targetable":
+			return Color("#102116")
+		_:
+			return Color("#10131b")
+
+
+func _state_border_color() -> Color:
+	if _active_highlighted:
+		return Color("#f6c453")
+	match _access_state:
+		"dimmed":
+			return Color("#151a24")
+		"frozen":
+			return Color("#4dd8ff")
+		"targetable":
+			return Color("#6ee785")
+		_:
+			return Color("#2d3342")
 
 
 func _player_label(player: int) -> String:

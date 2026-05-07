@@ -25,7 +25,7 @@ func reset_meta_board() -> void:
 		board.reset_board()
 
 
-func refresh_from_game_state(game_state: Node) -> void:
+func refresh_from_game_state(game_state: Node, ability_targeting: bool = false) -> void:
 	_ensure_boards()
 	var logic = game_state.board
 	for board_idx: int in 9:
@@ -33,7 +33,9 @@ func refresh_from_game_state(game_state: Node) -> void:
 		for cell_idx: int in 9:
 			board.set_cell_owner(cell_idx, logic.small_boards[board_idx][cell_idx])
 		board.mark_winner(logic.board_winners[board_idx])
-		board.set_active_highlight(_should_highlight_board(logic, board_idx, game_state.game_active))
+		board.set_active_highlight(not ability_targeting
+			and _should_highlight_board(logic, board_idx, game_state.game_active))
+		board.set_access_state(_get_access_state(game_state, board_idx, ability_targeting))
 
 
 func update_cell(board_idx: int, cell_idx: int, player: int) -> void:
@@ -79,3 +81,18 @@ func _is_board_finished(logic, board_idx: int) -> bool:
 	if logic.board_winners[board_idx] != EMPTY:
 		return true
 	return logic.is_board_full(board_idx)
+
+
+func _get_access_state(game_state: Node, board_idx: int, ability_targeting: bool) -> String:
+	var logic = game_state.board
+	if not game_state.game_active:
+		return "normal"
+	if _is_board_finished(logic, board_idx):
+		return "dimmed"
+	if ability_targeting:
+		return "targetable"
+	if game_state.is_board_frozen_for_player(logic.current_player, board_idx):
+		return "frozen"
+	if logic.active_board != FREE_CHOICE and logic.active_board != board_idx:
+		return "dimmed"
+	return "normal"
