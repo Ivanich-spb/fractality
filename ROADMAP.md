@@ -28,7 +28,7 @@
 
 ## Phase 2 — Character Data и Ability System
 
-Статус: current.
+Статус: done.
 
 Цель: вертикальный срез на 2 персонажа.
 
@@ -50,10 +50,12 @@
 
 ## Phase 4 — Web Export и itch.io Draft
 
+Статус: current — localization foundation.
+
 Цель: готовый тестовый HTML5-билд и закрытая itch.io-страница.
 
-- Добавить базовую локализацию публичного UI: English/Russian, English по умолчанию.
-- Добавить выбор языка в настройках или на первом экране; выбор должен сохраняться, если к этому моменту есть persistence/settings.
+- Добавить базовую локализацию публичного UI: English/Russian, English по умолчанию. Статус: in progress.
+- Добавить выбор языка в настройках или на первом экране; выбор должен сохраняться, если к этому моменту есть persistence/settings. Статус: in progress.
 - Установить matching Godot 4.6.x Standard Export Templates.
 - Создать Web export preset с single-threaded export и `index.html` entrypoint.
 - Экспортировать `.zip`, проверить запуск локально и в браузере.
@@ -72,4 +74,4 @@
 
 ## Текущий следующий шаг
 
-Продолжать Phase 2: довести вертикальный срез `Scorpion`/`Sub-Zero` до удобного ручного playtest. После этого отдельно спланировать базовую локализацию EN/RU, character select и расширение ростера.
+Закончить localization foundation: перевести текущий публичный HUD/GameScreen на EN/RU, проверить сохранение выбора языка, затем вернуться к ручному playtest вертикального среза.
