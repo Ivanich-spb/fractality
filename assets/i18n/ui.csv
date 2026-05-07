@@ -1,0 +1,19 @@
+keys,en,ru
+UI_TURN,Turn: {player},Ход: {player}
+UI_FIGHTER,Fighter: {name},Боец: {name}
+UI_FIGHTER_UNKNOWN,Fighter: ?,Боец: ?
+UI_BOARD,Board: {board},Доска: {board}
+UI_BOARD_ANY,Board: any,Доска: любая
+UI_GAME_RUNNING,Game running,Игра идёт
+UI_WIN,Victory {player},Победа {player}
+UI_DRAW,Draw,Ничья
+UI_RESTART,Restart,Заново
+UI_ABILITY,Ability,Способность
+UI_ABILITY_READY,Ability ready,Способность готова
+UI_ABILITY_USED,Ability used,Способность использована
+UI_CHOOSE_BOARD,Choose board,Выбери доску
+UI_ABILITY_RESULT,{ability}: board {board},{ability}: доска {board}
+ABILITY_SPEAR,Spear,Гарпун
+ABILITY_FREEZE,Freeze,Заморозка
+LANG_EN,EN,EN
+LANG_RU,RU,RU

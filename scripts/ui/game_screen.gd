@@ -80,6 +80,7 @@ func _ensure_layout() -> void:
 	hud = HUDScene.instantiate()
 	hud.restart_requested.connect(restart_game)
 	hud.ability_requested.connect(enter_ability_targeting)
+	hud.language_selected.connect(_on_language_selected)
 	layout.add_child(hud)
 
 	var board_wrap := CenterContainer.new()
@@ -116,6 +117,11 @@ func _connect_game_state_signals() -> void:
 		game_state.ability_used.connect(_on_ability_used)
 	if not game_state.ability_state_changed.is_connected(_on_ability_state_changed):
 		game_state.ability_state_changed.connect(_on_ability_state_changed)
+
+	var localization_manager := get_node_or_null("/root/LocalizationManager")
+	if localization_manager != null and localization_manager.has_signal("locale_changed"):
+		if not localization_manager.locale_changed.is_connected(_on_locale_changed):
+			localization_manager.locale_changed.connect(_on_locale_changed)
 
 
 func _refresh_ui() -> void:
@@ -160,18 +166,17 @@ func _on_turn_changed(_player: int) -> void:
 
 
 func _on_ability_used(_player: int, ability_id: String, target_board_idx: int) -> void:
-	hud.show_ability_result("%s: доска %d" % [_ability_label(ability_id), target_board_idx + 1])
+	hud.show_ability_result(ability_id, target_board_idx)
 
 
 func _on_ability_state_changed() -> void:
 	_refresh_ui()
 
 
-func _ability_label(ability_id: String) -> String:
-	match ability_id:
-		"redirect_target_board":
-			return "Spear"
-		"freeze_board":
-			return "Freeze"
-		_:
-			return "Ability"
+func _on_language_selected(_locale: String) -> void:
+	_refresh_ui()
+
+
+func _on_locale_changed(locale: String) -> void:
+	hud.refresh_language_options(locale)
+	_refresh_ui()
