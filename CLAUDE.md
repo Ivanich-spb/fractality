@@ -58,6 +58,33 @@ res://
 - `Godot.app/`, `.godot/`, экспортные сборки и системные файлы не коммитятся.
 - `.uid` файлы Godot коммитятся вместе с соответствующими ресурсами/скриптами для стабильных ссылок.
 
+## Web export и itch.io
+
+- Локальная версия Godot для текущего проекта: `4.6.2.stable`.
+- Matching export templates ставятся в `~/Library/Application Support/Godot/export_templates/4.6.2.stable/`.
+- Для браузерного MVP используется preset `Web MVP` в `export_presets.cfg`.
+- Export output: `export/web/index.html`; весь каталог `export/` остаётся локальным и не коммитится.
+- Команда release export:
+
+```sh
+./Godot.app/Contents/MacOS/Godot --headless --export-release "Web MVP" export/web/index.html
+```
+
+- Локальная проверка Web build:
+
+```sh
+python3 -m http.server 8060 --directory export/web
+```
+
+- ZIP для itch.io готовится из содержимого `export/web`, не из родительской папки:
+
+```sh
+(cd export/web && zip -qr ../fractality-web-mvp.zip .)
+```
+
+- Для itch.io загружать ZIP с содержимым `export/web`, сначала только на Draft/Restricted page. Public включать отдельным решением после проверки первого впечатления.
+- Текущий UI рассчитан на 640×360 landscape; на мобильных проверять минимум landscape viewport, portrait может letterbox-иться.
+
 ## Соглашения по именованию
 
 - Файлы и папки: `snake_case` (board_logic.gd, game_screen.tscn)
@@ -89,6 +116,7 @@ res://
 - В игре нужна явная возможность выбрать язык; выбор должен сохраняться между сессиями, когда будет добавлен persistence/settings слой.
 - Не зашивать публичные строки прямо в игровые контроллеры, если строка должна попасть в релизный UI; использовать ключи/таблицу локализации.
 - Текущий источник переводов: `assets/i18n/ui.csv`; runtime-регистрация и сохранение locale идут через `LocalizationManager`.
+- В Web export raw CSV может быть недоступен как обычный файл, поэтому `LocalizationManager` должен уметь загружать импортированные `ui.en.translation`/`ui.ru.translation`.
 
 ### AI
 - `BoardLogic` — чистая логика без Node, переиспользуется в AI для симуляции

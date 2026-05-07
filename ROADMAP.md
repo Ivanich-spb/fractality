@@ -50,15 +50,15 @@
 
 ## Phase 4 — Web Export и itch.io Draft
 
-Статус: current — localization foundation.
+Статус: current — itch.io draft assets.
 
 Цель: готовый тестовый HTML5-билд и закрытая itch.io-страница.
 
-- Добавить базовую локализацию публичного UI: English/Russian, English по умолчанию. Статус: in progress.
-- Добавить выбор языка в настройках или на первом экране; выбор должен сохраняться, если к этому моменту есть persistence/settings. Статус: in progress.
-- Установить matching Godot 4.6.x Standard Export Templates.
-- Создать Web export preset с single-threaded export и `index.html` entrypoint.
-- Экспортировать `.zip`, проверить запуск локально и в браузере.
+- Добавить базовую локализацию публичного UI: English/Russian, English по умолчанию. Статус: done.
+- Добавить выбор языка в настройках или на первом экране; выбор сохраняется через `LocalizationManager`. Статус: done.
+- Установить matching Godot 4.6.2 Standard Export Templates. Статус: done локально.
+- Создать Web export preset с single-threaded/no-threads export и `index.html` entrypoint. Статус: done.
+- Экспортировать Web build, проверить запуск локально и в браузере. Статус: done.
 - Подготовить cover image, минимум 3 скриншота/GIF и краткое описание без прямого упоминания Mortal Kombat.
 - Сначала использовать Draft/Restricted page, публично публиковать только после полировки первого впечатления.
 
@@ -74,4 +74,4 @@
 
 ## Текущий следующий шаг
 
-Закончить localization foundation: перевести текущий публичный HUD/GameScreen на EN/RU, проверить сохранение выбора языка, затем вернуться к ручному playtest вертикального среза.
+Подготовить первые itch.io draft assets: cover image, минимум 3 скриншота/GIF, controls и краткое описание без прямого упоминания Mortal Kombat.

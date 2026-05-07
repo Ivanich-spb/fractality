@@ -9,8 +9,10 @@ signal locale_changed(locale: String)
 const DEFAULT_LOCALE := "en"
 const SUPPORTED_LOCALES := ["en", "ru"]
 const TRANSLATION_CSV_PATH := "res://assets/i18n/ui.csv"
+const IMPORTED_TRANSLATION_PATH := "res://assets/i18n/ui.%s.translation"
 
 var settings_path: String = "user://settings.cfg"
+var translation_csv_path: String = TRANSLATION_CSV_PATH
 var _locale: String = DEFAULT_LOCALE
 var _translations_loaded: bool = false
 
@@ -75,9 +77,12 @@ func _load_translations() -> void:
 	if _translations_loaded:
 		return
 
-	var file := FileAccess.open(TRANSLATION_CSV_PATH, FileAccess.READ)
+	var file := FileAccess.open(translation_csv_path, FileAccess.READ)
 	if file == null:
-		push_warning("Localization CSV not found: %s" % TRANSLATION_CSV_PATH)
+		if _load_imported_translations():
+			_translations_loaded = true
+			return
+		push_warning("Localization CSV not found: %s" % translation_csv_path)
 		return
 
 	var header := file.get_csv_line()
@@ -108,3 +113,18 @@ func _load_translations() -> void:
 		TranslationServer.add_translation(translations[locale])
 
 	_translations_loaded = true
+
+
+func _load_imported_translations() -> bool:
+	var loaded_any := false
+	for locale: String in SUPPORTED_LOCALES:
+		var path := IMPORTED_TRANSLATION_PATH % locale
+		if not ResourceLoader.exists(path):
+			continue
+
+		var translation := load(path)
+		if translation is Translation:
+			TranslationServer.add_translation(translation)
+			loaded_any = true
+
+	return loaded_any

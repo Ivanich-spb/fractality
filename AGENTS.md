@@ -25,7 +25,33 @@
 - Новые игровые системы сначала проектируются как тестируемое ядро, затем подключаются к сценам.
 - Новые публичные UI-строки планируй через локализацию, а не как навсегда зашитый текст.
 - Переводы текущего UI держи в `assets/i18n/ui.csv`; язык переключается через `LocalizationManager`.
+- Для Web export не полагайся только на raw CSV: Godot импортирует переводы в `ui.<locale>.translation`, и runtime должен поддерживать этот fallback.
 - `addons/gut/` хранится в git; `Godot.app/`, `.godot/` и экспортные сборки не коммитятся.
+
+## Web export
+
+- Для itch.io используется preset `Web MVP` из `export_presets.cfg`.
+- Export templates должны соответствовать локальному Godot: `4.6.2.stable`.
+- Локальный output: `export/web/index.html`; каталог `export/` не коммитить.
+- Базовая команда export:
+
+```sh
+./Godot.app/Contents/MacOS/Godot --headless --export-release "Web MVP" export/web/index.html
+```
+
+- Локальный smoke лучше делать через HTTP server, а не открывать `index.html` напрямую:
+
+```sh
+python3 -m http.server 8060 --directory export/web
+```
+
+- ZIP для itch.io собирай из содержимого `export/web`:
+
+```sh
+(cd export/web && zip -qr ../fractality-web-mvp.zip .)
+```
+
+- Проверяй desktop 640×360 и mobile landscape. Portrait сейчас допустимо letterbox-ится, потому что игра проектируется как 16:9 board-first UI.
 
 ## Творческое направление
 

@@ -186,7 +186,7 @@ func _ensure_layout() -> void:
 	add_child(margin)
 
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
+	row.add_theme_constant_override("separation", 6)
 	margin.add_child(row)
 
 	_turn_label = _make_label(_format_translation("UI_TURN", {"player": "X"}))
@@ -230,7 +230,7 @@ func _ensure_layout() -> void:
 func _make_label(label_text: String) -> Label:
 	var label := Label.new()
 	label.text = label_text
-	label.add_theme_font_size_override("font_size", 12)
+	label.add_theme_font_size_override("font_size", 11)
 	label.add_theme_color_override("font_color", Color("#f7f1de"))
 	return label
 

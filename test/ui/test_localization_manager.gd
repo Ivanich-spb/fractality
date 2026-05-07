@@ -66,3 +66,12 @@ func test_translation_messages_are_registered() -> void:
 
 	manager.set_locale("en")
 	assert_eq(tr("UI_RESTART"), "Restart")
+
+
+func test_imported_translation_resources_can_be_loaded_for_web_export() -> void:
+	assert_true(ResourceLoader.exists("res://assets/i18n/ui.en.translation"),
+		"Godot import должен создать English translation resource для Web export")
+	assert_true(ResourceLoader.exists("res://assets/i18n/ui.ru.translation"),
+		"Godot import должен создать Russian translation resource для Web export")
+	assert_true(manager._load_imported_translations(),
+		"LocalizationManager должен уметь загрузить импортированные translations без raw CSV")
