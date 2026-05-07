@@ -69,6 +69,7 @@ func make_move(board_idx: int, cell_idx: int) -> bool:
 		return false
 
 	ability_system.after_valid_move(moving_player, board)
+	_release_frozen_active_board_for_current_player()
 
 	emit_signal("move_made", board_idx, cell_idx, moving_player)
 	emit_signal("ability_state_changed")
@@ -173,3 +174,10 @@ func _is_board_finished(board_idx: int) -> bool:
 
 func _reject_move(reason: String, board_idx: int, cell_idx: int) -> void:
 	emit_signal("move_rejected", reason, board_idx, cell_idx)
+
+
+func _release_frozen_active_board_for_current_player() -> void:
+	if board.active_board == BoardLogic.FREE_CHOICE:
+		return
+	if ability_system.is_board_frozen_for_player(board.current_player, board.active_board):
+		board.active_board = BoardLogic.FREE_CHOICE

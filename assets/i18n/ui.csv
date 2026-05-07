@@ -13,6 +13,7 @@ UI_HINT_FROZEN,Frozen,Заморожено
 UI_HINT_INACTIVE,Game ended,Игра окончена
 UI_HINT_INVALID,Invalid,Нельзя
 UI_HINT_TARGET_BLOCKED,Pick open board,Нужна открытая
+UI_HINT_AI_THINKING,AI thinking,AI думает
 UI_WIN,Victory {player},Победа {player}
 UI_DRAW,Draw,Ничья
 UI_RESTART,Restart,Заново
@@ -23,5 +24,13 @@ UI_CHOOSE_BOARD,Choose board,Выбор доски
 UI_ABILITY_RESULT,{ability}: board {board},{ability}: доска {board}
 ABILITY_SPEAR,Spear,Гарпун
 ABILITY_FREEZE,Freeze,Заморозка
+MENU_CHOOSE_MODE,Choose mode,Выбор режима
+MENU_PVP,PVP,PVP
+MENU_PVE,VS AI,VS AI
+DIFFICULTY_LABEL,AI,AI
+DIFFICULTY_EASY,Easy,Лёгкая
+DIFFICULTY_MEDIUM,Medium,Средняя
+DIFFICULTY_HARD,Hard,Сложная
+DIFFICULTY_EXTRA_HARD,Extra Hard,Очень сложная
 LANG_EN,EN,EN
 LANG_RU,RU,RU

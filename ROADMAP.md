@@ -50,8 +50,6 @@
 
 ## Phase 4 — Web Export и itch.io Draft
 
-Статус: current — first-run polish.
-
 Цель: готовый тестовый HTML5-билд и закрытая itch.io-страница.
 
 - Добавить базовую локализацию публичного UI: English/Russian, English по умолчанию. Статус: done.
@@ -59,14 +57,19 @@
 - Установить matching Godot 4.6.2 Standard Export Templates. Статус: done локально.
 - Создать Web export preset с single-threaded/no-threads export и `index.html` entrypoint. Статус: done.
 - Экспортировать Web build, проверить запуск локально и в браузере. Статус: done.
-- Добавить first-run polish: короткие EN/RU hints, причины невалидных кликов, визуальные состояния доступности досок. Статус: current.
+- Добавить first-run polish: короткие EN/RU hints, причины невалидных кликов, визуальные состояния доступности досок. Статус: done.
 - Подготовить cover image, минимум 3 скриншота/GIF и краткое описание без прямого упоминания Mortal Kombat.
 - Сначала использовать Draft/Restricted page, публично публиковать только после полировки первого впечатления.
 
 ## Phase 5 — Roster Expansion и Polish
 
+Статус: current — PVE AI opponent.
+
 Цель: довести игру до публичного itch.io-релиза.
 
+- Добавить первый PVE-срез: отдельный стартовый экран, выбор `PVP`/`VS AI`, человек играет `PLAYER1/X`, AI играет `PLAYER2/O`. Статус: done.
+- Добавить выбор сложности AI: `Easy`, `Medium`, `Hard`, `Extra Hard`, default `Medium`. Статус: done.
+- Включить простое одноразовое использование `Freeze` для AI перед обычным ходом; полный поиск с учётом способностей остаётся на потом. Статус: done.
 - Расширить ростер после вертикального среза, не раньше.
 - Добавить новые способности по одной, через tests-first цикл.
 - Отполировать AI difficulty, animation timing, SFX mix и feedback на ходах.
@@ -75,4 +78,4 @@
 
 ## Текущий следующий шаг
 
-Закончить first-run polish и проверить Web build: игрок должен видеть доступные доски, получать короткий feedback на невалидный клик и понимать режим выбора цели способности.
+Проверить PVE AI opponent slice в Web: стартовое меню, режим `VS AI`, выбор сложности, автоход `PLAYER2/O`, одноразовый `Freeze`, зелёные GUT-тесты и browser smoke.

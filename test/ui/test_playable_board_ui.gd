@@ -6,6 +6,7 @@ extends GutTest
 var Cell = load("res://scripts/ui/cell.gd")
 var Board = load("res://scripts/ui/board.gd")
 var GameScreen = load("res://scripts/ui/game_screen.gd")
+var MainMenu = load("res://scripts/ui/main_menu.gd")
 var LocalizationManagerScript = load("res://scripts/core/localization_manager.gd")
 
 const PLAYER1 := 1
@@ -16,6 +17,16 @@ var created_nodes: Array[Node] = []
 var localization_manager: Node
 
 const TEST_SETTINGS_PATH := "user://test_playable_ui_settings.cfg"
+
+
+class FakeAIPlayer:
+	extends RefCounted
+
+	var last_difficulty: int = -1
+
+	func get_move(board: BoardLogic, difficulty: int) -> Vector2i:
+		last_difficulty = difficulty
+		return board.get_valid_moves()[0]
 
 
 func before_each() -> void:
@@ -118,6 +129,139 @@ func test_game_screen_cell_click_makes_move() -> void:
 	assert_eq(screen.game_state.current_player, PLAYER2, "После хода очередь переходит к игроку 2")
 
 
+func test_game_screen_pvp_does_not_make_auto_ai_move() -> void:
+	var screen: Control = GameScreen.new()
+	_track_child(screen)
+	await wait_process_frames(2)
+
+	screen.handle_cell_selected(0, 0)
+	await wait_process_frames(3)
+
+	assert_eq(screen.game_state.current_player, PLAYER2, "PVP после хода ждёт второго игрока")
+	assert_eq(_count_marks(screen.game_state.board, PLAYER2), 0, "PVP не делает автоход за O")
+
+
+func test_game_screen_pve_makes_one_ai_move_after_player_move() -> void:
+	var screen: Control = GameScreen.new()
+	screen.initial_mode = GameState.Mode.PVE
+	_track_child(screen)
+	await wait_process_frames(2)
+
+	screen.handle_cell_selected(0, 0)
+	await wait_process_frames(8)
+
+	assert_eq(screen.game_state.current_player, PLAYER1, "PVE после AI хода возвращает очередь игроку")
+	assert_eq(_count_marks(screen.game_state.board, PLAYER1), 1, "Игрок сделал один ход")
+	assert_eq(_count_marks(screen.game_state.board, PLAYER2), 1, "AI сделал один обычный ход")
+
+
+func test_game_screen_blocks_human_click_while_ai_is_thinking() -> void:
+	var screen: Control = GameScreen.new()
+	screen.initial_mode = GameState.Mode.PVE
+	_track_child(screen)
+	await wait_process_frames(2)
+
+	screen.force_ai_turn_for_test()
+	var accepted: bool = screen.handle_cell_selected(0, 0)
+
+	assert_false(accepted, "Клик игрока во время AI-turn отклоняется")
+	assert_eq(screen.hud.get_status_text(), "AI thinking")
+
+
+func test_game_screen_pve_restart_keeps_pve_mode() -> void:
+	var screen: Control = GameScreen.new()
+	screen.initial_mode = GameState.Mode.PVE
+	screen.initial_ai_difficulty = AIPlayer.Difficulty.EXTRA_HARD
+	_track_child(screen)
+	await wait_process_frames(2)
+	screen.handle_cell_selected(0, 0)
+	await wait_process_frames(8)
+
+	screen.restart_game()
+
+	assert_eq(screen.game_state.mode, GameState.Mode.PVE, "Restart сохраняет режим PVE")
+	assert_eq(screen.ai_difficulty, AIPlayer.Difficulty.EXTRA_HARD, "Restart сохраняет выбранную сложность")
+	assert_eq(screen.game_state.current_player, PLAYER1, "Restart начинает с игрока")
+	assert_eq(_count_marks(screen.game_state.board, PLAYER2), 0, "Restart очищает AI-ходы")
+	assert_true(screen.game_state.ability_system.can_use_ability(PLAYER2),
+		"Restart возвращает Freeze AI")
+
+
+func test_game_screen_pve_uses_selected_ai_difficulty() -> void:
+	var screen: Control = GameScreen.new()
+	screen.initial_mode = GameState.Mode.PVE
+	screen.initial_ai_difficulty = AIPlayer.Difficulty.HARD
+	var fake_ai := FakeAIPlayer.new()
+	screen._ai_player = fake_ai
+	_track_child(screen)
+	await wait_process_frames(2)
+
+	screen.handle_cell_selected(0, 0)
+	await wait_process_frames(8)
+
+	assert_eq(fake_ai.last_difficulty, AIPlayer.Difficulty.HARD,
+		"PVE передаёт выбранную сложность в AIPlayer")
+
+
+func test_game_screen_pve_ai_uses_freeze_once() -> void:
+	var screen: Control = GameScreen.new()
+	screen.initial_mode = GameState.Mode.PVE
+	_track_child(screen)
+	await wait_process_frames(2)
+	watch_signals(screen.game_state)
+
+	screen.handle_cell_selected(0, 0)
+	await wait_process_frames(8)
+
+	assert_signal_emitted(screen.game_state, "ability_used")
+	assert_false(screen.game_state.ability_system.can_use_ability(PLAYER2),
+		"PVE AI тратит Freeze один раз")
+
+	var frozen: Array = screen.game_state.ability_system.frozen_boards_by_player.get(PLAYER1, [])
+	assert_eq(frozen.size(), 1, "AI замораживает одну доску для игрока")
+	assert_true(screen.game_state.is_board_frozen_for_player(PLAYER1, frozen[0]),
+		"Замороженная доска остаётся запрещённой для игрока")
+
+
+func test_game_screen_pve_ai_freeze_forces_free_choice_for_player() -> void:
+	var screen: Control = GameScreen.new()
+	screen.initial_mode = GameState.Mode.PVE
+	var fake_ai := FakeAIPlayer.new()
+	screen._ai_player = fake_ai
+	_track_child(screen)
+	await wait_process_frames(2)
+
+	screen.handle_cell_selected(0, 0)
+	await wait_process_frames(8)
+
+	assert_eq(screen.game_state.active_board, FREE_CHOICE,
+		"Если AI заморозил доску назначения, игрок получает свободный выбор")
+	var frozen: Array = screen.game_state.ability_system.frozen_boards_by_player.get(PLAYER1, [])
+	assert_eq(frozen.size(), 1, "AI оставляет одну замороженную доску")
+	assert_true(screen.game_state.is_board_frozen_for_player(PLAYER1, frozen[0]),
+		"Свободный выбор не снимает сам запрет на замороженную доску")
+
+
+func test_game_screen_pve_ai_does_not_use_freeze_twice() -> void:
+	var screen: Control = GameScreen.new()
+	screen.initial_mode = GameState.Mode.PVE
+	_track_child(screen)
+	await wait_process_frames(2)
+
+	screen.handle_cell_selected(0, 0)
+	await wait_process_frames(8)
+	var frozen_after_first: Array = screen.game_state.ability_system.frozen_boards_by_player.get(PLAYER1, []).duplicate()
+	var next_move := _first_available_human_move(screen.game_state.board, frozen_after_first)
+
+	screen.handle_cell_selected(next_move.x, next_move.y)
+	await wait_process_frames(8)
+
+	assert_false(screen.game_state.ability_system.can_use_ability(PLAYER2),
+		"После второго AI хода Freeze всё ещё использован")
+	assert_true(screen.game_state.ability_system.used_abilities.get(PLAYER2, false),
+		"AI не получает повторное использование Freeze")
+
+
 func test_game_screen_restart_resets_match() -> void:
 	var screen: Control = GameScreen.new()
 	_track_child(screen)
@@ -210,6 +354,70 @@ func test_game_screen_updates_hud_after_language_switch() -> void:
 	assert_eq(screen.hud.get_status_text(), "Поставь")
 
 
+func test_main_menu_starts_pvp_game_screen() -> void:
+	var menu: Control = MainMenu.new()
+	_track_child(menu)
+	await wait_process_frames(1)
+
+	var screen = menu.start_pvp_for_test()
+	await wait_process_frames(2)
+
+	assert_eq(screen.game_state.mode, GameState.Mode.PVP, "PVP-кнопка запускает ручной режим")
+
+
+func test_main_menu_starts_pve_game_screen() -> void:
+	var menu: Control = MainMenu.new()
+	_track_child(menu)
+	await wait_process_frames(1)
+
+	menu.select_ai_difficulty_for_test(AIPlayer.Difficulty.HARD)
+	var screen = menu.start_pve_for_test()
+	await wait_process_frames(2)
+
+	assert_eq(screen.game_state.mode, GameState.Mode.PVE, "VS AI-кнопка запускает PVE")
+	assert_eq(screen.ai_difficulty, AIPlayer.Difficulty.HARD, "VS AI получает выбранную сложность")
+
+
+func test_main_menu_default_ai_difficulty_is_medium() -> void:
+	var menu: Control = MainMenu.new()
+	_track_child(menu)
+	await wait_process_frames(1)
+
+	assert_eq(menu.get_selected_ai_difficulty_for_test(), AIPlayer.Difficulty.MEDIUM,
+		"Меню стартует со средней сложностью")
+	assert_eq(menu.get_difficulty_text_for_test(), "Medium")
+
+
+func test_main_menu_updates_after_language_switch() -> void:
+	var menu: Control = MainMenu.new()
+	_track_child(menu)
+	await wait_process_frames(1)
+
+	assert_eq(menu.get_title_text(), "Choose mode")
+
+	menu.select_language("ru")
+	await wait_process_frames(1)
+
+	assert_eq(menu.get_title_text(), "Выбор режима")
+	assert_eq(menu.get_difficulty_text_for_test(), "Средняя")
+
+
 func _track_child(node: Node) -> void:
 	add_child(node)
 	created_nodes.append(node)
+
+
+func _count_marks(board: BoardLogic, player: int) -> int:
+	var count := 0
+	for small_board: Array in board.small_boards:
+		for cell: int in small_board:
+			if cell == player:
+				count += 1
+	return count
+
+
+func _first_available_human_move(board: BoardLogic, frozen_boards: Array) -> Vector2i:
+	for move: Vector2i in board.get_valid_moves():
+		if not frozen_boards.has(move.x):
+			return move
+	return board.get_valid_moves()[0]

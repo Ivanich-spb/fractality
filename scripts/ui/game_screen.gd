@@ -5,35 +5,53 @@ extends Control
 ## Держит локальный GameState и связывает его сигналы с UI.
 
 const GameStateScript := preload("res://scripts/core/game_state.gd")
+const AIPlayerScript := preload("res://scripts/core/ai_player.gd")
 const MetaBoardScene := preload("res://scenes/game/meta_board.tscn")
 const HUDScene := preload("res://scenes/ui/hud.tscn")
 
+var initial_mode: int = GameStateScript.Mode.PVP
+var initial_ai_difficulty: int = AIPlayerScript.Difficulty.MEDIUM
 var game_state: Node
 var meta_board: GridContainer
 var hud: PanelContainer
 var ability_targeting: bool = false
+var current_mode: int = GameStateScript.Mode.PVP
+var ai_difficulty: int = AIPlayerScript.Difficulty.MEDIUM
+var ai_thinking: bool = false
+
+var _ai_player = AIPlayerScript.new()
 
 
 func _ready() -> void:
+	current_mode = initial_mode
+	ai_difficulty = initial_ai_difficulty
 	_ensure_layout()
 	_ensure_game_state()
 	_connect_game_state_signals()
-	start_new_game()
+	start_new_game(current_mode)
 
 
-func start_new_game() -> void:
+func start_new_game(game_mode: int = -1) -> void:
 	_ensure_game_state()
-	game_state.start_game(GameStateScript.Mode.PVP)
+	if game_mode == -1:
+		game_mode = current_mode
+	current_mode = game_mode
+	ability_targeting = false
+	ai_thinking = false
+	game_state.start_game(current_mode)
 	_refresh_ui()
 
 
 func restart_game() -> void:
-	ability_targeting = false
-	start_new_game()
+	start_new_game(current_mode)
 
 
 func handle_cell_selected(board_idx: int, cell_idx: int) -> bool:
 	_ensure_game_state()
+	if _is_waiting_for_ai():
+		hud.show_hint("UI_HINT_AI_THINKING")
+		return false
+
 	if ability_targeting:
 		var character = game_state.get_current_character()
 		var ability_id: String = "" if character == null else character.ability_id
@@ -47,11 +65,18 @@ func handle_cell_selected(board_idx: int, cell_idx: int) -> bool:
 			hud.show_hint("UI_HINT_TARGET_BLOCKED")
 		return ability_accepted
 
-	return game_state.make_move(board_idx, cell_idx)
+	var accepted: bool = game_state.make_move(board_idx, cell_idx)
+	if accepted:
+		_queue_ai_turn_if_needed()
+	return accepted
 
 
 func enter_ability_targeting() -> bool:
 	_ensure_game_state()
+	if _is_waiting_for_ai():
+		hud.show_hint("UI_HINT_AI_THINKING")
+		return false
+
 	if not game_state.can_current_player_use_ability():
 		return false
 
@@ -67,6 +92,11 @@ func is_ability_targeting() -> bool:
 
 func refresh_for_test() -> void:
 	_refresh_ui()
+
+
+func force_ai_turn_for_test() -> void:
+	ai_thinking = true
+	hud.show_hint("UI_HINT_AI_THINKING")
 
 
 func _ensure_layout() -> void:
@@ -143,14 +173,92 @@ func _refresh_ui() -> void:
 	hud.update_character(game_state.get_current_character())
 	hud.update_active_board(game_state.active_board)
 	hud.update_ability(game_state.get_current_character(),
-		game_state.can_current_player_use_ability(), ability_targeting)
+		game_state.can_current_player_use_ability() and not _is_waiting_for_ai(), ability_targeting)
 	if game_state.game_active:
-		if ability_targeting:
+		if _is_waiting_for_ai():
+			hud.show_hint("UI_HINT_AI_THINKING")
+		elif ability_targeting:
 			hud.show_hint("UI_HINT_PICK_TARGET")
 		else:
 			hud.reset_status()
 	elif game_state.game_won_by != BoardLogic.EMPTY:
 		hud.show_winner(game_state.game_won_by)
+
+
+func _queue_ai_turn_if_needed() -> void:
+	if game_state.mode != GameStateScript.Mode.PVE:
+		return
+	if not game_state.game_active:
+		return
+	if game_state.current_player != BoardLogic.PLAYER2:
+		return
+	if ai_thinking:
+		return
+
+	ai_thinking = true
+	_refresh_ui()
+	call_deferred("_make_ai_move")
+
+
+func _make_ai_move() -> void:
+	if game_state == null or not game_state.game_active:
+		ai_thinking = false
+		_refresh_ui()
+		return
+
+	if game_state.mode != GameStateScript.Mode.PVE or game_state.current_player != BoardLogic.PLAYER2:
+		ai_thinking = false
+		_refresh_ui()
+		return
+
+	var move: Vector2i = _ai_player.get_move(game_state.board, ai_difficulty)
+	if move == AIPlayerScript.INVALID_MOVE:
+		ai_thinking = false
+		_refresh_ui()
+		return
+
+	_use_ai_ability_if_ready(move)
+	game_state.make_move(move.x, move.y)
+	ai_thinking = false
+	_refresh_ui()
+
+
+func _is_waiting_for_ai() -> bool:
+	if game_state == null:
+		return false
+	return ai_thinking or (
+		game_state.mode == GameStateScript.Mode.PVE
+		and game_state.game_active
+		and game_state.current_player == BoardLogic.PLAYER2
+	)
+
+
+func _use_ai_ability_if_ready(planned_move: Vector2i) -> void:
+	if not game_state.can_current_player_use_ability():
+		return
+
+	var target_board_idx := planned_move.y
+	if not _is_open_board(target_board_idx):
+		target_board_idx = _first_open_board()
+	if target_board_idx == -1:
+		return
+
+	game_state.use_ability(target_board_idx)
+
+
+func _is_open_board(board_idx: int) -> bool:
+	if board_idx < 0 or board_idx > 8:
+		return false
+	if game_state.board.board_winners[board_idx] != BoardLogic.EMPTY:
+		return false
+	return not game_state.board.is_board_full(board_idx)
+
+
+func _first_open_board() -> int:
+	for board_idx: int in 9:
+		if _is_open_board(board_idx):
+			return board_idx
+	return -1
 
 
 func _on_move_made(_board_idx: int, _cell_idx: int, _player: int) -> void:

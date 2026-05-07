@@ -1,0 +1,239 @@
+class_name MainMenu
+extends Control
+
+## Стартовый экран выбора режима. Запускает текущий GameScreen с нужным режимом.
+
+const GameStateScript := preload("res://scripts/core/game_state.gd")
+const AIPlayerScript := preload("res://scripts/core/ai_player.gd")
+const GameScreenScene := preload("res://scenes/game/game_screen.tscn")
+
+var launched_game_screen: Control
+var selected_ai_difficulty: int = AIPlayerScript.Difficulty.MEDIUM
+
+var _menu_layer: VBoxContainer
+var _title_label: Label
+var _pvp_button: Button
+var _pve_button: Button
+var _difficulty_label: Label
+var _difficulty_select: OptionButton
+var _language_select: OptionButton
+
+
+func _ready() -> void:
+	_ensure_layout()
+	_connect_locale_signal()
+	_refresh_texts()
+
+
+func start_pvp_for_test() -> Control:
+	return _start_mode(GameStateScript.Mode.PVP)
+
+
+func start_pve_for_test() -> Control:
+	return _start_mode(GameStateScript.Mode.PVE)
+
+
+func select_ai_difficulty_for_test(difficulty: int) -> void:
+	_select_ai_difficulty(difficulty)
+
+
+func get_selected_ai_difficulty_for_test() -> int:
+	return selected_ai_difficulty
+
+
+func get_difficulty_text_for_test() -> String:
+	_ensure_layout()
+	return _difficulty_select.get_item_text(_difficulty_select.selected)
+
+
+func select_language(locale: String) -> bool:
+	if not _set_locale(locale):
+		return false
+	_refresh_language_options(locale)
+	_refresh_texts()
+	return true
+
+
+func get_title_text() -> String:
+	_ensure_layout()
+	return _title_label.text
+
+
+func _ensure_layout() -> void:
+	if _menu_layer != null:
+		return
+
+	anchors_preset = Control.PRESET_FULL_RECT
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	var background := ColorRect.new()
+	background.color = Color("#0b0e14")
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(background)
+
+	var root_margin := MarginContainer.new()
+	root_margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root_margin.add_theme_constant_override("margin_left", 24)
+	root_margin.add_theme_constant_override("margin_top", 24)
+	root_margin.add_theme_constant_override("margin_right", 24)
+	root_margin.add_theme_constant_override("margin_bottom", 24)
+	add_child(root_margin)
+
+	var center := CenterContainer.new()
+	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	root_margin.add_child(center)
+
+	_menu_layer = VBoxContainer.new()
+	_menu_layer.alignment = BoxContainer.ALIGNMENT_CENTER
+	_menu_layer.add_theme_constant_override("separation", 10)
+	center.add_child(_menu_layer)
+
+	_title_label = Label.new()
+	_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_title_label.add_theme_font_size_override("font_size", 18)
+	_title_label.add_theme_color_override("font_color", Color("#f7f1de"))
+	_menu_layer.add_child(_title_label)
+
+	_pvp_button = _make_button()
+	_pvp_button.pressed.connect(_on_pvp_pressed)
+	_menu_layer.add_child(_pvp_button)
+
+	_pve_button = _make_button()
+	_pve_button.pressed.connect(_on_pve_pressed)
+	_menu_layer.add_child(_pve_button)
+
+	var difficulty_row := HBoxContainer.new()
+	difficulty_row.add_theme_constant_override("separation", 6)
+	_menu_layer.add_child(difficulty_row)
+
+	_difficulty_label = Label.new()
+	_difficulty_label.add_theme_font_size_override("font_size", 13)
+	_difficulty_label.add_theme_color_override("font_color", Color("#f7f1de"))
+	difficulty_row.add_child(_difficulty_label)
+
+	_difficulty_select = OptionButton.new()
+	_difficulty_select.custom_minimum_size = Vector2(126, 0)
+	_difficulty_select.focus_mode = Control.FOCUS_NONE
+	_difficulty_select.add_item(tr("DIFFICULTY_EASY"))
+	_difficulty_select.set_item_metadata(0, AIPlayerScript.Difficulty.EASY)
+	_difficulty_select.add_item(tr("DIFFICULTY_MEDIUM"))
+	_difficulty_select.set_item_metadata(1, AIPlayerScript.Difficulty.MEDIUM)
+	_difficulty_select.add_item(tr("DIFFICULTY_HARD"))
+	_difficulty_select.set_item_metadata(2, AIPlayerScript.Difficulty.HARD)
+	_difficulty_select.add_item(tr("DIFFICULTY_EXTRA_HARD"))
+	_difficulty_select.set_item_metadata(3, AIPlayerScript.Difficulty.EXTRA_HARD)
+	_difficulty_select.item_selected.connect(_on_difficulty_item_selected)
+	difficulty_row.add_child(_difficulty_select)
+	_refresh_difficulty_options()
+
+	_language_select = OptionButton.new()
+	_language_select.focus_mode = Control.FOCUS_NONE
+	_language_select.add_item(tr("LANG_EN"))
+	_language_select.set_item_metadata(0, "en")
+	_language_select.add_item(tr("LANG_RU"))
+	_language_select.set_item_metadata(1, "ru")
+	_language_select.item_selected.connect(_on_language_item_selected)
+	_menu_layer.add_child(_language_select)
+
+
+func _make_button() -> Button:
+	var button := Button.new()
+	button.custom_minimum_size = Vector2(160, 34)
+	button.focus_mode = Control.FOCUS_NONE
+	return button
+
+
+func _refresh_texts() -> void:
+	_ensure_layout()
+	_title_label.text = tr("MENU_CHOOSE_MODE")
+	_pvp_button.text = tr("MENU_PVP")
+	_pve_button.text = tr("MENU_PVE")
+	_difficulty_label.text = tr("DIFFICULTY_LABEL")
+	_difficulty_select.set_item_text(0, tr("DIFFICULTY_EASY"))
+	_difficulty_select.set_item_text(1, tr("DIFFICULTY_MEDIUM"))
+	_difficulty_select.set_item_text(2, tr("DIFFICULTY_HARD"))
+	_difficulty_select.set_item_text(3, tr("DIFFICULTY_EXTRA_HARD"))
+	_language_select.set_item_text(0, tr("LANG_EN"))
+	_language_select.set_item_text(1, tr("LANG_RU"))
+
+
+func _refresh_language_options(locale: String) -> void:
+	_ensure_layout()
+	var target_idx := 0
+	for i: int in _language_select.item_count:
+		if _language_select.get_item_metadata(i) == locale:
+			target_idx = i
+			break
+	_language_select.select(target_idx)
+
+
+func _start_mode(mode: int) -> Control:
+	_ensure_layout()
+	_menu_layer.visible = false
+
+	if launched_game_screen != null and is_instance_valid(launched_game_screen):
+		launched_game_screen.queue_free()
+
+	launched_game_screen = GameScreenScene.instantiate()
+	launched_game_screen.initial_mode = mode
+	launched_game_screen.initial_ai_difficulty = selected_ai_difficulty
+	add_child(launched_game_screen)
+	return launched_game_screen
+
+
+func _connect_locale_signal() -> void:
+	var localization_manager := get_node_or_null("/root/LocalizationManager")
+	if localization_manager != null and localization_manager.has_signal("locale_changed"):
+		if not localization_manager.locale_changed.is_connected(_on_locale_changed):
+			localization_manager.locale_changed.connect(_on_locale_changed)
+		if localization_manager.has_method("get_locale"):
+			_refresh_language_options(localization_manager.get_locale())
+
+
+func _set_locale(locale: String) -> bool:
+	var manager := get_node_or_null("/root/LocalizationManager")
+	if manager != null and manager.has_method("set_locale"):
+		return manager.set_locale(locale)
+
+	if not ["en", "ru"].has(locale):
+		return false
+	TranslationServer.set_locale(locale)
+	return true
+
+
+func _on_pvp_pressed() -> void:
+	_start_mode(GameStateScript.Mode.PVP)
+
+
+func _on_pve_pressed() -> void:
+	_start_mode(GameStateScript.Mode.PVE)
+
+
+func _on_difficulty_item_selected(index: int) -> void:
+	selected_ai_difficulty = int(_difficulty_select.get_item_metadata(index))
+
+
+func _on_language_item_selected(index: int) -> void:
+	select_language(str(_language_select.get_item_metadata(index)))
+
+
+func _on_locale_changed(locale: String) -> void:
+	_refresh_language_options(locale)
+	_refresh_texts()
+
+
+func _select_ai_difficulty(difficulty: int) -> void:
+	selected_ai_difficulty = difficulty
+	_refresh_difficulty_options()
+
+
+func _refresh_difficulty_options() -> void:
+	if _difficulty_select == null:
+		return
+	var target_idx := 1
+	for i: int in _difficulty_select.item_count:
+		if int(_difficulty_select.get_item_metadata(i)) == selected_ai_difficulty:
+			target_idx = i
+			break
+	_difficulty_select.select(target_idx)

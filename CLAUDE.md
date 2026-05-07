@@ -127,6 +127,10 @@ python3 -m http.server 8060 --directory export/web
 ### AI
 - `BoardLogic` — чистая логика без Node, переиспользуется в AI для симуляции
 - Minimax с alpha-beta pruning, ограничение 500ms для Web
+- Первый PVE-срез: отдельный стартовый экран с `PVP`/`VS AI`, человек играет `PLAYER1/X`, AI играет `PLAYER2/O`.
+- Сложность AI выбирается в `MainMenu`: `Easy`, `Medium`, `Hard`, `Extra Hard`, default `Medium`.
+- В первом PVE-срезе AI может один раз использовать `Freeze` простой эвристикой перед обычным ходом; затем ход всё равно проходит через `GameState.make_move`.
+- Character select и полноценный поиск с учётом способностей не подключать без отдельного запроса.
 
 ## Asset Pipeline
 
