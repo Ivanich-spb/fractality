@@ -30,6 +30,10 @@
 - Игровой экран строится как versus layout: слева `PLAYER1/X`, справа `PLAYER2/O`, доска в центре, status/actions снизу.
 - Текущий ход показывай подсветкой панели игрока, а не перегруженной строкой текста наверху.
 - `Menu` и `Restart` — вторичные действия в нижней action bar; ability должна быть заметнее и ближе к текущему игровому действию.
+- Портреты игроков подключай через `CharacterData.sprite_refs["portrait"]`; если ассета нет, `PlayerPanel` обязан сохранять fallback на символ X/O.
+- Interaction polish должен быть UI-only: pop/flash/подсветки живут в `Cell`/`Board`/`PlayerPanel`, не в `BoardLogic`.
+- Будущий killer-juice слой: animated pixel-art персонажи, character-specific `X/O`, large board-closure marks, Fractality post-win input и draw-сценка с дискошаром/молочком.
+- Fractality и draw payoff проектируй как post-match UI/effects state поверх `GameState`, без встраивания таймеров и анимаций в `BoardLogic`.
 - Невалидные клики должны давать UI-safe причину через `GameState`, не через `BoardLogic`.
 - Match flow: игрок должен иметь путь `menu -> match -> result -> restart/menu`, без перезапуска приложения.
 - Ability clarity: показывай короткие локализованные hints для `Spear`, `Freeze` и случаев, когда заморозка переводит active board в `any`.

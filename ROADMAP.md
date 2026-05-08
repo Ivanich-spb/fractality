@@ -63,7 +63,7 @@
 
 ## Phase 5 — Roster Expansion и Polish
 
-Статус: current — UI redesign / versus layout.
+Статус: current — cat portraits and interaction polish.
 
 Цель: довести игру до публичного itch.io-релиза.
 
@@ -71,13 +71,27 @@
 - Добавить выбор сложности AI: `Easy`, `Medium`, `Hard`, `Extra Hard`, default `Medium`. Статус: done.
 - Включить простое одноразовое использование `Freeze` для AI перед обычным ходом; полный поиск с учётом способностей остаётся на потом. Статус: done.
 - Добавить gameplay polish: возврат `match -> menu`, result hints, понятные ability result hints и объяснение `Freeze -> choose any`. Статус: done.
-- Пересобрать матчевый UI в versus layout: кото-панели игроков по бокам, доска в центре, подсказки и действия снизу. Статус: current.
+- Пересобрать матчевый UI в versus layout: кото-панели игроков по бокам, доска в центре, подсказки и действия снизу. Статус: done.
+- Добавить первые MVP-портреты кото-бойцов, UI-only feedback на ход/ability/AI-turn/result и source notes для generated assets. Статус: current.
 - Расширить ростер после вертикального среза, не раньше.
 - Добавить новые способности по одной, через tests-first цикл.
 - Отполировать AI difficulty, animation timing, SFX mix и feedback на ходах.
 - Добавить настройки громкости, выбор языка, перезапуск партии, паузу и минимальный onboarding.
 - Подготовить публичные имена, финальный roster copy и страницу itch.io.
 
+## Phase 6 — Killer Juice: Animated Identity и Fractality
+
+Статус: planned.
+
+Цель: превратить понятный MVP в запоминающуюся аркадную игру с анимированным пиксель-артом и фирменными payoff-моментами.
+
+- Перевести персонажей из статичных портретов в анимированный pixel art: idle, active turn, ability use, win, draw reaction.
+- Сделать `X/O` не абстрактными буквами, а character-specific animated marks: у огненного кота ember/hook `X`, у ледяного кота frost/ice `O`.
+- При закрытии малой доски показывать большой красивый animated mark победителя поверх доски: огненный `X`, ледяной `O` и будущие варианты под каждого бойца.
+- После победы запускать Fractality/Fatality-like finisher: за 5 секунд игрок должен нажать подсвеченную комбинацию клеток; успех даёт короткий character-specific финальный payoff.
+- При ничьей показывать comic relief сценку: сверху появляется дискошар с локализованной надписью `Draw`, оба котика пьют молочко из мисочек.
+- Все эффекты должны быть оригинальными, кошачьими и аркадными; без копирования фраз, поз, логотипов и сцен известных файтингов.
+
 ## Текущий следующий шаг
 
-Проверить UI redesign / versus layout в Web: боковые панели игроков, подсветка активного хода, нижняя action bar, `PVP`/`VS AI`, RU/EN и отсутствие переполнений в 640×360.
+Проверить cat portraits and interaction polish в Web: портреты в боковых панелях, pop/flash на ходах и способностях, AI thinking delay, result state, RU/EN и отсутствие переполнений в 640×360.

@@ -17,6 +17,8 @@ var cells: Array[Button] = []
 
 var _active_highlighted: bool = false
 var _access_state: String = "normal"
+var _feedback_kind: String = ""
+var _last_feedback_kind: String = ""
 var _grid: GridContainer
 var _winner_badge: Label
 
@@ -35,6 +37,8 @@ func setup(new_board_idx: int) -> void:
 
 func reset_board() -> void:
 	winner_player = EMPTY
+	_feedback_kind = ""
+	_last_feedback_kind = ""
 	_ensure_layout()
 	_winner_badge.text = ""
 	_winner_badge.visible = false
@@ -73,12 +77,30 @@ func set_access_state(state: String) -> void:
 	_refresh_style()
 
 
+func play_access_feedback(kind: String) -> void:
+	if not ["active", "freeze", "spear"].has(kind):
+		return
+	_feedback_kind = kind
+	_last_feedback_kind = kind
+	_refresh_style()
+	if not is_inside_tree():
+		return
+	var tween := create_tween()
+	tween.tween_property(self, "modulate", Color("#ffffff"), 0.06)
+	tween.tween_property(self, "modulate", Color.WHITE, 0.14)
+	tween.tween_callback(_clear_access_feedback)
+
+
 func is_active_highlighted() -> bool:
 	return _active_highlighted
 
 
 func get_access_state() -> String:
 	return _access_state
+
+
+func get_last_feedback_kind() -> String:
+	return _last_feedback_kind
 
 
 func has_winner_badge() -> bool:
@@ -133,6 +155,11 @@ func _on_cell_selected(selected_board_idx: int, selected_cell_idx: int) -> void:
 	cell_selected.emit(selected_board_idx, selected_cell_idx)
 
 
+func _clear_access_feedback() -> void:
+	_feedback_kind = ""
+	_refresh_style()
+
+
 func _refresh_style() -> void:
 	var style := StyleBoxFlat.new()
 	style.bg_color = _state_bg_color()
@@ -158,6 +185,13 @@ func _state_bg_color() -> Color:
 
 
 func _state_border_color() -> Color:
+	match _feedback_kind:
+		"active":
+			return Color("#fff1a8")
+		"freeze":
+			return Color("#8af0ff")
+		"spear":
+			return Color("#ff7b32")
 	if _active_highlighted:
 		return Color("#f6c453")
 	match _access_state:

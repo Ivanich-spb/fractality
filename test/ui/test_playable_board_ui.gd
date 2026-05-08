@@ -8,6 +8,7 @@ var Board = load("res://scripts/ui/board.gd")
 var GameScreen = load("res://scripts/ui/game_screen.gd")
 var MainMenu = load("res://scripts/ui/main_menu.gd")
 var PlayerPanel = load("res://scripts/ui/player_panel.gd")
+var CharacterData = load("res://scripts/characters/character_data.gd")
 var LocalizationManagerScript = load("res://scripts/core/localization_manager.gd")
 var ScorpionCharacter = load("res://resources/characters/scorpion.tres")
 var SubZeroCharacter = load("res://resources/characters/sub_zero.tres")
@@ -109,6 +110,26 @@ func test_board_access_state_can_be_toggled() -> void:
 	assert_eq(board.get_access_state(), "frozen", "Frozen board получает отдельное состояние")
 
 
+func test_board_access_feedback_records_kind() -> void:
+	var board: Control = Board.new()
+	_track_child(board)
+	board.setup(4)
+
+	board.play_access_feedback("freeze")
+
+	assert_eq(board.get_last_feedback_kind(), "freeze", "Доска хранит последний feedback kind")
+
+
+func test_cell_mark_feedback_records_played_state() -> void:
+	var cell: Button = Cell.new()
+	_track_child(cell)
+	cell.setup(0, 0)
+
+	cell.play_mark_feedback()
+
+	assert_true(cell.was_mark_feedback_played(), "Клетка хранит факт mark feedback")
+
+
 func test_player_panel_shows_character_color_and_active_state() -> void:
 	var panel: PanelContainer = PlayerPanel.new()
 	_track_child(panel)
@@ -124,6 +145,29 @@ func test_player_panel_shows_character_color_and_active_state() -> void:
 
 	panel.set_active(false)
 	assert_false(panel.is_active_highlighted(), "Неактивная панель приглушается")
+
+
+func test_player_panel_uses_portrait_texture_from_character_data() -> void:
+	var panel: PanelContainer = PlayerPanel.new()
+	_track_child(panel)
+
+	panel.set_character(ScorpionCharacter, "X")
+
+	assert_true(panel.has_portrait_texture(), "Панель загружает portrait texture из sprite_refs")
+
+
+func test_player_panel_falls_back_to_symbol_without_portrait() -> void:
+	var character = CharacterData.new()
+	character.display_name = "No Portrait"
+	character.ability_id = "freeze_board"
+	character.color = Color("#00BFFF")
+	var panel: PanelContainer = PlayerPanel.new()
+	_track_child(panel)
+
+	panel.set_character(character, "O")
+
+	assert_false(panel.has_portrait_texture(), "Без portrait панель остаётся на fallback-символе")
+	assert_eq(panel.get_symbol_text(), "O")
 
 
 func test_player_panel_updates_ability_state() -> void:
@@ -163,6 +207,10 @@ func test_game_screen_cell_click_makes_move() -> void:
 
 	assert_true(accepted, "GameScreen прокидывает клик в GameState")
 	assert_eq(screen.game_state.board.small_boards[0][0], PLAYER1, "Клетка занята игроком 1")
+	assert_true(screen.meta_board.get_board(0).get_cell(0).was_mark_feedback_played(),
+		"Последний поставленный знак получает mark feedback")
+	assert_eq(screen.meta_board.get_board(0).get_last_feedback_kind(), "active",
+		"Следующая активная доска получает active feedback")
 	assert_eq(screen.game_state.current_player, PLAYER2, "После хода очередь переходит к игроку 2")
 	assert_true(screen.player2_panel.is_active_highlighted(), "После хода активна правая панель")
 	assert_false(screen.player1_panel.is_active_highlighted(), "Левая панель после хода приглушена")
@@ -189,7 +237,9 @@ func test_game_screen_pve_makes_one_ai_move_after_player_move() -> void:
 	screen.handle_cell_selected(0, 0)
 	assert_true(screen.player2_panel.is_active_highlighted(), "Во время AI-turn активна правая панель")
 	assert_true(screen.player2_panel.is_ai_controlled(), "PVE помечает правую панель как AI")
-	await wait_process_frames(8)
+	assert_eq(_count_marks(screen.game_state.board, PLAYER2), 0,
+		"AI не ходит мгновенно в тот же frame")
+	await wait_seconds(0.55)
 
 	assert_eq(screen.game_state.current_player, PLAYER1, "PVE после AI хода возвращает очередь игроку")
 	assert_eq(_count_marks(screen.game_state.board, PLAYER1), 1, "Игрок сделал один ход")
@@ -250,7 +300,7 @@ func test_game_screen_pve_restart_keeps_pve_mode() -> void:
 	_track_child(screen)
 	await wait_process_frames(2)
 	screen.handle_cell_selected(0, 0)
-	await wait_process_frames(8)
+	await wait_seconds(0.55)
 
 	screen.restart_game()
 
@@ -273,7 +323,7 @@ func test_game_screen_pve_uses_selected_ai_difficulty() -> void:
 	await wait_process_frames(2)
 
 	screen.handle_cell_selected(0, 0)
-	await wait_process_frames(8)
+	await wait_seconds(0.55)
 
 	assert_eq(fake_ai.last_difficulty, AIPlayer.Difficulty.HARD,
 		"PVE передаёт выбранную сложность в AIPlayer")
@@ -287,7 +337,7 @@ func test_game_screen_pve_ai_uses_freeze_once() -> void:
 	watch_signals(screen.game_state)
 
 	screen.handle_cell_selected(0, 0)
-	await wait_process_frames(8)
+	await wait_seconds(0.55)
 
 	assert_signal_emitted(screen.game_state, "ability_used")
 	assert_false(screen.game_state.ability_system.can_use_ability(PLAYER2),
@@ -309,7 +359,7 @@ func test_game_screen_pve_ai_freeze_forces_free_choice_for_player() -> void:
 	watch_signals(screen.game_state)
 
 	screen.handle_cell_selected(0, 0)
-	await wait_process_frames(8)
+	await wait_seconds(0.55)
 
 	assert_signal_emitted_with_parameters(screen.game_state, "active_board_released",
 		["frozen_board", 1, PLAYER1])
@@ -320,6 +370,7 @@ func test_game_screen_pve_ai_freeze_forces_free_choice_for_player() -> void:
 	assert_true(screen.game_state.is_board_frozen_for_player(PLAYER1, frozen[0]),
 		"Свободный выбор не снимает сам запрет на замороженную доску")
 	assert_eq(screen.hud.get_status_text(), "Frozen board: choose any")
+	assert_eq(screen.meta_board.get_board(1).get_last_feedback_kind(), "freeze")
 
 
 func test_game_screen_pve_ai_does_not_use_freeze_twice() -> void:
@@ -329,12 +380,12 @@ func test_game_screen_pve_ai_does_not_use_freeze_twice() -> void:
 	await wait_process_frames(2)
 
 	screen.handle_cell_selected(0, 0)
-	await wait_process_frames(8)
+	await wait_seconds(0.55)
 	var frozen_after_first: Array = screen.game_state.ability_system.frozen_boards_by_player.get(PLAYER1, []).duplicate()
 	var next_move := _first_available_human_move(screen.game_state.board, frozen_after_first)
 
 	screen.handle_cell_selected(next_move.x, next_move.y)
-	await wait_process_frames(8)
+	await wait_seconds(0.55)
 
 	assert_false(screen.game_state.ability_system.can_use_ability(PLAYER2),
 		"После второго AI хода Freeze всё ещё использован")
@@ -385,6 +436,7 @@ func test_game_screen_ability_mode_targets_board_without_making_move() -> void:
 	assert_false(screen.is_ability_targeting(), "После успешного выбора цель ability mode выключается")
 	assert_eq(screen.hud.get_status_text(), "Place a mark")
 	assert_eq(screen.hud.get_ability_status_text(), "Spear set board 5")
+	assert_eq(screen.meta_board.get_board(4).get_last_feedback_kind(), "spear")
 
 func test_game_screen_ability_targeting_marks_all_available_boards() -> void:
 	var screen: Control = GameScreen.new()
@@ -445,6 +497,7 @@ func test_game_screen_result_hint_and_locale_switch() -> void:
 
 	assert_false(screen.is_ability_targeting(), "Победа выключает ability targeting")
 	assert_eq(screen.hud.get_status_text(), "X wins - Restart/Menu")
+	assert_true(screen.player1_panel.is_result_winner(), "Победитель подсвечен в боковой панели")
 
 	screen.hud.select_language("ru")
 	await wait_process_frames(1)

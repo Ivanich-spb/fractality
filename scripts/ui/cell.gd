@@ -13,6 +13,7 @@ const PLAYER2 := 2
 var board_idx: int = -1
 var cell_idx: int = -1
 var cell_owner: int = EMPTY
+var _mark_feedback_played: bool = false
 
 
 func _ready() -> void:
@@ -31,6 +32,7 @@ func setup(new_board_idx: int, new_cell_idx: int) -> void:
 
 func reset_cell() -> void:
 	cell_owner = EMPTY
+	_mark_feedback_played = false
 	disabled = false
 	text = ""
 	_refresh_visual()
@@ -47,6 +49,22 @@ func set_cell_owner(player: int) -> void:
 		_:
 			text = ""
 	_refresh_visual()
+
+
+func play_mark_feedback() -> void:
+	_mark_feedback_played = true
+	pivot_offset = size * 0.5
+	if not is_inside_tree():
+		return
+	var tween := create_tween()
+	tween.tween_property(self, "scale", Vector2(1.18, 1.18), 0.07)
+	tween.parallel().tween_property(self, "modulate", Color("#ffffff"), 0.07)
+	tween.tween_property(self, "scale", Vector2.ONE, 0.10)
+	tween.parallel().tween_property(self, "modulate", Color.WHITE, 0.10)
+
+
+func was_mark_feedback_played() -> bool:
+	return _mark_feedback_played
 
 
 func try_select() -> bool:

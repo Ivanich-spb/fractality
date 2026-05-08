@@ -13,4 +13,6 @@ symbol_style = "hook_flame"
 ability_id = "redirect_target_board"
 fractality_pattern = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 1), Vector2i(2, 2)])
 audio_refs = {}
-sprite_refs = {}
+sprite_refs = {
+"portrait": "res://assets/sprites/portraits/ember_cat_portrait.png"
+}

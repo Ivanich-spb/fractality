@@ -105,6 +105,7 @@ func refresh_for_test() -> void:
 
 func force_ai_turn_for_test() -> void:
 	ai_thinking = true
+	_refresh_ui()
 	hud.show_hint("UI_HINT_AI_THINKING")
 
 
@@ -226,6 +227,8 @@ func _refresh_player_panels() -> void:
 	var active_player: int = game_state.current_player
 	player1_panel.set_active(game_state.game_active and active_player == BoardLogic.PLAYER1)
 	player2_panel.set_active(game_state.game_active and active_player == BoardLogic.PLAYER2)
+	player1_panel.set_result_state(game_state.game_won_by == BoardLogic.PLAYER1, not game_state.game_active)
+	player2_panel.set_result_state(game_state.game_won_by == BoardLogic.PLAYER2, not game_state.game_active)
 
 	player1_panel.set_ability_state(game_state.game_active
 		and game_state.ability_system.can_use_ability(BoardLogic.PLAYER1),
@@ -247,6 +250,7 @@ func _queue_ai_turn_if_needed() -> void:
 
 	ai_thinking = true
 	_refresh_ui()
+	player2_panel.play_turn_pulse()
 	call_deferred("_make_ai_move")
 
 
@@ -256,6 +260,16 @@ func _make_ai_move() -> void:
 		_refresh_ui()
 		return
 
+	if game_state.mode != GameStateScript.Mode.PVE or game_state.current_player != BoardLogic.PLAYER2:
+		ai_thinking = false
+		_refresh_ui()
+		return
+
+	await get_tree().create_timer(0.35).timeout
+	if game_state == null or not game_state.game_active:
+		ai_thinking = false
+		_refresh_ui()
+		return
 	if game_state.mode != GameStateScript.Mode.PVE or game_state.current_player != BoardLogic.PLAYER2:
 		ai_thinking = false
 		_refresh_ui()
@@ -321,8 +335,11 @@ func _clear_sticky_hint() -> void:
 	_sticky_hint_values = {}
 
 
-func _on_move_made(_board_idx: int, _cell_idx: int, _player: int) -> void:
+func _on_move_made(board_idx: int, cell_idx: int, _player: int) -> void:
 	_refresh_ui()
+	meta_board.get_board(board_idx).get_cell(cell_idx).play_mark_feedback()
+	if game_state.game_active and game_state.active_board != BoardLogic.FREE_CHOICE:
+		meta_board.get_board(game_state.active_board).play_access_feedback("active")
 
 
 func _on_board_won(_board_idx: int, _player: int) -> void:
@@ -348,14 +365,19 @@ func _on_game_draw() -> void:
 
 func _on_active_board_changed(_board_idx: int) -> void:
 	_refresh_ui()
+	if game_state.game_active and game_state.active_board != BoardLogic.FREE_CHOICE:
+		meta_board.get_board(game_state.active_board).play_access_feedback("active")
 
 
 func _on_turn_changed(_player: int) -> void:
 	_refresh_ui()
+	get_active_player_panel_for_test().play_turn_pulse()
 
 
 func _on_ability_used(_player: int, ability_id: String, target_board_idx: int) -> void:
 	hud.show_ability_result(ability_id, target_board_idx)
+	var feedback_kind := "freeze" if ability_id == "freeze_board" else "spear"
+	meta_board.get_board(target_board_idx).play_access_feedback(feedback_kind)
 
 
 func _on_ability_state_changed() -> void:
@@ -379,6 +401,8 @@ func _on_active_board_released(reason: String, _board_idx: int, _player: int) ->
 	if reason == "frozen_board":
 		_set_sticky_hint("UI_HINT_FROZEN_ANY")
 		hud.show_hint("UI_HINT_FROZEN_ANY")
+		if _board_idx >= 0 and _board_idx < 9:
+			meta_board.get_board(_board_idx).play_access_feedback("freeze")
 
 
 func _on_move_rejected(reason: String, _board_idx: int, _cell_idx: int) -> void:

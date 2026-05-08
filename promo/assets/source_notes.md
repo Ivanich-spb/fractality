@@ -10,6 +10,8 @@ Keep one row per asset before committing or publishing it. If an asset is tempor
 | Ember avatar PNG | `promo/assets/avatars/fractality-avatar-ember.png` | raster export | exported from hand-authored SVG with headless Chrome | project-owned placeholder | yes, temporary | 1024x1024 profile upload version. |
 | Mono avatar SVG | `promo/assets/avatars/fractality-avatar-mono.svg` | vector placeholder | hand-authored SVG | project-owned placeholder | yes, temporary | Original cat/fraction mark, no external source. |
 | Mono avatar PNG | `promo/assets/avatars/fractality-avatar-mono.png` | raster export | exported from hand-authored SVG with headless Chrome | project-owned placeholder | yes, temporary | 1024x1024 profile upload version. |
+| Ember cat portrait | `assets/sprites/portraits/ember_cat_portrait.png` | bitmap portrait | OpenAI built-in imagegen, resized with `sips` | AI-generated MVP placeholder | internal/playable placeholder | Original feline ember fighter, no franchise logos or text. |
+| Frost cat portrait | `assets/sprites/portraits/frost_cat_portrait.png` | bitmap portrait | OpenAI built-in imagegen, resized with `sips` | AI-generated MVP placeholder | internal/playable placeholder | Original feline frost fighter, no franchise logos or text. |
 | Cover image | TBD | bitmap | TBD | TBD | TBD | Add imagegen/source notes before upload. |
 | Gameplay screenshot 1 | TBD | screenshot | recorded from game build | project-owned | TBD | Must show real gameplay. |
 | Gameplay GIF 1 | TBD | GIF/video | recorded from game build | project-owned | TBD | Must show real gameplay. |

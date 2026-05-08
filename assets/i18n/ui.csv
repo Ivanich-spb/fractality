@@ -19,6 +19,8 @@ UI_HINT_AI_THINKING,AI thinking,AI думает
 UI_HINT_FROZEN_ANY,Frozen board: choose any,Заморозка: любая доска
 UI_WIN,Victory {player},Победа {player}
 UI_DRAW,Draw,Ничья
+UI_RESULT_WINNER,Winner,Победитель
+UI_RESULT_ENDED,Ended,Конец
 UI_WIN_RESULT,{player} wins - Restart/Menu,Победа {player} - заново/меню
 UI_DRAW_RESULT,Draw - Restart/Menu,Ничья - заново/меню
 UI_RESTART,Restart,Заново

@@ -7,17 +7,21 @@ const PLAYER1 := 1
 const PLAYER2 := 2
 
 var _symbol_label: Label
+var _portrait_texture: TextureRect
 var _portrait_label: Label
 var _name_label: Label
 var _role_label: Label
 var _ability_label: Label
 var _state_label: Label
+var _portrait_frame: PanelContainer
 var _last_character = null
 var _last_symbol: String = "?"
 var _last_active: bool = false
 var _last_can_use_ability: bool = true
 var _last_targeting: bool = false
 var _last_ai_controlled: bool = false
+var _last_match_ended: bool = false
+var _last_is_winner: bool = false
 var _accent_color: Color = Color("#f7f1de")
 
 
@@ -38,10 +42,12 @@ func set_character(character, player_symbol: String) -> void:
 		_name_label.text = tr("UI_FIGHTER_UNKNOWN")
 		_ability_label.text = tr("UI_ABILITY")
 		_accent_color = Color("#f7f1de")
+		_set_portrait_texture("")
 	else:
 		_name_label.text = character.display_name
 		_ability_label.text = _ability_label_for(character.ability_id)
 		_accent_color = character.color
+		_set_portrait_texture(str(character.sprite_refs.get("portrait", "")))
 
 	_refresh_texts()
 	_refresh_style()
@@ -65,6 +71,23 @@ func set_ai_controlled(is_ai: bool) -> void:
 	_ensure_layout()
 	_last_ai_controlled = is_ai
 	_refresh_texts()
+
+
+func set_result_state(is_winner: bool, match_ended: bool) -> void:
+	_ensure_layout()
+	_last_is_winner = is_winner
+	_last_match_ended = match_ended
+	_refresh_texts()
+	_refresh_style()
+
+
+func play_turn_pulse() -> void:
+	_ensure_layout()
+	if not is_inside_tree():
+		return
+	var tween := create_tween()
+	tween.tween_property(self, "scale", Vector2(1.04, 1.04), 0.08)
+	tween.tween_property(self, "scale", Vector2.ONE, 0.12)
 
 
 func is_active_highlighted() -> bool:
@@ -92,6 +115,15 @@ func get_symbol_text() -> String:
 
 func get_accent_color() -> Color:
 	return _accent_color
+
+
+func has_portrait_texture() -> bool:
+	_ensure_layout()
+	return _portrait_texture.texture != null and _portrait_texture.visible
+
+
+func is_result_winner() -> bool:
+	return _last_match_ended and _last_is_winner
 
 
 func refresh_texts() -> void:
@@ -122,23 +154,35 @@ func _ensure_layout() -> void:
 	_role_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	stack.add_child(_role_label)
 
-	var portrait := PanelContainer.new()
-	portrait.custom_minimum_size = Vector2(64, 72)
-	portrait.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	stack.add_child(portrait)
+	_portrait_frame = PanelContainer.new()
+	_portrait_frame.custom_minimum_size = Vector2(64, 72)
+	_portrait_frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	stack.add_child(_portrait_frame)
 
 	var portrait_margin := MarginContainer.new()
 	portrait_margin.add_theme_constant_override("margin_left", 4)
 	portrait_margin.add_theme_constant_override("margin_top", 4)
 	portrait_margin.add_theme_constant_override("margin_right", 4)
 	portrait_margin.add_theme_constant_override("margin_bottom", 4)
-	portrait.add_child(portrait_margin)
+	_portrait_frame.add_child(portrait_margin)
+
+	var portrait_stack := Control.new()
+	portrait_stack.custom_minimum_size = Vector2(56, 64)
+	portrait_margin.add_child(portrait_stack)
+
+	_portrait_texture = TextureRect.new()
+	_portrait_texture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_portrait_texture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_portrait_texture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_portrait_texture.visible = false
+	portrait_stack.add_child(_portrait_texture)
 
 	_portrait_label = Label.new()
+	_portrait_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_portrait_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_portrait_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_portrait_label.add_theme_font_size_override("font_size", 34)
-	portrait_margin.add_child(_portrait_label)
+	portrait_stack.add_child(_portrait_label)
 
 	_symbol_label = _make_label("?")
 	_symbol_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -177,7 +221,9 @@ func _refresh_texts() -> void:
 		_name_label.text = _last_character.display_name
 		_ability_label.text = _ability_label_for(_last_character.ability_id)
 
-	if _last_targeting:
+	if _last_match_ended:
+		_state_label.text = tr("UI_RESULT_WINNER") if _last_is_winner else tr("UI_RESULT_ENDED")
+	elif _last_targeting:
 		_state_label.text = tr("UI_CHOOSE_BOARD")
 	elif _last_can_use_ability:
 		_state_label.text = tr("UI_ABILITY_READY")
@@ -187,22 +233,23 @@ func _refresh_texts() -> void:
 
 func _refresh_style() -> void:
 	var panel_style := StyleBoxFlat.new()
-	panel_style.bg_color = Color("#151923") if _last_active else Color("#0d1017")
-	panel_style.border_color = _accent_color if _last_active else Color("#252b38")
-	panel_style.set_border_width_all(3 if _last_active else 1)
+	panel_style.bg_color = Color("#181d29") if _last_active else Color("#0d1017")
+	if _last_match_ended and _last_is_winner:
+		panel_style.bg_color = _accent_color.darkened(0.82)
+	panel_style.border_color = _accent_color if _last_active or _last_is_winner else Color("#252b38")
+	panel_style.set_border_width_all(4 if _last_active or _last_is_winner else 1)
 	panel_style.set_corner_radius_all(0)
 	add_theme_stylebox_override("panel", panel_style)
 
-	var portrait_parent := _portrait_label.get_parent().get_parent() as PanelContainer
-	if portrait_parent != null:
+	if _portrait_frame != null:
 		var portrait_style := StyleBoxFlat.new()
 		portrait_style.bg_color = _accent_color.darkened(0.78)
 		portrait_style.border_color = _accent_color
 		portrait_style.set_border_width_all(2)
 		portrait_style.set_corner_radius_all(0)
-		portrait_parent.add_theme_stylebox_override("panel", portrait_style)
+		_portrait_frame.add_theme_stylebox_override("panel", portrait_style)
 
-	var alpha := 1.0 if _last_active else 0.56
+	var alpha := 1.0 if _last_active or _last_is_winner else 0.56
 	modulate = Color(1, 1, 1, alpha)
 	_portrait_label.add_theme_color_override("font_color", _accent_color)
 	_symbol_label.add_theme_color_override("font_color", _accent_color)
@@ -219,3 +266,16 @@ func _ability_label_for(ability_id: String) -> String:
 			return tr("ABILITY_FREEZE")
 		_:
 			return tr("UI_ABILITY")
+
+
+func _set_portrait_texture(path: String) -> void:
+	if path.is_empty() or (not ResourceLoader.exists(path) and not FileAccess.file_exists(path)):
+		_portrait_texture.texture = null
+		_portrait_texture.visible = false
+		_portrait_label.visible = true
+		return
+
+	var texture := load(path) as Texture2D
+	_portrait_texture.texture = texture
+	_portrait_texture.visible = texture != null
+	_portrait_label.visible = texture == null
