@@ -105,6 +105,8 @@ python3 -m http.server 8060 --directory export/web
 ### Данные персонажей
 - `CharacterData` extends Resource — .tres файл на персонажа
 - Все параметры (спрайты, звуки, способность, Fractality-паттерн) в одном ресурсе
+- Обязательный контракт ключей для `sprite_refs` и `audio_refs` описан в `assets/ASSET_MAP.md`.
+- Новый персонаж должен иметь все ключи из `CharacterData.REQUIRED_SPRITE_REF_KEYS` и `CharacterData.REQUIRED_AUDIO_REF_KEYS`; отсутствующие ассеты временно пишутся пустой строкой и используют fallback.
 
 ### Сигналы
 - Общение через сигналы, не прямые ссылки
@@ -125,9 +127,12 @@ python3 -m http.server 8060 --directory export/web
 - `Menu` и `Restart` — вторичные нижние действия; ability control должен оставаться главным действием игрока.
 
 ### Animated Juice и Fractality
-- Character-specific marks: `X/O` должны стать анимированными символами персонажей, а не универсальными буквами.
-- Закрытие малой доски должно давать крупный animated overlay победителя: огненный/крюковой `X`, ледяной `O` и будущие варианты под ростер.
-- Fractality после победы — отдельное post-win состояние: 5 секунд на ввод подсвеченной комбинации клеток, затем короткий payoff.
+- Character-specific marks: `X/O` рисуются через UI-only `MarkView` как символы персонажей, а не универсальные текстовые буквы.
+- Закрытие малой доски даёт крупный overlay победителя: огненный/крюковой `X`, ледяной `O` и будущие варианты под ростер.
+- Fractality после победы — отдельное post-win состояние: 5 секунд на ввод подсвеченной комбинации малых досок, затем character-specific payoff над проигравшим.
+- Успех Fractality должен ощущаться как аркадный finisher: например, Sub-Zero замораживает каток под проигравшим котиком, тот поскальзывается/падает/мяукает, HUD говорит `Sub-Zero wins. Fractality! Meow`.
+- Ошибка или таймаут не запускают спец-расправу: только plain win вроде `Sub-Zero wins`, а проигравший котик грустит/умывает лапку.
+- `CharacterData.fractality_pattern` трактуется как координаты мета-доски 3×3; успех/провал Fractality не меняет победителя партии.
 - Ничья — отдельный comic relief payoff: дискошар, локализованная надпись draw/ничья и оба котика пьют молочко.
 - Эти эффекты должны быть визуальным слоем поверх существующей логики; `BoardLogic` не знает про анимации, таймеры, дискошар или финальные сценки.
 
@@ -153,11 +158,13 @@ python3 -m http.server 8060 --directory export/web
 
 ### Графика
 - Использовать доступный `imagegen` skill для концептов, портретов, мокапов и pixel-art references.
+- Планировать графику по `assets/ASSET_MAP.md`: common UI/effects, per-character states, marks, finishers и draw scene.
 - Сгенерированные изображения не считать финальными автоматически: перед коммитом проверить читаемость в 640×360, стилистическую цельность и лицензионный статус.
 - Для публичных ассетов хранить заметку об источнике/лицензии рядом с ассетом или в отдельном manifest-файле, когда появится первый набор ассетов.
 - MVP-портреты можно хранить в `assets/sprites/portraits/` как imported PNG вместе с `.import` и записью в `promo/assets/source_notes.md`.
 
 ### Аудио
+- Планировать звук по `assets/ASSET_MAP.md`: per-character voice/ability/finisher keys, common UI sounds и draw scene.
 - Планируемый внешний пайплайн: ElevenLabs Sound Effects/Music для мяу-UI, шипения, ударов, мурчащего ambience, коротких loop-тем боя и character one-shots.
 - ElevenLabs skill/plugin сейчас не является частью репозитория; настройку выполнять отдельно, если потребуется генерация звука.
 - API keys, `.env` и любые секреты не коммитить.

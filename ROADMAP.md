@@ -43,6 +43,7 @@
 Цель: заменить ощущение фан-гейма на оригинальную кото-аркаду, сохранив узнаваемость архетипов.
 
 - Сформировать visual bible: кото-бойцы, 90s arcade vibe, pixel art, читаемые цвета, оригинальные силуэты.
+- Сформировать и поддерживать `assets/ASSET_MAP.md`: общий UI/effects, per-character states, marks, finishers, draw scene, audio keys и fallback policy. Статус: current.
 - Для каждого архетипа оставить способность/цвет/боевой вайб, но изменить силуэт, детали костюма, фразы и лор.
 - Использовать `imagegen` для concept art, портретов, mood frames и pixel-art references.
 - Заложить ElevenLabs SFX/Music pipeline для мяу-UI, шипения, ударов, loop-тем и character one-shots.
@@ -63,7 +64,7 @@
 
 ## Phase 5 — Roster Expansion и Polish
 
-Статус: current — cat portraits and interaction polish.
+Статус: done для текущего 2-character vertical slice.
 
 Цель: довести игру до публичного itch.io-релиза.
 
@@ -72,7 +73,7 @@
 - Включить простое одноразовое использование `Freeze` для AI перед обычным ходом; полный поиск с учётом способностей остаётся на потом. Статус: done.
 - Добавить gameplay polish: возврат `match -> menu`, result hints, понятные ability result hints и объяснение `Freeze -> choose any`. Статус: done.
 - Пересобрать матчевый UI в versus layout: кото-панели игроков по бокам, доска в центре, подсказки и действия снизу. Статус: done.
-- Добавить первые MVP-портреты кото-бойцов, UI-only feedback на ход/ability/AI-turn/result и source notes для generated assets. Статус: current.
+- Добавить первые MVP-портреты кото-бойцов, UI-only feedback на ход/ability/AI-turn/result и source notes для generated assets. Статус: done.
 - Расширить ростер после вертикального среза, не раньше.
 - Добавить новые способности по одной, через tests-first цикл.
 - Отполировать AI difficulty, animation timing, SFX mix и feedback на ходах.
@@ -81,17 +82,18 @@
 
 ## Phase 6 — Killer Juice: Animated Identity и Fractality
 
-Статус: planned.
+Статус: current — pixel marks + first Fractality finisher.
 
 Цель: превратить понятный MVP в запоминающуюся аркадную игру с анимированным пиксель-артом и фирменными payoff-моментами.
 
 - Перевести персонажей из статичных портретов в анимированный pixel art: idle, active turn, ability use, win, draw reaction.
-- Сделать `X/O` не абстрактными буквами, а character-specific animated marks: у огненного кота ember/hook `X`, у ледяного кота frost/ice `O`.
-- При закрытии малой доски показывать большой красивый animated mark победителя поверх доски: огненный `X`, ледяной `O` и будущие варианты под каждого бойца.
-- После победы запускать Fractality/Fatality-like finisher: за 5 секунд игрок должен нажать подсвеченную комбинацию клеток; успех даёт короткий character-specific финальный payoff.
+- Сделать `X/O` не абстрактными буквами, а character-specific animated marks: у огненного кота ember/hook `X`, у ледяного кота frost/ice `O`. Статус: current.
+- Держать одинаковый asset contract для всех персонажей через `CharacterData.REQUIRED_*_REF_KEYS`; отсутствующие файлы используют fallback. Статус: current.
+- При закрытии малой доски показывать большой красивый animated mark победителя поверх доски: огненный `X`, ледяной `O` и будущие варианты под каждого бойца. Статус: current.
+- После победы запускать Fractality/Fatality-like finisher: за 5 секунд игрок должен нажать подсвеченную комбинацию клеток; успех запускает character-specific сценку воздействия на проигравшего, провал оставляет обычный win и грустную реакцию loser. Статус: current.
 - При ничьей показывать comic relief сценку: сверху появляется дискошар с локализованной надписью `Draw`, оба котика пьют молочко из мисочек.
 - Все эффекты должны быть оригинальными, кошачьими и аркадными; без копирования фраз, поз, логотипов и сцен известных файтингов.
 
 ## Текущий следующий шаг
 
-Проверить cat portraits and interaction polish в Web: портреты в боковых панелях, pop/flash на ходах и способностях, AI thinking delay, result state, RU/EN и отсутствие переполнений в 640×360.
+Проверить Phase 6A в Web: code-driven pixel marks вместо текстовых `X/O`, large board-closure marks, Fractality-паттерн после победы, RU/EN hints и отсутствие переполнений в 640×360.

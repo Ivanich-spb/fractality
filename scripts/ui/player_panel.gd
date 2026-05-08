@@ -22,6 +22,8 @@ var _last_targeting: bool = false
 var _last_ai_controlled: bool = false
 var _last_match_ended: bool = false
 var _last_is_winner: bool = false
+var _finisher_role: String = ""
+var _finisher_kind: String = ""
 var _accent_color: Color = Color("#f7f1de")
 
 
@@ -81,6 +83,25 @@ func set_result_state(is_winner: bool, match_ended: bool) -> void:
 	_refresh_style()
 
 
+func set_finisher_state(role: String, kind: String) -> void:
+	_ensure_layout()
+	_finisher_role = role
+	_finisher_kind = kind
+	_refresh_texts()
+	_refresh_style()
+	_play_finisher_motion()
+
+
+func clear_finisher_state() -> void:
+	_ensure_layout()
+	_finisher_role = ""
+	_finisher_kind = ""
+	rotation = 0.0
+	position = Vector2.ZERO
+	_refresh_texts()
+	_refresh_style()
+
+
 func play_turn_pulse() -> void:
 	_ensure_layout()
 	if not is_inside_tree():
@@ -124,6 +145,15 @@ func has_portrait_texture() -> bool:
 
 func is_result_winner() -> bool:
 	return _last_match_ended and _last_is_winner
+
+
+func is_fractality_victim() -> bool:
+	return _finisher_role == "loser" and _finisher_kind != "plain"
+
+
+func get_finisher_state_text() -> String:
+	_ensure_layout()
+	return _state_label.text
 
 
 func refresh_texts() -> void:
@@ -221,7 +251,17 @@ func _refresh_texts() -> void:
 		_name_label.text = _last_character.display_name
 		_ability_label.text = _ability_label_for(_last_character.ability_id)
 
-	if _last_match_ended:
+	if _finisher_role == "winner" and _finisher_kind != "plain":
+		_state_label.text = tr("UI_RESULT_FRACTALITY")
+	elif _finisher_role == "loser":
+		match _finisher_kind:
+			"freeze":
+				_state_label.text = tr("UI_FINISHER_FROZEN_SLIP")
+			"spear":
+				_state_label.text = tr("UI_FINISHER_HOOKED")
+			_:
+				_state_label.text = tr("UI_FINISHER_SAD")
+	elif _last_match_ended:
 		_state_label.text = tr("UI_RESULT_WINNER") if _last_is_winner else tr("UI_RESULT_ENDED")
 	elif _last_targeting:
 		_state_label.text = tr("UI_CHOOSE_BOARD")
@@ -234,6 +274,12 @@ func _refresh_texts() -> void:
 func _refresh_style() -> void:
 	var panel_style := StyleBoxFlat.new()
 	panel_style.bg_color = Color("#181d29") if _last_active else Color("#0d1017")
+	if _finisher_role == "loser" and _finisher_kind == "freeze":
+		panel_style.bg_color = Color("#0b2630")
+	elif _finisher_role == "loser" and _finisher_kind == "spear":
+		panel_style.bg_color = Color("#2a140d")
+	elif _finisher_role == "loser" and _finisher_kind == "plain":
+		panel_style.bg_color = Color("#11141c")
 	if _last_match_ended and _last_is_winner:
 		panel_style.bg_color = _accent_color.darkened(0.82)
 	panel_style.border_color = _accent_color if _last_active or _last_is_winner else Color("#252b38")
@@ -249,7 +295,7 @@ func _refresh_style() -> void:
 		portrait_style.set_corner_radius_all(0)
 		_portrait_frame.add_theme_stylebox_override("panel", portrait_style)
 
-	var alpha := 1.0 if _last_active or _last_is_winner else 0.56
+	var alpha := 1.0 if _last_active or _last_is_winner or not _finisher_role.is_empty() else 0.56
 	modulate = Color(1, 1, 1, alpha)
 	_portrait_label.add_theme_color_override("font_color", _accent_color)
 	_symbol_label.add_theme_color_override("font_color", _accent_color)
@@ -279,3 +325,20 @@ func _set_portrait_texture(path: String) -> void:
 	_portrait_texture.texture = texture
 	_portrait_texture.visible = texture != null
 	_portrait_label.visible = texture == null
+
+
+func _play_finisher_motion() -> void:
+	if not is_inside_tree():
+		return
+	var tween := create_tween()
+	if _finisher_role == "winner" and _finisher_kind != "plain":
+		tween.tween_property(self, "scale", Vector2(1.06, 1.06), 0.12)
+		tween.tween_property(self, "scale", Vector2.ONE, 0.18)
+	elif _finisher_role == "loser" and _finisher_kind == "freeze":
+		tween.tween_property(self, "rotation", deg_to_rad(-5.0), 0.10)
+		tween.tween_property(self, "rotation", deg_to_rad(7.0), 0.12)
+		tween.tween_property(self, "rotation", deg_to_rad(-9.0), 0.12)
+	elif _finisher_role == "loser" and _finisher_kind == "spear":
+		tween.tween_property(self, "position:x", position.x - 5.0, 0.08)
+		tween.tween_property(self, "position:x", position.x + 3.0, 0.10)
+		tween.tween_property(self, "position:x", 0.0, 0.10)

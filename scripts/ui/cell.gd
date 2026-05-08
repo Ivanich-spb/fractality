@@ -9,16 +9,19 @@ signal cell_selected(board_idx: int, cell_idx: int)
 const EMPTY := 0
 const PLAYER1 := 1
 const PLAYER2 := 2
+const MarkViewScript := preload("res://scripts/ui/mark_view.gd")
 
 var board_idx: int = -1
 var cell_idx: int = -1
 var cell_owner: int = EMPTY
 var _mark_feedback_played: bool = false
+var _mark_view
 
 
 func _ready() -> void:
 	focus_mode = Control.FOCUS_NONE
 	custom_minimum_size = Vector2(26, 26)
+	_ensure_mark_view()
 	if not pressed.is_connected(_on_pressed):
 		pressed.connect(_on_pressed)
 	_refresh_visual()
@@ -35,24 +38,34 @@ func reset_cell() -> void:
 	_mark_feedback_played = false
 	disabled = false
 	text = ""
+	_ensure_mark_view()
+	_mark_view.visible = false
 	_refresh_visual()
 
 
-func set_cell_owner(player: int) -> void:
+func set_cell_owner(player: int, character = null) -> void:
+	_ensure_mark_view()
 	cell_owner = player
 	disabled = player != EMPTY
 	match player:
 		PLAYER1:
-			text = "X"
+			text = ""
+			_mark_view.configure(player, character, "X")
+			_mark_view.visible = true
 		PLAYER2:
-			text = "O"
+			text = ""
+			_mark_view.configure(player, character, "O")
+			_mark_view.visible = true
 		_:
 			text = ""
+			_mark_view.visible = false
 	_refresh_visual()
 
 
 func play_mark_feedback() -> void:
 	_mark_feedback_played = true
+	if _mark_view != null and _mark_view.visible:
+		_mark_view.play_pop()
 	pivot_offset = size * 0.5
 	if not is_inside_tree():
 		return
@@ -67,6 +80,11 @@ func was_mark_feedback_played() -> bool:
 	return _mark_feedback_played
 
 
+func get_mark_style_for_test() -> String:
+	_ensure_mark_view()
+	return _mark_view.get_mark_style() if _mark_view.visible else ""
+
+
 func try_select() -> bool:
 	if disabled or cell_owner != EMPTY:
 		return false
@@ -77,6 +95,18 @@ func try_select() -> bool:
 
 func _on_pressed() -> void:
 	try_select()
+
+
+func _ensure_mark_view() -> void:
+	if _mark_view != null:
+		return
+	_mark_view = MarkViewScript.new()
+	_mark_view.name = "MarkView"
+	_mark_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_mark_view.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_mark_view.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_mark_view.visible = false
+	add_child(_mark_view)
 
 
 func _refresh_visual() -> void:

@@ -25,6 +25,14 @@ func test_character_data_stores_core_fields() -> void:
 	assert_eq(character.ability_id, "redirect_target_board")
 
 
+func test_character_data_declares_asset_contract_keys() -> void:
+	assert_true(CharacterData.REQUIRED_SPRITE_REF_KEYS.has("portrait"))
+	assert_true(CharacterData.REQUIRED_SPRITE_REF_KEYS.has("lose_fractality_victim"))
+	assert_true(CharacterData.REQUIRED_SPRITE_REF_KEYS.has("mark_board_claim"))
+	assert_true(CharacterData.REQUIRED_AUDIO_REF_KEYS.has("voice_fractality"))
+	assert_true(CharacterData.REQUIRED_AUDIO_REF_KEYS.has("finisher_victim_meow"))
+
+
 func test_vertical_slice_resources_define_expected_characters() -> void:
 	var scorpion = load("res://resources/characters/scorpion.tres")
 	var sub_zero = load("res://resources/characters/sub_zero.tres")
@@ -33,8 +41,19 @@ func test_vertical_slice_resources_define_expected_characters() -> void:
 	assert_eq(scorpion.player, PLAYER1)
 	assert_eq(scorpion.ability_id, "redirect_target_board")
 	assert_true(scorpion.color.is_equal_approx(Color("#FF4500")))
+	_assert_character_has_asset_ref_keys(scorpion)
 
 	assert_eq(sub_zero.internal_id, "sub_zero")
 	assert_eq(sub_zero.player, PLAYER2)
 	assert_eq(sub_zero.ability_id, "freeze_board")
 	assert_true(sub_zero.color.is_equal_approx(Color("#00BFFF")))
+	_assert_character_has_asset_ref_keys(sub_zero)
+
+
+func _assert_character_has_asset_ref_keys(character) -> void:
+	for key: String in CharacterData.REQUIRED_SPRITE_REF_KEYS:
+		assert_true(character.sprite_refs.has(key),
+			"%s содержит sprite_refs[%s]" % [character.internal_id, key])
+	for key: String in CharacterData.REQUIRED_AUDIO_REF_KEYS:
+		assert_true(character.audio_refs.has(key),
+			"%s содержит audio_refs[%s]" % [character.internal_id, key])

@@ -12,6 +12,12 @@ const MetaBoardScene := preload("res://scenes/game/meta_board.tscn")
 const HUDScene := preload("res://scenes/ui/hud.tscn")
 const PlayerPanelScene := preload("res://scenes/ui/player_panel.tscn")
 
+const UI_STATE_NORMAL := "normal"
+const UI_STATE_ABILITY_TARGETING := "ability_targeting"
+const UI_STATE_FRACTALITY_FINISHER := "fractality_finisher"
+const UI_STATE_MATCH_ENDED := "match_ended"
+const FRACTALITY_TIME_LIMIT := 5.0
+
 var initial_mode: int = GameStateScript.Mode.PVP
 var initial_ai_difficulty: int = AIPlayerScript.Difficulty.MEDIUM
 var game_state: Node
@@ -25,6 +31,10 @@ var ai_difficulty: int = AIPlayerScript.Difficulty.MEDIUM
 var ai_thinking: bool = false
 var _sticky_hint_key: String = ""
 var _sticky_hint_values: Dictionary = {}
+var _ui_state: String = UI_STATE_NORMAL
+var _fractality_sequence: Array[int] = []
+var _fractality_step: int = 0
+var _fractality_winner: int = BoardLogic.EMPTY
 
 var _ai_player = AIPlayerScript.new()
 
@@ -45,6 +55,8 @@ func start_new_game(game_mode: int = -1) -> void:
 	current_mode = game_mode
 	ability_targeting = false
 	ai_thinking = false
+	_cancel_fractality()
+	_ui_state = UI_STATE_NORMAL
 	_clear_sticky_hint()
 	game_state.start_game(current_mode)
 	_refresh_ui()
@@ -56,6 +68,9 @@ func restart_game() -> void:
 
 func handle_cell_selected(board_idx: int, cell_idx: int) -> bool:
 	_ensure_game_state()
+	if is_fractality_active():
+		return handle_fractality_cell_selected(board_idx, cell_idx)
+
 	if _is_waiting_for_ai():
 		hud.show_hint("UI_HINT_AI_THINKING")
 		return false
@@ -66,6 +81,7 @@ func handle_cell_selected(board_idx: int, cell_idx: int) -> bool:
 		var ability_accepted: bool = game_state.use_ability(board_idx)
 		if ability_accepted:
 			ability_targeting = false
+			_ui_state = UI_STATE_NORMAL
 			_refresh_ui()
 			hud.reset_status()
 			hud.show_ability_result(ability_id, board_idx)
@@ -90,6 +106,7 @@ func enter_ability_targeting() -> bool:
 		return false
 
 	ability_targeting = true
+	_ui_state = UI_STATE_ABILITY_TARGETING
 	_refresh_ui()
 	hud.show_hint("UI_HINT_PICK_TARGET")
 	return true
@@ -97,6 +114,31 @@ func enter_ability_targeting() -> bool:
 
 func is_ability_targeting() -> bool:
 	return ability_targeting
+
+
+func is_fractality_active() -> bool:
+	return _ui_state == UI_STATE_FRACTALITY_FINISHER
+
+
+func handle_fractality_cell_selected(board_idx: int, _cell_idx: int) -> bool:
+	if not is_fractality_active():
+		return false
+	if _fractality_step < 0 or _fractality_step >= _fractality_sequence.size():
+		return false
+
+	var expected_board: int = _fractality_sequence[_fractality_step]
+	if board_idx != expected_board:
+		_finish_fractality(false, "UI_FRACTALITY_WRONG")
+		return false
+
+	meta_board.get_board(board_idx).play_access_feedback(_fractality_feedback_kind())
+	_fractality_step += 1
+	if _fractality_step >= _fractality_sequence.size():
+		_finish_fractality(true, "UI_FRACTALITY_SUCCESS")
+	else:
+		_refresh_ui()
+		hud.show_hint("UI_FRACTALITY_FINISH")
+	return true
 
 
 func refresh_for_test() -> void:
@@ -193,14 +235,16 @@ func _connect_game_state_signals() -> void:
 
 
 func _refresh_ui() -> void:
-	meta_board.refresh_from_game_state(game_state, ability_targeting)
+	meta_board.refresh_from_game_state(game_state, ability_targeting, _get_fractality_target_boards())
 	_refresh_player_panels()
 	hud.update_turn(game_state.current_player)
 	hud.update_character(game_state.get_current_character())
 	hud.update_active_board(game_state.active_board)
 	hud.update_ability(game_state.get_current_character(),
 		game_state.can_current_player_use_ability() and not _is_waiting_for_ai(), ability_targeting)
-	if game_state.game_active:
+	if is_fractality_active():
+		hud.show_hint("UI_FRACTALITY_FINISH")
+	elif game_state.game_active:
 		if _is_waiting_for_ai():
 			hud.show_hint("UI_HINT_AI_THINKING")
 		elif ability_targeting:
@@ -209,6 +253,8 @@ func _refresh_ui() -> void:
 			hud.show_hint(_sticky_hint_key, _sticky_hint_values)
 		else:
 			hud.reset_status()
+	elif _sticky_hint_key == "UI_FRACTALITY_PAYOFF" or _sticky_hint_key == "UI_FRACTALITY_PLAIN_WIN":
+		hud.show_hint(_sticky_hint_key, _sticky_hint_values)
 	elif game_state.game_won_by != BoardLogic.EMPTY:
 		hud.show_winner(game_state.game_won_by)
 
@@ -217,9 +263,17 @@ func get_active_player_panel_for_test() -> PanelContainer:
 	return player1_panel if game_state.current_player == BoardLogic.PLAYER1 else player2_panel
 
 
+func finish_fractality_timeout_for_test() -> void:
+	if is_fractality_active():
+		_finish_fractality(false, "UI_FRACTALITY_TIMEOUT")
+
+
 func _refresh_player_panels() -> void:
 	player1_panel.set_character(game_state.get_character_for_player(BoardLogic.PLAYER1), "X")
 	player2_panel.set_character(game_state.get_character_for_player(BoardLogic.PLAYER2), "O")
+	if _ui_state == UI_STATE_NORMAL or _ui_state == UI_STATE_ABILITY_TARGETING:
+		player1_panel.clear_finisher_state()
+		player2_panel.clear_finisher_state()
 
 	player1_panel.set_ai_controlled(false)
 	player2_panel.set_ai_controlled(game_state.mode == GameStateScript.Mode.PVE)
@@ -236,6 +290,119 @@ func _refresh_player_panels() -> void:
 	player2_panel.set_ability_state(game_state.game_active
 		and game_state.ability_system.can_use_ability(BoardLogic.PLAYER2),
 		ability_targeting and active_player == BoardLogic.PLAYER2)
+
+
+func _start_fractality(winner: int) -> void:
+	_fractality_winner = winner
+	_fractality_sequence = _get_fractality_sequence_for_player(winner)
+	_fractality_step = 0
+	if _fractality_sequence.is_empty():
+		_finish_fractality(false, "")
+		return
+
+	_ui_state = UI_STATE_FRACTALITY_FINISHER
+	_refresh_ui()
+	hud.show_hint("UI_FRACTALITY_FINISH")
+	_start_fractality_timer()
+
+
+func _start_fractality_timer() -> void:
+	if not is_inside_tree():
+		return
+	var timer := get_tree().create_timer(FRACTALITY_TIME_LIMIT)
+	timer.timeout.connect(_on_fractality_timeout)
+
+
+func _on_fractality_timeout() -> void:
+	if is_fractality_active():
+		_finish_fractality(false, "UI_FRACTALITY_TIMEOUT")
+
+
+func _finish_fractality(success: bool, hint_key: String) -> void:
+	_ui_state = UI_STATE_MATCH_ENDED
+	_fractality_sequence.clear()
+	_fractality_step = 0
+	_apply_fractality_outcome(success)
+
+
+func _cancel_fractality() -> void:
+	if _ui_state == UI_STATE_FRACTALITY_FINISHER:
+		_ui_state = UI_STATE_MATCH_ENDED
+	_fractality_sequence.clear()
+	_fractality_step = 0
+	_fractality_winner = BoardLogic.EMPTY
+
+
+func _apply_fractality_outcome(success: bool) -> void:
+	var winner: int = game_state.game_won_by
+	var loser: int = BoardLogic.PLAYER2 if winner == BoardLogic.PLAYER1 else BoardLogic.PLAYER1
+	var winner_character = game_state.get_character_for_player(winner)
+	var finisher_kind: String = _fractality_kind_for_player(winner)
+	var winner_panel = _panel_for_player(winner)
+	var loser_panel = _panel_for_player(loser)
+
+	_refresh_ui()
+	if success:
+		_set_sticky_hint("UI_FRACTALITY_PAYOFF", {
+			"name": _character_display_name(winner_character),
+		})
+		winner_panel.set_finisher_state("winner", finisher_kind)
+		loser_panel.set_finisher_state("loser", finisher_kind)
+		hud.show_hint("UI_FRACTALITY_PAYOFF", {
+			"name": _character_display_name(winner_character),
+		})
+	else:
+		_set_sticky_hint("UI_FRACTALITY_PLAIN_WIN", {
+			"name": _character_display_name(winner_character),
+		})
+		winner_panel.set_finisher_state("winner", "plain")
+		loser_panel.set_finisher_state("loser", "plain")
+		hud.show_hint("UI_FRACTALITY_PLAIN_WIN", {
+			"name": _character_display_name(winner_character),
+		})
+
+
+func _get_fractality_target_boards() -> Array:
+	if not is_fractality_active():
+		return []
+	if _fractality_step < 0 or _fractality_step >= _fractality_sequence.size():
+		return []
+	return [_fractality_sequence[_fractality_step]]
+
+
+func _get_fractality_sequence_for_player(player: int) -> Array[int]:
+	var character = game_state.get_character_for_player(player)
+	var sequence: Array[int] = []
+	if character == null:
+		return sequence
+
+	for point: Vector2i in character.fractality_pattern:
+		var board_idx := point.y * 3 + point.x
+		if board_idx >= 0 and board_idx < 9:
+			sequence.append(board_idx)
+	return sequence
+
+
+func _fractality_feedback_kind() -> String:
+	var character = game_state.get_character_for_player(_fractality_winner)
+	if character != null and character.ability_id == "freeze_board":
+		return "freeze"
+	return "spear"
+
+
+func _fractality_kind_for_player(player: int) -> String:
+	var character = game_state.get_character_for_player(player)
+	if character != null and character.ability_id == "freeze_board":
+		return "freeze"
+	return "spear"
+
+
+func _character_display_name(character) -> String:
+	return "?" if character == null else character.display_name
+
+
+func _panel_for_player(player: int):
+	return player1_panel if player == BoardLogic.PLAYER1 else player2_panel
 
 
 func _queue_ai_turn_if_needed() -> void:
@@ -336,6 +503,9 @@ func _clear_sticky_hint() -> void:
 
 
 func _on_move_made(board_idx: int, cell_idx: int, _player: int) -> void:
+	ability_targeting = false
+	if _ui_state == UI_STATE_ABILITY_TARGETING:
+		_ui_state = UI_STATE_NORMAL
 	_refresh_ui()
 	meta_board.get_board(board_idx).get_cell(cell_idx).play_mark_feedback()
 	if game_state.game_active and game_state.active_board != BoardLogic.FREE_CHOICE:
@@ -344,6 +514,7 @@ func _on_move_made(board_idx: int, cell_idx: int, _player: int) -> void:
 
 func _on_board_won(_board_idx: int, _player: int) -> void:
 	_refresh_ui()
+	meta_board.get_board(_board_idx).play_winner_mark_feedback()
 
 
 func _on_game_won(player: int) -> void:
@@ -351,13 +522,13 @@ func _on_game_won(player: int) -> void:
 	_clear_sticky_hint()
 	game_state.game_active = false
 	game_state.game_won_by = player
-	_refresh_ui()
-	hud.show_winner(player)
+	_start_fractality(player)
 
 
 func _on_game_draw() -> void:
 	ability_targeting = false
 	_clear_sticky_hint()
+	_ui_state = UI_STATE_MATCH_ENDED
 	game_state.game_active = false
 	_refresh_ui()
 	hud.show_draw()
@@ -375,6 +546,8 @@ func _on_turn_changed(_player: int) -> void:
 
 
 func _on_ability_used(_player: int, ability_id: String, target_board_idx: int) -> void:
+	if ability_targeting:
+		_ui_state = UI_STATE_NORMAL
 	hud.show_ability_result(ability_id, target_board_idx)
 	var feedback_kind := "freeze" if ability_id == "freeze_board" else "spear"
 	meta_board.get_board(target_board_idx).play_access_feedback(feedback_kind)
@@ -394,6 +567,7 @@ func _on_locale_changed(locale: String) -> void:
 
 
 func _on_menu_requested() -> void:
+	_cancel_fractality()
 	menu_requested.emit()
 
 

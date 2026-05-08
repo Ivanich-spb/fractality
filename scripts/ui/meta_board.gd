@@ -25,17 +25,22 @@ func reset_meta_board() -> void:
 		board.reset_board()
 
 
-func refresh_from_game_state(game_state: Node, ability_targeting: bool = false) -> void:
+func refresh_from_game_state(game_state: Node, ability_targeting: bool = false,
+		fractality_targets: Array = []) -> void:
 	_ensure_boards()
 	var logic = game_state.board
 	for board_idx: int in 9:
 		var board: PanelContainer = boards[board_idx]
 		for cell_idx: int in 9:
-			board.set_cell_owner(cell_idx, logic.small_boards[board_idx][cell_idx])
-		board.mark_winner(logic.board_winners[board_idx])
+			var owner: int = logic.small_boards[board_idx][cell_idx]
+			board.set_cell_owner(cell_idx, owner, game_state.get_character_for_player(owner))
+		var winner: int = logic.board_winners[board_idx]
+		board.mark_winner(winner, game_state.get_character_for_player(winner))
 		board.set_active_highlight(not ability_targeting
 			and _should_highlight_board(logic, board_idx, game_state.game_active))
-		board.set_access_state(_get_access_state(game_state, board_idx, ability_targeting))
+		board.set_access_state(_get_access_state(game_state, board_idx,
+			ability_targeting, fractality_targets))
+		board.set_fractality_selectable(fractality_targets.has(board_idx))
 
 
 func update_cell(board_idx: int, cell_idx: int, player: int) -> void:
@@ -83,8 +88,11 @@ func _is_board_finished(logic, board_idx: int) -> bool:
 	return logic.is_board_full(board_idx)
 
 
-func _get_access_state(game_state: Node, board_idx: int, ability_targeting: bool) -> String:
+func _get_access_state(game_state: Node, board_idx: int, ability_targeting: bool,
+		fractality_targets: Array = []) -> String:
 	var logic = game_state.board
+	if fractality_targets.has(board_idx):
+		return "targetable"
 	if not game_state.game_active:
 		return "normal"
 	if _is_board_finished(logic, board_idx):

@@ -17,10 +17,20 @@ UI_HINT_INVALID,Invalid,Нельзя
 UI_HINT_TARGET_BLOCKED,Pick open board,Нужна открытая
 UI_HINT_AI_THINKING,AI thinking,AI думает
 UI_HINT_FROZEN_ANY,Frozen board: choose any,Заморозка: любая доска
+UI_FRACTALITY_FINISH,Finish the pattern,Заверши паттерн
+UI_FRACTALITY_SUCCESS,Fractality!,Фракталити!
+UI_FRACTALITY_PAYOFF,{name} wins. Fractality! Meow,{name} wins. Фракталити! Мяу
+UI_FRACTALITY_PLAIN_WIN,{name} wins,{name} wins
+UI_FRACTALITY_TIMEOUT,Too slow,Не успел
+UI_FRACTALITY_WRONG,Wrong cell,Не та клетка
 UI_WIN,Victory {player},Победа {player}
 UI_DRAW,Draw,Ничья
 UI_RESULT_WINNER,Winner,Победитель
 UI_RESULT_ENDED,Ended,Конец
+UI_RESULT_FRACTALITY,Fractality!,Фракталити!
+UI_FINISHER_FROZEN_SLIP,Frozen slip,Лёд под лапами
+UI_FINISHER_HOOKED,Hooked,Притянут
+UI_FINISHER_SAD,Sad wash,Грустно умывается
 UI_WIN_RESULT,{player} wins - Restart/Menu,Победа {player} - заново/меню
 UI_DRAW_RESULT,Draw - Restart/Menu,Ничья - заново/меню
 UI_RESTART,Restart,Заново

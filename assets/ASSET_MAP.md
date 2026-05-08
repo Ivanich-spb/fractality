@@ -1,0 +1,171 @@
+# ASSET_MAP.md — Fractality
+
+## Цель
+
+Этот файл фиксирует контракт ассетов для всех персонажей и общих сцен. Каждый новый персонаж должен иметь одинаковые ключи в `CharacterData.sprite_refs` и `CharacterData.audio_refs`; отсутствующие файлы временно указываются пустой строкой и должны иметь fallback в UI/audio layer.
+
+## Структура
+
+```text
+assets/
+  sprites/
+    characters/{character_id}/
+    marks/{character_id}/
+    finishers/{character_id}/
+    draw_scene/
+    effects/
+    ui/
+  audio/
+    characters/{character_id}/
+    finishers/{character_id}/
+    draw_scene/
+    ui/
+```
+
+Текущие `character_id`: `scorpion`, `sub_zero`. Имена остаются внутренними reference-архетипами до отдельного решения о публичных именах.
+
+## Character Sprite Keys
+
+Эти ключи должны быть в `CharacterData.sprite_refs`.
+
+| Key | Назначение | MVP fallback |
+|---|---|---|
+| `portrait` | боковая панель/меню | символ `X/O` |
+| `idle` | обычное ожидание | portrait |
+| `active_turn` | сейчас ходит этот персонаж | подсветка панели |
+| `thinking` | AI думает | `active_turn` |
+| `place_mark` | поставил знак | `Cell.play_mark_feedback()` |
+| `ability_start` | начал суперсилу | board flash |
+| `ability_success` | способность сработала | board flash |
+| `win_plain` | выиграл без Fractality | result highlight |
+| `win_fractality` | выиграл и запустил Fractality | result highlight + finisher state |
+| `lose_plain` | проиграл без спец-финиша | sad wash state |
+| `lose_fractality_victim` | получил Fractality от соперника | victim state |
+| `draw` | ничья, пьёт молочко | draw text |
+| `hurt` | короткая реакция на воздействие | panel shake |
+| `status_frozen` | заморожен/скользит | blue victim state |
+| `status_burned` | обожжён/огненный impact | warm victim state |
+| `status_pulled` | притянут/сбит крюком | pulled victim state |
+| `mark_cell` | маленький знак клетки | code-driven `MarkView` |
+| `mark_cell_pop` | анимация постановки знака | `MarkView.play_pop()` |
+| `mark_board_claim` | большой знак закрытой доски | code-driven overlay |
+| `mark_fractality_trace` | подсветка Fractality-паттерна | targetable board state |
+| `finisher_setup` | начало спец-сценки | panel pulse |
+| `finisher_impact` | основной impact | panel shake/rotation |
+| `finisher_victim_loop` | цикл жертвы | victim state |
+| `finisher_aftermath` | aftermath после impact | result state |
+
+## Character Audio Keys
+
+Эти ключи должны быть в `CharacterData.audio_refs`.
+
+| Key | Назначение |
+|---|---|
+| `voice_win_plain` | фраза победы без Fractality |
+| `voice_fractality` | фраза вида `{name} wins. Fractality! Meow` |
+| `voice_lose` | проигрыш/грустное мяу |
+| `voice_hurt` | короткий hurt meow |
+| `voice_draw` | реакция на ничью |
+| `ability_start` | запуск суперсилы |
+| `ability_hit` | попадание суперсилы |
+| `mark_place` | постановка знака |
+| `finisher_setup` | старт finisher-сценки |
+| `finisher_impact` | удар/падение/заморозка |
+| `finisher_victim_meow` | мяук проигравшего |
+| `finisher_announcer` | announcer line |
+
+## Common UI и Effects
+
+```text
+assets/sprites/ui/
+  board_cell_idle.png
+  board_cell_active.png
+  board_cell_targetable.png
+  board_cell_frozen.png
+  board_cell_blocked.png
+  button_normal.png
+  button_hover.png
+  button_pressed.png
+
+assets/sprites/effects/
+  ember_flash.png
+  frost_flash.png
+  impact_star.png
+  smoke_puff.png
+  timer_warning.png
+  screen_flash.png
+
+assets/audio/ui/
+  click.ogg
+  hover.ogg
+  invalid.ogg
+  timer_tick.ogg
+  timer_last_second.ogg
+  fractality_prompt.ogg
+  fractality_success.ogg
+  fractality_fail.ogg
+  match_start.ogg
+  match_win.ogg
+```
+
+## Finishers
+
+Finisher — это reward за успешный ввод Fractality-паттерна. Ошибка или таймаут не запускают спец-расправу: показывается plain win и грустная реакция проигравшего.
+
+```text
+assets/sprites/finishers/{character_id}/
+  setup.png
+  impact.png
+  victim_loop.png
+  aftermath.png
+
+assets/audio/finishers/{character_id}/
+  setup.ogg
+  impact.ogg
+  victim_meow.ogg
+  announcer.ogg
+```
+
+Первые planned finisher concepts:
+
+| Character | Success payoff | Plain fallback |
+|---|---|---|
+| `sub_zero` | ледяной каток под проигравшим, ноги разъезжаются, падение, мяу | loser грустит и умывает лапку |
+| `scorpion` | тёплый hook/ember pull, проигравшего резко дёргает и накрывает дымком | loser грустит и умывает лапку |
+
+## Draw Scene
+
+Ничья — отдельная comic relief сценка, не Fractality.
+
+```text
+assets/sprites/draw_scene/
+  disco_ball.png
+  draw_title.png
+  milk_bowl_left.png
+  milk_bowl_right.png
+  cats_drinking_loop.png
+
+assets/audio/draw_scene/
+  disco_jingle.ogg
+  milk_sip_loop.ogg
+  happy_meow_left.ogg
+  happy_meow_right.ogg
+```
+
+## Текущий статус
+
+| Asset | Status |
+|---|---|
+| `scorpion.sprite_refs["portrait"]` | готов MVP placeholder |
+| `sub_zero.sprite_refs["portrait"]` | готов MVP placeholder |
+| `mark_*` | временно code-driven через `MarkView` |
+| `finisher_*` | временно UI-state на `PlayerPanel` |
+| audio | planned, файлов пока нет |
+| draw scene | planned |
+
+## Правила добавления
+
+- Не коммитить generated/public asset без source/license note.
+- Для нового персонажа сначала заполнить все обязательные ключи пустыми строками, затем заменять placeholders реальными файлами.
+- Если ключ указывает на пустую строку или отсутствующий файл, UI/audio layer обязан использовать fallback и не падать.
+- Публичные ассеты должны уходить от прямого копирования известных файтингов: цвет/способность/вайб можно сохранить, силуэт, фраза, лор и конкретная постановка должны быть оригинальными.

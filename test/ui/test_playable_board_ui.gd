@@ -74,7 +74,7 @@ func test_occupied_cell_blocks_click() -> void:
 	var cell: Button = Cell.new()
 	_track_child(cell)
 	cell.setup(0, 4)
-	cell.set_cell_owner(PLAYER1)
+	cell.set_cell_owner(PLAYER1, ScorpionCharacter)
 	watch_signals(cell)
 
 	var accepted: bool = cell.try_select()
@@ -82,6 +82,19 @@ func test_occupied_cell_blocks_click() -> void:
 	assert_false(accepted, "Занятая клетка не принимает повторный выбор")
 	assert_signal_not_emitted(cell, "cell_selected")
 	assert_true(cell.disabled, "Занятая клетка выключается для ввода")
+	assert_eq(cell.get_mark_style_for_test(), "hook_flame",
+		"Клетка рисует знак стилем персонажа")
+
+
+func test_cell_renders_frost_mark_for_player2() -> void:
+	var cell: Button = Cell.new()
+	_track_child(cell)
+	cell.setup(0, 4)
+
+	cell.set_cell_owner(PLAYER2, SubZeroCharacter)
+
+	assert_eq(cell.get_mark_style_for_test(), "ice_mask",
+		"Клетка рисует ледяной O через MarkView")
 
 
 func test_board_active_highlight_can_be_toggled() -> void:
@@ -185,15 +198,29 @@ func test_player_panel_updates_ability_state() -> void:
 	assert_eq(panel.get_ability_state_text(), "Choose board")
 
 
+func test_player_panel_shows_finisher_victim_state() -> void:
+	var panel: PanelContainer = PlayerPanel.new()
+	_track_child(panel)
+	panel.set_character(SubZeroCharacter, "O")
+
+	panel.set_finisher_state("loser", "freeze")
+
+	assert_true(panel.is_fractality_victim(), "Проигравшая панель получает состояние жертвы finisher")
+	assert_eq(panel.get_finisher_state_text(), "Frozen slip")
+
+
 func test_won_board_marks_winner() -> void:
 	var board: Control = Board.new()
 	_track_child(board)
 	board.setup(1)
 
-	board.mark_winner(PLAYER2)
+	board.mark_winner(PLAYER2, SubZeroCharacter)
 
 	assert_eq(board.winner_player, PLAYER2, "Доска хранит победителя")
 	assert_true(board.has_winner_badge(), "Победитель виден в бейдже доски")
+	assert_true(board.has_winner_overlay(), "Победитель виден большим знаком поверх доски")
+	assert_eq(board.get_winner_overlay_style(), "ice_mask",
+		"Большой знак победителя берёт стиль персонажа")
 
 
 func test_game_screen_cell_click_makes_move() -> void:
@@ -496,13 +523,103 @@ func test_game_screen_result_hint_and_locale_switch() -> void:
 	screen._on_game_won(PLAYER1)
 
 	assert_false(screen.is_ability_targeting(), "Победа выключает ability targeting")
-	assert_eq(screen.hud.get_status_text(), "X wins - Restart/Menu")
+	assert_true(screen.is_fractality_active(), "Победа запускает Fractality перед result")
+	assert_eq(screen.hud.get_status_text(), "Finish the pattern")
 	assert_true(screen.player1_panel.is_result_winner(), "Победитель подсвечен в боковой панели")
 
 	screen.hud.select_language("ru")
 	await wait_process_frames(1)
 
-	assert_eq(screen.hud.get_status_text(), "Победа X - заново/меню")
+	assert_eq(screen.hud.get_status_text(), "Заверши паттерн")
+
+
+func test_game_screen_fractality_success_follows_character_pattern() -> void:
+	var screen: Control = GameScreen.new()
+	_track_child(screen)
+	await wait_process_frames(1)
+
+	screen._on_game_won(PLAYER1)
+
+	assert_true(screen.is_fractality_active(), "Победа запускает Fractality state")
+	assert_eq(screen.meta_board.get_board(0).get_access_state(), "targetable",
+		"Первая клетка паттерна подсвечена")
+	assert_true(screen.handle_fractality_cell_selected(0, -1), "Первый шаг паттерна принят")
+	assert_eq(screen.meta_board.get_board(4).get_access_state(), "targetable",
+		"Следующая клетка паттерна подсвечена")
+	assert_true(screen.handle_fractality_cell_selected(4, -1), "Второй шаг паттерна принят")
+	assert_true(screen.handle_fractality_cell_selected(8, -1), "Последний шаг паттерна принят")
+
+	assert_false(screen.is_fractality_active(), "Успех завершает Fractality state")
+	assert_eq(screen.hud.get_status_text(), "Scorpion wins. Fractality! Meow")
+	assert_true(screen.player2_panel.is_fractality_victim(),
+		"После успеха Fractality проигравший получает finisher reaction")
+	assert_eq(screen.game_state.game_won_by, PLAYER1, "Fractality не меняет победителя")
+
+
+func test_game_screen_fractality_wrong_cell_keeps_match_winner() -> void:
+	var screen: Control = GameScreen.new()
+	_track_child(screen)
+	await wait_process_frames(1)
+
+	screen._on_game_won(PLAYER1)
+	var accepted: bool = screen.handle_fractality_cell_selected(1, -1)
+
+	assert_false(accepted, "Неверная клетка не засчитывается")
+	assert_false(screen.is_fractality_active(), "Ошибка завершает Fractality")
+	assert_eq(screen.game_state.game_won_by, PLAYER1, "Ошибка не меняет итог партии")
+	assert_eq(screen.hud.get_status_text(), "Scorpion wins")
+	assert_false(screen.player2_panel.is_fractality_victim(),
+		"Ошибка даёт обычную грустную реакцию, не finisher")
+	assert_eq(screen.player2_panel.get_finisher_state_text(), "Sad wash")
+
+
+func test_game_screen_fractality_timeout_finishes_match() -> void:
+	var screen: Control = GameScreen.new()
+	_track_child(screen)
+	await wait_process_frames(1)
+
+	screen._on_game_won(PLAYER1)
+	screen.finish_fractality_timeout_for_test()
+
+	assert_false(screen.is_fractality_active(), "Timeout завершает Fractality")
+	assert_eq(screen.game_state.game_won_by, PLAYER1, "Timeout не меняет победителя")
+	assert_eq(screen.hud.get_status_text(), "Scorpion wins")
+	assert_eq(screen.player2_panel.get_finisher_state_text(), "Sad wash")
+
+
+func test_game_screen_restart_cancels_fractality() -> void:
+	var screen: Control = GameScreen.new()
+	_track_child(screen)
+	await wait_process_frames(1)
+
+	screen._on_game_won(PLAYER1)
+	screen.restart_game()
+
+	assert_false(screen.is_fractality_active(), "Restart отменяет Fractality")
+	assert_true(screen.game_state.game_active, "Restart начинает новую партию")
+	assert_eq(screen.hud.get_status_text(), "Place a mark")
+
+
+func test_game_screen_pve_ai_win_uses_ai_fractality_pattern() -> void:
+	var screen: Control = GameScreen.new()
+	screen.initial_mode = GameState.Mode.PVE
+	_track_child(screen)
+	await wait_process_frames(1)
+
+	screen._on_game_won(PLAYER2)
+
+	assert_true(screen.is_fractality_active(), "AI-победа тоже запускает Fractality")
+	assert_eq(screen.meta_board.get_board(6).get_access_state(), "targetable",
+		"Sub-Zero pattern начинается с обратной диагонали")
+
+	screen.handle_fractality_cell_selected(6, -1)
+	screen.handle_fractality_cell_selected(4, -1)
+	screen.handle_fractality_cell_selected(2, -1)
+
+	assert_eq(screen.hud.get_status_text(), "Sub-Zero wins. Fractality! Meow")
+	assert_true(screen.player1_panel.is_fractality_victim(),
+		"Sub-Zero Fractality применяет freeze payoff к проигравшему")
+	assert_eq(screen.player1_panel.get_finisher_state_text(), "Frozen slip")
 
 
 func test_main_menu_starts_pvp_game_screen() -> void:

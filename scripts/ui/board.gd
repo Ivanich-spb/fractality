@@ -10,6 +10,7 @@ const EMPTY := 0
 const PLAYER1 := 1
 const PLAYER2 := 2
 const CellScene := preload("res://scenes/game/cell.tscn")
+const MarkViewScript := preload("res://scripts/ui/mark_view.gd")
 
 var board_idx: int = -1
 var winner_player: int = EMPTY
@@ -19,8 +20,10 @@ var _active_highlighted: bool = false
 var _access_state: String = "normal"
 var _feedback_kind: String = ""
 var _last_feedback_kind: String = ""
+var _fractality_selectable: bool = false
 var _grid: GridContainer
 var _winner_badge: Label
+var _winner_overlay
 
 
 func _ready() -> void:
@@ -42,27 +45,40 @@ func reset_board() -> void:
 	_ensure_layout()
 	_winner_badge.text = ""
 	_winner_badge.visible = false
+	_winner_overlay.visible = false
+	set_fractality_selectable(false)
 	for cell: Button in cells:
 		cell.reset_cell()
 	set_active_highlight(false)
 	set_access_state("normal")
 
 
-func set_cell_owner(cell_idx: int, player: int) -> void:
+func set_cell_owner(cell_idx: int, player: int, character = null) -> void:
 	_ensure_layout()
 	if cell_idx < 0 or cell_idx >= cells.size():
 		return
-	cells[cell_idx].set_cell_owner(player)
+	cells[cell_idx].set_cell_owner(player, character)
 
 
-func mark_winner(player: int) -> void:
+func mark_winner(player: int, character = null) -> void:
 	winner_player = player
 	_ensure_layout()
 	_winner_badge.text = _player_label(player)
 	_winner_badge.visible = player != EMPTY
+	if player == EMPTY:
+		_winner_overlay.visible = false
+	else:
+		_winner_overlay.configure(player, character, _player_label(player))
+		_winner_overlay.visible = true
 	for cell: Button in cells:
 		cell.disabled = player != EMPTY
 	_refresh_style()
+
+
+func play_winner_mark_feedback() -> void:
+	_ensure_layout()
+	if _winner_overlay.visible:
+		_winner_overlay.play_pop()
 
 
 func set_active_highlight(active: bool) -> void:
@@ -75,6 +91,11 @@ func set_access_state(state: String) -> void:
 		state = "normal"
 	_access_state = state
 	_refresh_style()
+
+
+func set_fractality_selectable(selectable: bool) -> void:
+	_fractality_selectable = selectable
+	mouse_filter = Control.MOUSE_FILTER_STOP if selectable else Control.MOUSE_FILTER_PASS
 
 
 func play_access_feedback(kind: String) -> void:
@@ -108,6 +129,16 @@ func has_winner_badge() -> bool:
 	return _winner_badge.visible and not _winner_badge.text.is_empty()
 
 
+func has_winner_overlay() -> bool:
+	_ensure_layout()
+	return _winner_overlay.visible
+
+
+func get_winner_overlay_style() -> String:
+	_ensure_layout()
+	return _winner_overlay.get_mark_style() if _winner_overlay.visible else ""
+
+
 func get_cell(cell_idx: int) -> Button:
 	_ensure_layout()
 	return cells[cell_idx]
@@ -125,6 +156,15 @@ func _ensure_layout() -> void:
 	margin.add_theme_constant_override("margin_right", 4)
 	margin.add_theme_constant_override("margin_bottom", 4)
 	add_child(margin)
+
+	_winner_overlay = MarkViewScript.new()
+	_winner_overlay.name = "WinnerOverlay"
+	_winner_overlay.set_large_mark(true)
+	_winner_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_winner_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_winner_overlay.visible = false
+	_winner_overlay.z_index = 10
+	add_child(_winner_overlay)
 
 	var stack := VBoxContainer.new()
 	stack.add_theme_constant_override("separation", 2)
@@ -153,6 +193,21 @@ func _ensure_layout() -> void:
 
 func _on_cell_selected(selected_board_idx: int, selected_cell_idx: int) -> void:
 	cell_selected.emit(selected_board_idx, selected_cell_idx)
+
+
+func _gui_input(event: InputEvent) -> void:
+	if not _fractality_selectable:
+		return
+	if event is InputEventMouseButton:
+		var mouse_event := event as InputEventMouseButton
+		if mouse_event.pressed and mouse_event.button_index == MOUSE_BUTTON_LEFT:
+			cell_selected.emit(board_idx, -1)
+			accept_event()
+	elif event is InputEventScreenTouch:
+		var touch_event := event as InputEventScreenTouch
+		if touch_event.pressed:
+			cell_selected.emit(board_idx, -1)
+			accept_event()
 
 
 func _clear_access_feedback() -> void:
