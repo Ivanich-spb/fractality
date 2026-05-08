@@ -82,18 +82,18 @@
 
 ## Phase 6 — Killer Juice: Animated Identity и Fractality
 
-Статус: current — pixel marks + first Fractality finisher.
+Статус: current — first real finisher payoff + draw scene skeleton.
 
 Цель: превратить понятный MVP в запоминающуюся аркадную игру с анимированным пиксель-артом и фирменными payoff-моментами.
 
 - Перевести персонажей из статичных портретов в анимированный pixel art: idle, active turn, ability use, win, draw reaction.
-- Сделать `X/O` не абстрактными буквами, а character-specific animated marks: у огненного кота ember/hook `X`, у ледяного кота frost/ice `O`. Статус: current.
-- Держать одинаковый asset contract для всех персонажей через `CharacterData.REQUIRED_*_REF_KEYS`; отсутствующие файлы используют fallback. Статус: current.
-- При закрытии малой доски показывать большой красивый animated mark победителя поверх доски: огненный `X`, ледяной `O` и будущие варианты под каждого бойца. Статус: current.
-- После победы запускать Fractality/Fatality-like finisher: за 5 секунд игрок должен нажать подсвеченную комбинацию клеток; успех запускает character-specific сценку воздействия на проигравшего, провал оставляет обычный win и грустную реакцию loser. Статус: current.
-- При ничьей показывать comic relief сценку: сверху появляется дискошар с локализованной надписью `Draw`, оба котика пьют молочко из мисочек.
+- Сделать `X/O` не абстрактными буквами, а character-specific animated marks: у огненного кота ember/hook `X`, у ледяного кота frost/ice `O`. Статус: done для code-driven MVP.
+- Держать одинаковый asset contract для всех персонажей через `CharacterData.REQUIRED_*_REF_KEYS`; отсутствующие файлы используют fallback. Статус: done.
+- При закрытии малой доски показывать большой красивый animated mark победителя поверх доски: огненный `X`, ледяной `O` и будущие варианты под каждого бойца. Статус: done для code-driven MVP.
+- После победы запускать Fractality/Fatality-like finisher: за 5 секунд игрок должен нажать подсвеченную комбинацию клеток; успех запускает `FinisherScene` с character-specific воздействием на проигравшего, провал оставляет обычный win и грустную реакцию loser. Статус: current.
+- При ничьей показывать comic relief `DrawScene`: сверху появляется дискошар/placeholder, локализованная надпись `Draw`, оба котика пьют молочко из мисочек. Статус: current skeleton.
 - Все эффекты должны быть оригинальными, кошачьими и аркадными; без копирования фраз, поз, логотипов и сцен известных файтингов.
 
 ## Текущий следующий шаг
 
-Проверить Phase 6A в Web: code-driven pixel marks вместо текстовых `X/O`, large board-closure marks, Fractality-паттерн после победы, RU/EN hints и отсутствие переполнений в 640×360.
+Проверить Phase 6B в Web: success Fractality должен запускать `FinisherScene`, failure/timeout — plain win, draw — `DrawScene`, RU/EN hints и 640×360 без переполнений.

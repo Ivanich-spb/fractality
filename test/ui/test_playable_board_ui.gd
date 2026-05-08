@@ -8,6 +8,8 @@ var Board = load("res://scripts/ui/board.gd")
 var GameScreen = load("res://scripts/ui/game_screen.gd")
 var MainMenu = load("res://scripts/ui/main_menu.gd")
 var PlayerPanel = load("res://scripts/ui/player_panel.gd")
+var FinisherScene = load("res://scripts/ui/finisher_scene.gd")
+var DrawScene = load("res://scripts/ui/draw_scene.gd")
 var CharacterData = load("res://scripts/characters/character_data.gd")
 var LocalizationManagerScript = load("res://scripts/core/localization_manager.gd")
 var ScorpionCharacter = load("res://resources/characters/scorpion.tres")
@@ -207,6 +209,39 @@ func test_player_panel_shows_finisher_victim_state() -> void:
 
 	assert_true(panel.is_fractality_victim(), "Проигравшая панель получает состояние жертвы finisher")
 	assert_eq(panel.get_finisher_state_text(), "Frozen slip")
+
+
+func test_finisher_scene_uses_freeze_payoff_for_sub_zero() -> void:
+	var scene: Control = FinisherScene.new()
+	_track_child(scene)
+
+	scene.play_finisher(SubZeroCharacter, ScorpionCharacter, "left")
+
+	assert_true(scene.is_playing(), "FinisherScene показывает payoff-сценку")
+	assert_eq(scene.get_payoff_kind(), "freeze", "Sub-Zero запускает ледяной payoff")
+	assert_eq(scene.get_loser_side(), "left", "Сценка знает сторону проигравшего")
+	assert_eq(scene.get_status_text(), "Ice rink!")
+
+
+func test_finisher_scene_uses_spear_payoff_for_scorpion() -> void:
+	var scene: Control = FinisherScene.new()
+	_track_child(scene)
+
+	scene.play_finisher(ScorpionCharacter, SubZeroCharacter, "right")
+
+	assert_eq(scene.get_payoff_kind(), "spear", "Scorpion запускает hook/ember payoff")
+	assert_eq(scene.get_status_text(), "Hook pull!")
+
+
+func test_draw_scene_shows_comic_relief_state() -> void:
+	var scene: Control = DrawScene.new()
+	_track_child(scene)
+
+	scene.show_draw(ScorpionCharacter, SubZeroCharacter)
+
+	assert_true(scene.is_showing(), "DrawScene включается при ничьей")
+	assert_eq(scene.get_title_text(), "Draw!")
+	assert_eq(scene.get_status_text(), "Milk break")
 
 
 func test_won_board_marks_winner() -> void:
@@ -550,10 +585,18 @@ func test_game_screen_fractality_success_follows_character_pattern() -> void:
 	assert_true(screen.handle_fractality_cell_selected(8, -1), "Последний шаг паттерна принят")
 
 	assert_false(screen.is_fractality_active(), "Успех завершает Fractality state")
-	assert_eq(screen.hud.get_status_text(), "Scorpion wins. Fractality! Meow")
+	assert_true(screen.is_finisher_playing(), "Успех Fractality запускает payoff-сценку")
+	assert_true(screen.finisher_scene.is_playing(), "FinisherScene видима до финального result")
+	assert_eq(screen.finisher_scene.get_payoff_kind(), "spear")
+	assert_eq(screen.hud.get_status_text(), "Scorpion finisher")
 	assert_true(screen.player2_panel.is_fractality_victim(),
-		"После успеха Fractality проигравший получает finisher reaction")
+		"Во время Fractality payoff проигравший получает finisher reaction")
 	assert_eq(screen.game_state.game_won_by, PLAYER1, "Fractality не меняет победителя")
+
+	screen.finish_finisher_for_test()
+
+	assert_false(screen.is_finisher_playing(), "FinisherScene завершает payoff state")
+	assert_eq(screen.hud.get_status_text(), "Scorpion wins. Fractality! Meow")
 
 
 func test_game_screen_fractality_wrong_cell_keeps_match_winner() -> void:
@@ -566,6 +609,8 @@ func test_game_screen_fractality_wrong_cell_keeps_match_winner() -> void:
 
 	assert_false(accepted, "Неверная клетка не засчитывается")
 	assert_false(screen.is_fractality_active(), "Ошибка завершает Fractality")
+	assert_false(screen.is_finisher_playing(), "Ошибка не запускает payoff-сценку")
+	assert_false(screen.finisher_scene.is_playing(), "FinisherScene остаётся скрыта при ошибке")
 	assert_eq(screen.game_state.game_won_by, PLAYER1, "Ошибка не меняет итог партии")
 	assert_eq(screen.hud.get_status_text(), "Scorpion wins")
 	assert_false(screen.player2_panel.is_fractality_victim(),
@@ -582,6 +627,7 @@ func test_game_screen_fractality_timeout_finishes_match() -> void:
 	screen.finish_fractality_timeout_for_test()
 
 	assert_false(screen.is_fractality_active(), "Timeout завершает Fractality")
+	assert_false(screen.is_finisher_playing(), "Timeout не запускает payoff-сценку")
 	assert_eq(screen.game_state.game_won_by, PLAYER1, "Timeout не меняет победителя")
 	assert_eq(screen.hud.get_status_text(), "Scorpion wins")
 	assert_eq(screen.player2_panel.get_finisher_state_text(), "Sad wash")
@@ -596,6 +642,8 @@ func test_game_screen_restart_cancels_fractality() -> void:
 	screen.restart_game()
 
 	assert_false(screen.is_fractality_active(), "Restart отменяет Fractality")
+	assert_false(screen.is_finisher_playing(), "Restart отменяет payoff state")
+	assert_false(screen.finisher_scene.is_playing(), "Restart скрывает FinisherScene")
 	assert_true(screen.game_state.game_active, "Restart начинает новую партию")
 	assert_eq(screen.hud.get_status_text(), "Place a mark")
 
@@ -616,10 +664,54 @@ func test_game_screen_pve_ai_win_uses_ai_fractality_pattern() -> void:
 	screen.handle_fractality_cell_selected(4, -1)
 	screen.handle_fractality_cell_selected(2, -1)
 
+	assert_true(screen.is_finisher_playing(), "AI-победа запускает payoff-сценку после паттерна")
+	assert_eq(screen.finisher_scene.get_payoff_kind(), "freeze",
+		"Sub-Zero Fractality выбирает ледяной payoff")
+	screen.finish_finisher_for_test()
+
 	assert_eq(screen.hud.get_status_text(), "Sub-Zero wins. Fractality! Meow")
 	assert_true(screen.player1_panel.is_fractality_victim(),
 		"Sub-Zero Fractality применяет freeze payoff к проигравшему")
 	assert_eq(screen.player1_panel.get_finisher_state_text(), "Frozen slip")
+
+
+func test_game_screen_draw_starts_draw_scene_without_fractality() -> void:
+	var screen: Control = GameScreen.new()
+	_track_child(screen)
+	await wait_process_frames(1)
+
+	screen._on_game_draw()
+
+	assert_false(screen.is_fractality_active(), "Ничья не запускает Fractality pattern")
+	assert_false(screen.is_finisher_playing(), "Ничья не запускает finisher")
+	assert_true(screen.draw_scene.is_showing(), "Ничья запускает comic relief сценку")
+	assert_eq(screen.draw_scene.get_title_text(), "Draw!")
+	assert_eq(screen.hud.get_status_text(), "Draw - Restart/Menu")
+
+
+func test_game_screen_locale_switch_updates_finisher_and_draw_text() -> void:
+	var screen: Control = GameScreen.new()
+	_track_child(screen)
+	await wait_process_frames(1)
+
+	screen._on_game_won(PLAYER1)
+	screen.handle_fractality_cell_selected(0, -1)
+	screen.handle_fractality_cell_selected(4, -1)
+	screen.handle_fractality_cell_selected(8, -1)
+	screen.hud.select_language("ru")
+	await wait_process_frames(1)
+
+	assert_eq(screen.hud.get_status_text(), "Scorpion: финишер")
+	assert_eq(screen.finisher_scene.get_status_text(), "Рывок гарпуном!")
+
+	screen.finish_finisher_for_test()
+	screen.restart_game()
+	screen._on_game_draw()
+	screen.hud.select_language("ru")
+	await wait_process_frames(1)
+
+	assert_eq(screen.draw_scene.get_title_text(), "Ничья!")
+	assert_eq(screen.draw_scene.get_status_text(), "Молочный перерыв")
 
 
 func test_main_menu_starts_pvp_game_screen() -> void:

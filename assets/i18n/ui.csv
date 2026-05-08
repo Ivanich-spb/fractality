@@ -23,8 +23,13 @@ UI_FRACTALITY_PAYOFF,{name} wins. Fractality! Meow,{name} wins. Фрактали
 UI_FRACTALITY_PLAIN_WIN,{name} wins,{name} wins
 UI_FRACTALITY_TIMEOUT,Too slow,Не успел
 UI_FRACTALITY_WRONG,Wrong cell,Не та клетка
+UI_FINISHER_PLAYING,{name} finisher,{name}: финишер
+UI_FINISHER_FREEZE_PAYOFF,Ice rink!,Ледяной каток!
+UI_FINISHER_SPEAR_PAYOFF,Hook pull!,Рывок гарпуном!
 UI_WIN,Victory {player},Победа {player}
 UI_DRAW,Draw,Ничья
+UI_DRAW_SCENE_TITLE,Draw!,Ничья!
+UI_DRAW_SCENE_MILK,Milk break,Молочный перерыв
 UI_RESULT_WINNER,Winner,Победитель
 UI_RESULT_ENDED,Ended,Конец
 UI_RESULT_FRACTALITY,Fractality!,Фракталити!

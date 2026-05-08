@@ -1,0 +1,135 @@
+class_name DrawScene
+extends PanelContainer
+
+## Comic relief payoff при ничьей: дискошар, молочко и fallback под будущие ассеты.
+
+var _title_label: Label
+var _status_label: Label
+var _left_label: Label
+var _right_label: Label
+var _left_character = null
+var _right_character = null
+var _showing: bool = false
+
+
+func _ready() -> void:
+	_ensure_layout()
+	hide_draw()
+
+
+func show_draw(left_character, right_character) -> void:
+	_ensure_layout()
+	_left_character = left_character
+	_right_character = right_character
+	_showing = true
+	visible = true
+	_refresh_texts()
+	_play_placeholder_motion()
+
+
+func hide_draw() -> void:
+	_ensure_layout()
+	_showing = false
+	visible = false
+
+
+func is_showing() -> bool:
+	return _showing and visible
+
+
+func get_title_text() -> String:
+	_ensure_layout()
+	return _title_label.text
+
+
+func get_status_text() -> String:
+	_ensure_layout()
+	return _status_label.text
+
+
+func refresh_texts() -> void:
+	_ensure_layout()
+	_refresh_texts()
+
+
+func _ensure_layout() -> void:
+	if _title_label != null:
+		return
+
+	anchors_preset = Control.PRESET_FULL_RECT
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.03, 0.025, 0.05, 0.70)
+	style.border_color = Color("#d7c6ff")
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(0)
+	add_theme_stylebox_override("panel", style)
+
+	var margin := MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	margin.add_theme_constant_override("margin_left", 104)
+	margin.add_theme_constant_override("margin_top", 14)
+	margin.add_theme_constant_override("margin_right", 104)
+	margin.add_theme_constant_override("margin_bottom", 78)
+	add_child(margin)
+
+	var stack := VBoxContainer.new()
+	stack.alignment = BoxContainer.ALIGNMENT_CENTER
+	stack.add_theme_constant_override("separation", 5)
+	margin.add_child(stack)
+
+	var disco_label := _make_label("*", 24)
+	disco_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	disco_label.add_theme_color_override("font_color", Color("#d7c6ff"))
+	stack.add_child(disco_label)
+
+	_title_label = _make_label("", 18)
+	_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	stack.add_child(_title_label)
+
+	var milk_row := HBoxContainer.new()
+	milk_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	milk_row.add_theme_constant_override("separation", 20)
+	stack.add_child(milk_row)
+
+	_left_label = _make_label("", 13)
+	_left_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	milk_row.add_child(_left_label)
+
+	_right_label = _make_label("", 13)
+	_right_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	milk_row.add_child(_right_label)
+
+	_status_label = _make_label("", 12)
+	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	stack.add_child(_status_label)
+
+
+func _make_label(label_text: String, font_size: int) -> Label:
+	var label := Label.new()
+	label.text = label_text
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", Color("#f7f1de"))
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return label
+
+
+func _refresh_texts() -> void:
+	_title_label.text = tr("UI_DRAW_SCENE_TITLE")
+	_status_label.text = tr("UI_DRAW_SCENE_MILK")
+	_left_label.text = _character_name(_left_character) + "\n[ milk ]"
+	_right_label.text = _character_name(_right_character) + "\n[ milk ]"
+
+
+func _play_placeholder_motion() -> void:
+	if not is_inside_tree():
+		return
+	var tween := create_tween()
+	tween.tween_property(_title_label, "scale", Vector2(1.08, 1.08), 0.14)
+	tween.tween_property(_title_label, "scale", Vector2.ONE, 0.18)
+
+
+func _character_name(character) -> String:
+	return "?" if character == null else character.display_name

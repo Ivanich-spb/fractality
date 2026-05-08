@@ -34,11 +34,11 @@
 - Полный контракт графики и звука живёт в `assets/ASSET_MAP.md`; новые персонажи должны заполнять все обязательные ключи `CharacterData.sprite_refs` и `CharacterData.audio_refs`, даже если часть значений пока пустые строки.
 - Отсутствующий asset ref не должен ломать игру: UI/audio слой использует fallback и продолжает матч.
 - Interaction polish должен быть UI-only: pop/flash/подсветки живут в `Cell`/`Board`/`PlayerPanel`, не в `BoardLogic`.
-- Текущий killer-juice milestone: code-driven `MarkView`, character-specific `X/O`, large board-closure marks и первый Fractality post-win input.
-- Будущий killer-juice слой: animated pixel-art персонажи, sprite-sheet marks, draw-сценка с дискошаром/молочком и более сочные character-specific финалы.
+- Текущий killer-juice milestone: `MarkView`, character-specific `X/O`, large board-closure marks, `FinisherScene` для success Fractality и `DrawScene` skeleton для ничьей.
+- Будущий killer-juice слой: animated pixel-art персонажи, sprite-sheet marks, реальные finisher sprite/audio assets и полноценная draw-сценка с дискошаром/молочком.
 - Fractality и draw payoff проектируй как post-match UI/effects state поверх `GameState`, без встраивания таймеров и анимаций в `BoardLogic`.
 - `CharacterData.fractality_pattern` сейчас трактуется как координаты мета-доски 3×3; UI принимает клик по подсвеченной малой доске и не меняет итог партии.
-- Успешный Fractality обязан давать visible consequence для проигравшего, а не только текст: winner payoff + loser reaction. Ошибка или таймаут дают plain win и грустную loser reaction без спец-расправы.
+- Успешный Fractality обязан запускать `FinisherScene`: winner payoff + visible loser consequence. Ошибка или таймаут дают plain win и грустную loser reaction без спец-расправы.
 - Невалидные клики должны давать UI-safe причину через `GameState`, не через `BoardLogic`.
 - Match flow: игрок должен иметь путь `menu -> match -> result -> restart/menu`, без перезапуска приложения.
 - Ability clarity: показывай короткие локализованные hints для `Spear`, `Freeze` и случаев, когда заморозка переводит active board в `any`.
