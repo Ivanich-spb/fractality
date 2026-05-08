@@ -63,13 +63,14 @@
 
 ## Phase 5 — Roster Expansion и Polish
 
-Статус: current — PVE AI opponent.
+Статус: current — match flow and ability clarity.
 
 Цель: довести игру до публичного itch.io-релиза.
 
 - Добавить первый PVE-срез: отдельный стартовый экран, выбор `PVP`/`VS AI`, человек играет `PLAYER1/X`, AI играет `PLAYER2/O`. Статус: done.
 - Добавить выбор сложности AI: `Easy`, `Medium`, `Hard`, `Extra Hard`, default `Medium`. Статус: done.
 - Включить простое одноразовое использование `Freeze` для AI перед обычным ходом; полный поиск с учётом способностей остаётся на потом. Статус: done.
+- Добавить gameplay polish: возврат `match -> menu`, result hints, понятные ability result hints и объяснение `Freeze -> choose any`. Статус: current.
 - Расширить ростер после вертикального среза, не раньше.
 - Добавить новые способности по одной, через tests-first цикл.
 - Отполировать AI difficulty, animation timing, SFX mix и feedback на ходах.
@@ -78,4 +79,4 @@
 
 ## Текущий следующий шаг
 
-Проверить PVE AI opponent slice в Web: стартовое меню, режим `VS AI`, выбор сложности, автоход `PLAYER2/O`, одноразовый `Freeze`, зелёные GUT-тесты и browser smoke.
+Проверить match flow and ability clarity в Web: `menu -> match -> menu`, result hints, `Spear/Freeze` feedback, `Frozen board: choose any`, зелёные GUT-тесты и browser smoke.

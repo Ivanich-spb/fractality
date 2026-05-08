@@ -6,6 +6,7 @@ extends PanelContainer
 signal restart_requested()
 signal ability_requested()
 signal language_selected(locale: String)
+signal menu_requested()
 
 const PLAYER1 := 1
 const PLAYER2 := 2
@@ -18,6 +19,7 @@ var _status_label: Label
 var _ability_button: Button
 var _ability_status_label: Label
 var _language_select: OptionButton
+var _menu_button: Button
 var _restart_button: Button
 var _last_player: int = PLAYER1
 var _last_character = null
@@ -88,7 +90,10 @@ func show_ability_result(ability_id: String, target_board_idx: int) -> void:
 	_ensure_layout()
 	_last_ability_result_id = ability_id
 	_last_ability_result_board = target_board_idx
-	_ability_status_label.text = _format_translation("UI_ABILITY_RESULT", {
+	var key := "UI_ABILITY_RESULT"
+	if ability_id == "redirect_target_board":
+		key = "UI_ABILITY_SPEAR_RESULT"
+	_ability_status_label.text = _format_translation(key, {
 		"ability": _ability_label(ability_id),
 		"board": str(target_board_idx + 1),
 	})
@@ -96,18 +101,18 @@ func show_ability_result(ability_id: String, target_board_idx: int) -> void:
 
 func show_winner(player: int) -> void:
 	_ensure_layout()
-	_last_status_key = "UI_WIN"
+	_last_status_key = "UI_WIN_RESULT"
 	_last_status_values = {"player": _player_label(player)}
 	_last_status_player = player
-	_status_label.text = _format_translation("UI_WIN", {"player": _player_label(player)})
+	_status_label.text = _format_translation("UI_WIN_RESULT", {"player": _player_label(player)})
 
 
 func show_draw() -> void:
 	_ensure_layout()
-	_last_status_key = "UI_DRAW"
+	_last_status_key = "UI_DRAW_RESULT"
 	_last_status_values = {}
 	_last_status_player = 0
-	_status_label.text = tr("UI_DRAW")
+	_status_label.text = tr("UI_DRAW_RESULT")
 
 
 func reset_status() -> void:
@@ -124,6 +129,7 @@ func show_hint(key: String, values: Dictionary = {}) -> void:
 
 func refresh_texts() -> void:
 	_ability_button.text = tr("UI_ABILITY") if _last_character == null else _ability_label(_last_character.ability_id)
+	_menu_button.text = tr("UI_MENU")
 	_restart_button.text = tr("UI_RESTART")
 	_language_select.set_item_text(0, tr("LANG_EN"))
 	_language_select.set_item_text(1, tr("LANG_RU"))
@@ -137,9 +143,9 @@ func refresh_texts() -> void:
 		update_ability(_last_character, _last_can_use_ability, _last_targeting)
 
 	match _last_status_key:
-		"UI_WIN":
+		"UI_WIN_RESULT":
 			show_winner(_last_status_player)
-		"UI_DRAW":
+		"UI_DRAW_RESULT":
 			show_draw()
 		_:
 			show_hint(_last_status_key, _last_status_values)
@@ -170,6 +176,11 @@ func get_restart_text() -> String:
 	return _restart_button.text
 
 
+func get_menu_text() -> String:
+	_ensure_layout()
+	return _menu_button.text
+
+
 func get_language_code() -> String:
 	_ensure_layout()
 	return str(_language_select.get_selected_metadata())
@@ -178,6 +189,15 @@ func get_language_code() -> String:
 func get_status_text() -> String:
 	_ensure_layout()
 	return _status_label.text
+
+
+func get_ability_status_text() -> String:
+	_ensure_layout()
+	return _ability_status_label.text
+
+
+func request_menu_for_test() -> void:
+	_on_menu_pressed()
 
 
 func _ensure_layout() -> void:
@@ -221,11 +241,15 @@ func _ensure_layout() -> void:
 	_ability_button = Button.new()
 	_ability_button.text = tr("UI_ABILITY")
 	_ability_button.focus_mode = Control.FOCUS_NONE
+	_ability_button.custom_minimum_size = Vector2(54, 26)
+	_ability_button.add_theme_font_size_override("font_size", 11)
 	_ability_button.pressed.connect(_on_ability_pressed)
 	row.add_child(_ability_button)
 
 	_language_select = OptionButton.new()
 	_language_select.focus_mode = Control.FOCUS_NONE
+	_language_select.custom_minimum_size = Vector2(50, 26)
+	_language_select.add_theme_font_size_override("font_size", 11)
 	_language_select.add_item(tr("LANG_EN"))
 	_language_select.set_item_metadata(0, "en")
 	_language_select.add_item(tr("LANG_RU"))
@@ -233,9 +257,19 @@ func _ensure_layout() -> void:
 	_language_select.item_selected.connect(_on_language_item_selected)
 	row.add_child(_language_select)
 
+	_menu_button = Button.new()
+	_menu_button.text = tr("UI_MENU")
+	_menu_button.focus_mode = Control.FOCUS_NONE
+	_menu_button.custom_minimum_size = Vector2(44, 26)
+	_menu_button.add_theme_font_size_override("font_size", 11)
+	_menu_button.pressed.connect(_on_menu_pressed)
+	row.add_child(_menu_button)
+
 	_restart_button = Button.new()
 	_restart_button.text = tr("UI_RESTART")
 	_restart_button.focus_mode = Control.FOCUS_NONE
+	_restart_button.custom_minimum_size = Vector2(58, 26)
+	_restart_button.add_theme_font_size_override("font_size", 11)
 	_restart_button.pressed.connect(_on_restart_pressed)
 	row.add_child(_restart_button)
 
@@ -250,6 +284,10 @@ func _make_label(label_text: String) -> Label:
 
 func _on_restart_pressed() -> void:
 	restart_requested.emit()
+
+
+func _on_menu_pressed() -> void:
+	menu_requested.emit()
 
 
 func _on_ability_pressed() -> void:

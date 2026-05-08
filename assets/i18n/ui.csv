@@ -14,14 +14,19 @@ UI_HINT_INACTIVE,Game ended,Игра окончена
 UI_HINT_INVALID,Invalid,Нельзя
 UI_HINT_TARGET_BLOCKED,Pick open board,Нужна открытая
 UI_HINT_AI_THINKING,AI thinking,AI думает
+UI_HINT_FROZEN_ANY,Frozen board: choose any,Заморозка: любая доска
 UI_WIN,Victory {player},Победа {player}
 UI_DRAW,Draw,Ничья
+UI_WIN_RESULT,{player} wins - Restart/Menu,Победа {player} - заново/меню
+UI_DRAW_RESULT,Draw - Restart/Menu,Ничья - заново/меню
 UI_RESTART,Restart,Заново
+UI_MENU,Menu,Меню
 UI_ABILITY,Ability,Способность
 UI_ABILITY_READY,Ready,Готова
 UI_ABILITY_USED,Used,Использована
 UI_CHOOSE_BOARD,Choose board,Выбор доски
 UI_ABILITY_RESULT,{ability}: board {board},{ability}: доска {board}
+UI_ABILITY_SPEAR_RESULT,{ability} set board {board},{ability}: доска {board}
 ABILITY_SPEAR,Spear,Гарпун
 ABILITY_FREEZE,Freeze,Заморозка
 MENU_CHOOSE_MODE,Choose mode,Выбор режима

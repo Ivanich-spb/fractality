@@ -168,6 +168,38 @@ func test_game_screen_blocks_human_click_while_ai_is_thinking() -> void:
 	assert_eq(screen.hud.get_status_text(), "AI thinking")
 
 
+func test_hud_menu_button_emits_menu_requested() -> void:
+	var screen: Control = GameScreen.new()
+	_track_child(screen)
+	await wait_process_frames(1)
+	watch_signals(screen)
+
+	screen.hud.request_menu_for_test()
+
+	assert_signal_emitted(screen, "menu_requested")
+
+
+func test_main_menu_returns_from_pvp_and_starts_pve() -> void:
+	var menu: Control = MainMenu.new()
+	_track_child(menu)
+	await wait_process_frames(1)
+
+	var pvp_screen = menu.start_pvp_for_test()
+	await wait_process_frames(2)
+	pvp_screen.hud.request_menu_for_test()
+	await wait_process_frames(2)
+
+	menu.select_ai_difficulty_for_test(AIPlayer.Difficulty.HARD)
+	var pve_screen = menu.start_pve_for_test()
+	await wait_process_frames(2)
+
+	assert_eq(pve_screen.game_state.mode, GameState.Mode.PVE, "После возврата меню запускает VS AI")
+	assert_eq(menu.get_selected_ai_difficulty_for_test(), AIPlayer.Difficulty.HARD,
+		"Возврат в меню сохраняет выбранную сложность")
+	assert_eq(pve_screen.ai_difficulty, AIPlayer.Difficulty.HARD,
+		"Новая PVE-партия получает сохранённую сложность")
+
+
 func test_game_screen_pve_restart_keeps_pve_mode() -> void:
 	var screen: Control = GameScreen.new()
 	screen.initial_mode = GameState.Mode.PVE
@@ -230,16 +262,20 @@ func test_game_screen_pve_ai_freeze_forces_free_choice_for_player() -> void:
 	screen._ai_player = fake_ai
 	_track_child(screen)
 	await wait_process_frames(2)
+	watch_signals(screen.game_state)
 
 	screen.handle_cell_selected(0, 0)
 	await wait_process_frames(8)
 
+	assert_signal_emitted_with_parameters(screen.game_state, "active_board_released",
+		["frozen_board", 1, PLAYER1])
 	assert_eq(screen.game_state.active_board, FREE_CHOICE,
 		"Если AI заморозил доску назначения, игрок получает свободный выбор")
 	var frozen: Array = screen.game_state.ability_system.frozen_boards_by_player.get(PLAYER1, [])
 	assert_eq(frozen.size(), 1, "AI оставляет одну замороженную доску")
 	assert_true(screen.game_state.is_board_frozen_for_player(PLAYER1, frozen[0]),
 		"Свободный выбор не снимает сам запрет на замороженную доску")
+	assert_eq(screen.hud.get_status_text(), "Frozen board: choose any")
 
 
 func test_game_screen_pve_ai_does_not_use_freeze_twice() -> void:
@@ -304,6 +340,7 @@ func test_game_screen_ability_mode_targets_board_without_making_move() -> void:
 		"После выбора цели ability игрок всё ещё делает обычный ход")
 	assert_false(screen.is_ability_targeting(), "После успешного выбора цель ability mode выключается")
 	assert_eq(screen.hud.get_status_text(), "Place a mark")
+	assert_eq(screen.hud.get_ability_status_text(), "Spear set board 5")
 
 func test_game_screen_ability_targeting_marks_all_available_boards() -> void:
 	var screen: Control = GameScreen.new()
@@ -352,6 +389,23 @@ func test_game_screen_updates_hud_after_language_switch() -> void:
 	assert_eq(screen.hud.get_restart_text(), "Заново")
 	assert_eq(screen.hud.get_language_code(), "ru")
 	assert_eq(screen.hud.get_status_text(), "Поставь")
+
+
+func test_game_screen_result_hint_and_locale_switch() -> void:
+	var screen: Control = GameScreen.new()
+	_track_child(screen)
+	await wait_process_frames(1)
+
+	screen.enter_ability_targeting()
+	screen._on_game_won(PLAYER1)
+
+	assert_false(screen.is_ability_targeting(), "Победа выключает ability targeting")
+	assert_eq(screen.hud.get_status_text(), "X wins - Restart/Menu")
+
+	screen.hud.select_language("ru")
+	await wait_process_frames(1)
+
+	assert_eq(screen.hud.get_status_text(), "Победа X - заново/меню")
 
 
 func test_main_menu_starts_pvp_game_screen() -> void:

@@ -4,6 +4,8 @@ extends Control
 ## Главный экран Phase 1.
 ## Держит локальный GameState и связывает его сигналы с UI.
 
+signal menu_requested()
+
 const GameStateScript := preload("res://scripts/core/game_state.gd")
 const AIPlayerScript := preload("res://scripts/core/ai_player.gd")
 const MetaBoardScene := preload("res://scenes/game/meta_board.tscn")
@@ -18,6 +20,8 @@ var ability_targeting: bool = false
 var current_mode: int = GameStateScript.Mode.PVP
 var ai_difficulty: int = AIPlayerScript.Difficulty.MEDIUM
 var ai_thinking: bool = false
+var _sticky_hint_key: String = ""
+var _sticky_hint_values: Dictionary = {}
 
 var _ai_player = AIPlayerScript.new()
 
@@ -38,6 +42,7 @@ func start_new_game(game_mode: int = -1) -> void:
 	current_mode = game_mode
 	ability_targeting = false
 	ai_thinking = false
+	_clear_sticky_hint()
 	game_state.start_game(current_mode)
 	_refresh_ui()
 
@@ -67,6 +72,7 @@ func handle_cell_selected(board_idx: int, cell_idx: int) -> bool:
 
 	var accepted: bool = game_state.make_move(board_idx, cell_idx)
 	if accepted:
+		_clear_sticky_hint()
 		_queue_ai_turn_if_needed()
 	return accepted
 
@@ -120,6 +126,7 @@ func _ensure_layout() -> void:
 
 	hud = HUDScene.instantiate()
 	hud.restart_requested.connect(restart_game)
+	hud.menu_requested.connect(_on_menu_requested)
 	hud.ability_requested.connect(enter_ability_targeting)
 	hud.language_selected.connect(_on_language_selected)
 	layout.add_child(hud)
@@ -160,6 +167,8 @@ func _connect_game_state_signals() -> void:
 		game_state.ability_state_changed.connect(_on_ability_state_changed)
 	if not game_state.move_rejected.is_connected(_on_move_rejected):
 		game_state.move_rejected.connect(_on_move_rejected)
+	if not game_state.active_board_released.is_connected(_on_active_board_released):
+		game_state.active_board_released.connect(_on_active_board_released)
 
 	var localization_manager := get_node_or_null("/root/LocalizationManager")
 	if localization_manager != null and localization_manager.has_signal("locale_changed"):
@@ -179,6 +188,8 @@ func _refresh_ui() -> void:
 			hud.show_hint("UI_HINT_AI_THINKING")
 		elif ability_targeting:
 			hud.show_hint("UI_HINT_PICK_TARGET")
+		elif not _sticky_hint_key.is_empty():
+			hud.show_hint(_sticky_hint_key, _sticky_hint_values)
 		else:
 			hud.reset_status()
 	elif game_state.game_won_by != BoardLogic.EMPTY:
@@ -261,6 +272,16 @@ func _first_open_board() -> int:
 	return -1
 
 
+func _set_sticky_hint(key: String, values: Dictionary = {}) -> void:
+	_sticky_hint_key = key
+	_sticky_hint_values = values.duplicate()
+
+
+func _clear_sticky_hint() -> void:
+	_sticky_hint_key = ""
+	_sticky_hint_values = {}
+
+
 func _on_move_made(_board_idx: int, _cell_idx: int, _player: int) -> void:
 	_refresh_ui()
 
@@ -271,12 +292,17 @@ func _on_board_won(_board_idx: int, _player: int) -> void:
 
 func _on_game_won(player: int) -> void:
 	ability_targeting = false
+	_clear_sticky_hint()
+	game_state.game_active = false
+	game_state.game_won_by = player
 	_refresh_ui()
 	hud.show_winner(player)
 
 
 func _on_game_draw() -> void:
 	ability_targeting = false
+	_clear_sticky_hint()
+	game_state.game_active = false
 	_refresh_ui()
 	hud.show_draw()
 
@@ -304,6 +330,16 @@ func _on_language_selected(_locale: String) -> void:
 func _on_locale_changed(locale: String) -> void:
 	hud.refresh_language_options(locale)
 	_refresh_ui()
+
+
+func _on_menu_requested() -> void:
+	menu_requested.emit()
+
+
+func _on_active_board_released(reason: String, _board_idx: int, _player: int) -> void:
+	if reason == "frozen_board":
+		_set_sticky_hint("UI_HINT_FROZEN_ANY")
+		hud.show_hint("UI_HINT_FROZEN_ANY")
 
 
 func _on_move_rejected(reason: String, _board_idx: int, _cell_idx: int) -> void:

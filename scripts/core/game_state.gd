@@ -20,6 +20,7 @@ signal turn_changed(player: int)
 signal ability_used(player: int, ability_id: String, target_board_idx: int)
 signal ability_state_changed()
 signal move_rejected(reason: String, board_idx: int, cell_idx: int)
+signal active_board_released(reason: String, board_idx: int, player: int)
 
 # --- Состояние ---
 var board: BoardLogic = BoardLogic.new()
@@ -180,4 +181,7 @@ func _release_frozen_active_board_for_current_player() -> void:
 	if board.active_board == BoardLogic.FREE_CHOICE:
 		return
 	if ability_system.is_board_frozen_for_player(board.current_player, board.active_board):
+		var released_board_idx := board.active_board
+		var released_player := board.current_player
 		board.active_board = BoardLogic.FREE_CHOICE
+		emit_signal("active_board_released", "frozen_board", released_board_idx, released_player)

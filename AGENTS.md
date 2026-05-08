@@ -28,6 +28,8 @@
 - Для Web export не полагайся только на raw CSV: Godot импортирует переводы в `ui.<locale>.translation`, и runtime должен поддерживать этот fallback.
 - First-run onboarding держи коротким: hint/status в HUD, без tutorial wall и без перекрытия игрового поля.
 - Невалидные клики должны давать UI-safe причину через `GameState`, не через `BoardLogic`.
+- Match flow: игрок должен иметь путь `menu -> match -> result -> restart/menu`, без перезапуска приложения.
+- Ability clarity: показывай короткие локализованные hints для `Spear`, `Freeze` и случаев, когда заморозка переводит active board в `any`.
 - Первый PVE-срез: `PLAYER1/X` — человек, `PLAYER2/O` — AI, сложность выбирается в `MainMenu`, default `Medium`.
 - AI может один раз использовать `Freeze` простой эвристикой перед обычным ходом; сам ход всегда проходит через `GameState.make_move`.
 - Character select и полноценный поиск с учётом способностей добавлять только отдельным этапом после зелёного PVE vertical slice.

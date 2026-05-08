@@ -178,8 +178,17 @@ func _start_mode(mode: int) -> Control:
 	launched_game_screen = GameScreenScene.instantiate()
 	launched_game_screen.initial_mode = mode
 	launched_game_screen.initial_ai_difficulty = selected_ai_difficulty
+	launched_game_screen.menu_requested.connect(_show_menu)
 	add_child(launched_game_screen)
 	return launched_game_screen
+
+
+func _show_menu() -> void:
+	if launched_game_screen != null and is_instance_valid(launched_game_screen):
+		launched_game_screen.queue_free()
+	launched_game_screen = null
+	_menu_layer.visible = true
+	_refresh_difficulty_options()
 
 
 func _connect_locale_signal() -> void:
