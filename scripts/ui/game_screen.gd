@@ -10,12 +10,15 @@ const GameStateScript := preload("res://scripts/core/game_state.gd")
 const AIPlayerScript := preload("res://scripts/core/ai_player.gd")
 const MetaBoardScene := preload("res://scenes/game/meta_board.tscn")
 const HUDScene := preload("res://scenes/ui/hud.tscn")
+const PlayerPanelScene := preload("res://scenes/ui/player_panel.tscn")
 
 var initial_mode: int = GameStateScript.Mode.PVP
 var initial_ai_difficulty: int = AIPlayerScript.Difficulty.MEDIUM
 var game_state: Node
 var meta_board: GridContainer
 var hud: PanelContainer
+var player1_panel: PanelContainer
+var player2_panel: PanelContainer
 var ability_targeting: bool = false
 var current_mode: int = GameStateScript.Mode.PVP
 var ai_difficulty: int = AIPlayerScript.Difficulty.MEDIUM
@@ -115,14 +118,34 @@ func _ensure_layout() -> void:
 	var root_margin := MarginContainer.new()
 	root_margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root_margin.add_theme_constant_override("margin_left", 12)
-	root_margin.add_theme_constant_override("margin_top", 10)
+	root_margin.add_theme_constant_override("margin_top", 6)
 	root_margin.add_theme_constant_override("margin_right", 12)
-	root_margin.add_theme_constant_override("margin_bottom", 10)
+	root_margin.add_theme_constant_override("margin_bottom", 6)
 	add_child(root_margin)
 
 	var layout := VBoxContainer.new()
-	layout.add_theme_constant_override("separation", 8)
+	layout.add_theme_constant_override("separation", 4)
 	root_margin.add_child(layout)
+
+	var versus_row := HBoxContainer.new()
+	versus_row.add_theme_constant_override("separation", 8)
+	versus_row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	layout.add_child(versus_row)
+
+	player1_panel = PlayerPanelScene.instantiate()
+	versus_row.add_child(player1_panel)
+
+	var board_wrap := CenterContainer.new()
+	board_wrap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	board_wrap.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	versus_row.add_child(board_wrap)
+
+	meta_board = MetaBoardScene.instantiate()
+	meta_board.cell_selected.connect(handle_cell_selected)
+	board_wrap.add_child(meta_board)
+
+	player2_panel = PlayerPanelScene.instantiate()
+	versus_row.add_child(player2_panel)
 
 	hud = HUDScene.instantiate()
 	hud.restart_requested.connect(restart_game)
@@ -130,14 +153,6 @@ func _ensure_layout() -> void:
 	hud.ability_requested.connect(enter_ability_targeting)
 	hud.language_selected.connect(_on_language_selected)
 	layout.add_child(hud)
-
-	var board_wrap := CenterContainer.new()
-	board_wrap.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	layout.add_child(board_wrap)
-
-	meta_board = MetaBoardScene.instantiate()
-	meta_board.cell_selected.connect(handle_cell_selected)
-	board_wrap.add_child(meta_board)
 
 
 func _ensure_game_state() -> void:
@@ -178,6 +193,7 @@ func _connect_game_state_signals() -> void:
 
 func _refresh_ui() -> void:
 	meta_board.refresh_from_game_state(game_state, ability_targeting)
+	_refresh_player_panels()
 	hud.update_turn(game_state.current_player)
 	hud.update_character(game_state.get_current_character())
 	hud.update_active_board(game_state.active_board)
@@ -194,6 +210,29 @@ func _refresh_ui() -> void:
 			hud.reset_status()
 	elif game_state.game_won_by != BoardLogic.EMPTY:
 		hud.show_winner(game_state.game_won_by)
+
+
+func get_active_player_panel_for_test() -> PanelContainer:
+	return player1_panel if game_state.current_player == BoardLogic.PLAYER1 else player2_panel
+
+
+func _refresh_player_panels() -> void:
+	player1_panel.set_character(game_state.get_character_for_player(BoardLogic.PLAYER1), "X")
+	player2_panel.set_character(game_state.get_character_for_player(BoardLogic.PLAYER2), "O")
+
+	player1_panel.set_ai_controlled(false)
+	player2_panel.set_ai_controlled(game_state.mode == GameStateScript.Mode.PVE)
+
+	var active_player: int = game_state.current_player
+	player1_panel.set_active(game_state.game_active and active_player == BoardLogic.PLAYER1)
+	player2_panel.set_active(game_state.game_active and active_player == BoardLogic.PLAYER2)
+
+	player1_panel.set_ability_state(game_state.game_active
+		and game_state.ability_system.can_use_ability(BoardLogic.PLAYER1),
+		ability_targeting and active_player == BoardLogic.PLAYER1)
+	player2_panel.set_ability_state(game_state.game_active
+		and game_state.ability_system.can_use_ability(BoardLogic.PLAYER2),
+		ability_targeting and active_player == BoardLogic.PLAYER2)
 
 
 func _queue_ai_turn_if_needed() -> void:

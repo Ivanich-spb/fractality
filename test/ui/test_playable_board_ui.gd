@@ -7,7 +7,10 @@ var Cell = load("res://scripts/ui/cell.gd")
 var Board = load("res://scripts/ui/board.gd")
 var GameScreen = load("res://scripts/ui/game_screen.gd")
 var MainMenu = load("res://scripts/ui/main_menu.gd")
+var PlayerPanel = load("res://scripts/ui/player_panel.gd")
 var LocalizationManagerScript = load("res://scripts/core/localization_manager.gd")
+var ScorpionCharacter = load("res://resources/characters/scorpion.tres")
+var SubZeroCharacter = load("res://resources/characters/sub_zero.tres")
 
 const PLAYER1 := 1
 const PLAYER2 := 2
@@ -106,6 +109,38 @@ func test_board_access_state_can_be_toggled() -> void:
 	assert_eq(board.get_access_state(), "frozen", "Frozen board получает отдельное состояние")
 
 
+func test_player_panel_shows_character_color_and_active_state() -> void:
+	var panel: PanelContainer = PlayerPanel.new()
+	_track_child(panel)
+
+	panel.set_character(ScorpionCharacter, "X")
+	panel.set_active(true)
+
+	assert_eq(panel.get_character_text(), "Scorpion")
+	assert_eq(panel.get_symbol_text(), "X")
+	assert_true(panel.is_active_highlighted(), "Активный игрок подсвечен")
+	assert_true(panel.get_accent_color().is_equal_approx(Color("#FF4500")),
+		"Панель берёт цвет из CharacterData")
+
+	panel.set_active(false)
+	assert_false(panel.is_active_highlighted(), "Неактивная панель приглушается")
+
+
+func test_player_panel_updates_ability_state() -> void:
+	var panel: PanelContainer = PlayerPanel.new()
+	_track_child(panel)
+	panel.set_character(SubZeroCharacter, "O")
+
+	panel.set_ability_state(true, false)
+	assert_eq(panel.get_ability_state_text(), "Ready")
+
+	panel.set_ability_state(false, false)
+	assert_eq(panel.get_ability_state_text(), "Used")
+
+	panel.set_ability_state(true, true)
+	assert_eq(panel.get_ability_state_text(), "Choose board")
+
+
 func test_won_board_marks_winner() -> void:
 	var board: Control = Board.new()
 	_track_child(board)
@@ -122,11 +157,15 @@ func test_game_screen_cell_click_makes_move() -> void:
 	_track_child(screen)
 	await wait_process_frames(1)
 
+	assert_true(screen.player1_panel.is_active_highlighted(), "До первого хода активен левый игрок")
+
 	var accepted: bool = screen.handle_cell_selected(0, 0)
 
 	assert_true(accepted, "GameScreen прокидывает клик в GameState")
 	assert_eq(screen.game_state.board.small_boards[0][0], PLAYER1, "Клетка занята игроком 1")
 	assert_eq(screen.game_state.current_player, PLAYER2, "После хода очередь переходит к игроку 2")
+	assert_true(screen.player2_panel.is_active_highlighted(), "После хода активна правая панель")
+	assert_false(screen.player1_panel.is_active_highlighted(), "Левая панель после хода приглушена")
 
 
 func test_game_screen_pvp_does_not_make_auto_ai_move() -> void:
@@ -148,11 +187,14 @@ func test_game_screen_pve_makes_one_ai_move_after_player_move() -> void:
 	await wait_process_frames(2)
 
 	screen.handle_cell_selected(0, 0)
+	assert_true(screen.player2_panel.is_active_highlighted(), "Во время AI-turn активна правая панель")
+	assert_true(screen.player2_panel.is_ai_controlled(), "PVE помечает правую панель как AI")
 	await wait_process_frames(8)
 
 	assert_eq(screen.game_state.current_player, PLAYER1, "PVE после AI хода возвращает очередь игроку")
 	assert_eq(_count_marks(screen.game_state.board, PLAYER1), 1, "Игрок сделал один ход")
 	assert_eq(_count_marks(screen.game_state.board, PLAYER2), 1, "AI сделал один обычный ход")
+	assert_true(screen.player1_panel.is_active_highlighted(), "После AI хода снова активен левый игрок")
 
 
 func test_game_screen_blocks_human_click_while_ai_is_thinking() -> void:
@@ -177,6 +219,7 @@ func test_hud_menu_button_emits_menu_requested() -> void:
 	screen.hud.request_menu_for_test()
 
 	assert_signal_emitted(screen, "menu_requested")
+	assert_true(screen.hud.has_bottom_action_bar(), "Menu/Restart живут в нижней action bar")
 
 
 func test_main_menu_returns_from_pvp_and_starts_pve() -> void:
@@ -215,6 +258,7 @@ func test_game_screen_pve_restart_keeps_pve_mode() -> void:
 	assert_eq(screen.ai_difficulty, AIPlayer.Difficulty.EXTRA_HARD, "Restart сохраняет выбранную сложность")
 	assert_eq(screen.game_state.current_player, PLAYER1, "Restart начинает с игрока")
 	assert_eq(_count_marks(screen.game_state.board, PLAYER2), 0, "Restart очищает AI-ходы")
+	assert_true(screen.player1_panel.is_active_highlighted(), "Restart возвращает подсветку на левую панель")
 	assert_true(screen.game_state.ability_system.can_use_ability(PLAYER2),
 		"Restart возвращает Freeze AI")
 

@@ -27,6 +27,9 @@
 - Переводы текущего UI держи в `assets/i18n/ui.csv`; язык переключается через `LocalizationManager`.
 - Для Web export не полагайся только на raw CSV: Godot импортирует переводы в `ui.<locale>.translation`, и runtime должен поддерживать этот fallback.
 - First-run onboarding держи коротким: hint/status в HUD, без tutorial wall и без перекрытия игрового поля.
+- Игровой экран строится как versus layout: слева `PLAYER1/X`, справа `PLAYER2/O`, доска в центре, status/actions снизу.
+- Текущий ход показывай подсветкой панели игрока, а не перегруженной строкой текста наверху.
+- `Menu` и `Restart` — вторичные действия в нижней action bar; ability должна быть заметнее и ближе к текущему игровому действию.
 - Невалидные клики должны давать UI-safe причину через `GameState`, не через `BoardLogic`.
 - Match flow: игрок должен иметь путь `menu -> match -> result -> restart/menu`, без перезапуска приложения.
 - Ability clarity: показывай короткие локализованные hints для `Spear`, `Freeze` и случаев, когда заморозка переводит active board в `any`.

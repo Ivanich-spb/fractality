@@ -63,14 +63,15 @@
 
 ## Phase 5 — Roster Expansion и Polish
 
-Статус: current — match flow and ability clarity.
+Статус: current — UI redesign / versus layout.
 
 Цель: довести игру до публичного itch.io-релиза.
 
 - Добавить первый PVE-срез: отдельный стартовый экран, выбор `PVP`/`VS AI`, человек играет `PLAYER1/X`, AI играет `PLAYER2/O`. Статус: done.
 - Добавить выбор сложности AI: `Easy`, `Medium`, `Hard`, `Extra Hard`, default `Medium`. Статус: done.
 - Включить простое одноразовое использование `Freeze` для AI перед обычным ходом; полный поиск с учётом способностей остаётся на потом. Статус: done.
-- Добавить gameplay polish: возврат `match -> menu`, result hints, понятные ability result hints и объяснение `Freeze -> choose any`. Статус: current.
+- Добавить gameplay polish: возврат `match -> menu`, result hints, понятные ability result hints и объяснение `Freeze -> choose any`. Статус: done.
+- Пересобрать матчевый UI в versus layout: кото-панели игроков по бокам, доска в центре, подсказки и действия снизу. Статус: current.
 - Расширить ростер после вертикального среза, не раньше.
 - Добавить новые способности по одной, через tests-first цикл.
 - Отполировать AI difficulty, animation timing, SFX mix и feedback на ходах.
@@ -79,4 +80,4 @@
 
 ## Текущий следующий шаг
 
-Проверить match flow and ability clarity в Web: `menu -> match -> menu`, result hints, `Spear/Freeze` feedback, `Frozen board: choose any`, зелёные GUT-тесты и browser smoke.
+Проверить UI redesign / versus layout в Web: боковые панели игроков, подсветка активного хода, нижняя action bar, `PVP`/`VS AI`, RU/EN и отсутствие переполнений в 640×360.

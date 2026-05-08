@@ -116,6 +116,10 @@ python3 -m http.server 8060 --directory export/web
 - Все hints локализовать через `assets/i18n/ui.csv`; RU-строки держать короткими для 640×360.
 - Match flow должен быть понятным без отдельного tutorial: из партии можно вернуться в меню, после win/draw HUD показывает короткий итог и следующий шаг.
 - Ability clarity важнее длинного текста: `Spear`, `Freeze` и forced `choose any` объясняются короткими локализованными hints.
+- Игровой UI — versus layout: `PLAYER1/X` слева, `PLAYER2/O` справа, доска в центре, подсказки и actions снизу.
+- Текущий ход показывается подсветкой боковой player panel; верхнюю техническую строку с turn/board/fighter не возвращать.
+- `PlayerPanel` должен оставаться готовым к замене placeholder-портрета на будущий `TextureRect`/bitmap-арт котика.
+- `Menu` и `Restart` — вторичные нижние действия; ability control должен оставаться главным действием игрока.
 
 ### Локализация
 - Публичный UI, меню, onboarding, ability text и itch-facing игровые тексты должны быть готовы к локализации.

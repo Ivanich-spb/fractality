@@ -1,7 +1,7 @@
 class_name GameHUD
 extends PanelContainer
 
-## Компактный HUD партии: ход, активная доска, статус и restart.
+## Нижняя панель партии: короткий статус и основные действия.
 
 signal restart_requested()
 signal ability_requested()
@@ -12,15 +12,13 @@ const PLAYER1 := 1
 const PLAYER2 := 2
 const FREE_CHOICE := -1
 
-var _turn_label: Label
-var _fighter_label: Label
-var _active_board_label: Label
 var _status_label: Label
 var _ability_button: Button
 var _ability_status_label: Label
 var _language_select: OptionButton
 var _menu_button: Button
 var _restart_button: Button
+var _action_bar: HBoxContainer
 var _last_player: int = PLAYER1
 var _last_character = null
 var _last_active_board: int = FREE_CHOICE
@@ -40,29 +38,16 @@ func _ready() -> void:
 
 
 func update_turn(player: int) -> void:
-	_ensure_layout()
 	_last_player = player
-	_turn_label.text = _format_translation("UI_TURN", {"player": _player_label(player)})
 
 
 func update_character(character) -> void:
 	_ensure_layout()
 	_last_character = character
-	if character == null:
-		_fighter_label.text = tr("UI_FIGHTER_UNKNOWN")
-		return
-
-	_fighter_label.text = _format_translation("UI_FIGHTER", {"name": character.display_name})
-	_fighter_label.add_theme_color_override("font_color", character.color)
 
 
 func update_active_board(active_board: int) -> void:
-	_ensure_layout()
 	_last_active_board = active_board
-	if active_board == FREE_CHOICE:
-		_active_board_label.text = tr("UI_BOARD_ANY")
-	else:
-		_active_board_label.text = _format_translation("UI_BOARD", {"board": str(active_board + 1)})
 
 
 func update_ability(character, can_use: bool, targeting: bool) -> void:
@@ -134,9 +119,6 @@ func refresh_texts() -> void:
 	_language_select.set_item_text(0, tr("LANG_EN"))
 	_language_select.set_item_text(1, tr("LANG_RU"))
 
-	update_turn(_last_player)
-	update_character(_last_character)
-	update_active_board(_last_active_board)
 	if _last_ability_result_board >= 0:
 		show_ability_result(_last_ability_result_id, _last_ability_result_board)
 	else:
@@ -196,12 +178,16 @@ func get_ability_status_text() -> String:
 	return _ability_status_label.text
 
 
+func has_bottom_action_bar() -> bool:
+	return _action_bar != null and _action_bar.name == "BottomActionBar"
+
+
 func request_menu_for_test() -> void:
 	_on_menu_pressed()
 
 
 func _ensure_layout() -> void:
-	if _turn_label != null:
+	if _status_label != null:
 		return
 
 	var style := StyleBoxFlat.new()
@@ -218,60 +204,66 @@ func _ensure_layout() -> void:
 	margin.add_theme_constant_override("margin_bottom", 5)
 	add_child(margin)
 
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 6)
-	margin.add_child(row)
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation", 4)
+	margin.add_child(stack)
 
-	_turn_label = _make_label(_format_translation("UI_TURN", {"player": "X"}))
-	row.add_child(_turn_label)
-
-	_fighter_label = _make_label(tr("UI_FIGHTER_UNKNOWN"))
-	row.add_child(_fighter_label)
-
-	_active_board_label = _make_label(tr("UI_BOARD_ANY"))
-	row.add_child(_active_board_label)
+	var status_row := HBoxContainer.new()
+	status_row.add_theme_constant_override("separation", 6)
+	stack.add_child(status_row)
 
 	_status_label = _make_label(tr("UI_HINT_PLACE_MARK"))
+	_status_label.name = "MatchStatus"
 	_status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(_status_label)
+	status_row.add_child(_status_label)
 
 	_ability_status_label = _make_label(tr("UI_ABILITY_READY"))
-	row.add_child(_ability_status_label)
+	_ability_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	status_row.add_child(_ability_status_label)
+
+	_action_bar = HBoxContainer.new()
+	_action_bar.name = "BottomActionBar"
+	_action_bar.add_theme_constant_override("separation", 6)
+	stack.add_child(_action_bar)
 
 	_ability_button = Button.new()
 	_ability_button.text = tr("UI_ABILITY")
 	_ability_button.focus_mode = Control.FOCUS_NONE
-	_ability_button.custom_minimum_size = Vector2(54, 26)
+	_ability_button.custom_minimum_size = Vector2(104, 24)
 	_ability_button.add_theme_font_size_override("font_size", 11)
 	_ability_button.pressed.connect(_on_ability_pressed)
-	row.add_child(_ability_button)
+	_action_bar.add_child(_ability_button)
+
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_action_bar.add_child(spacer)
 
 	_language_select = OptionButton.new()
 	_language_select.focus_mode = Control.FOCUS_NONE
-	_language_select.custom_minimum_size = Vector2(50, 26)
-	_language_select.add_theme_font_size_override("font_size", 11)
+	_language_select.custom_minimum_size = Vector2(48, 24)
+	_language_select.add_theme_font_size_override("font_size", 10)
 	_language_select.add_item(tr("LANG_EN"))
 	_language_select.set_item_metadata(0, "en")
 	_language_select.add_item(tr("LANG_RU"))
 	_language_select.set_item_metadata(1, "ru")
 	_language_select.item_selected.connect(_on_language_item_selected)
-	row.add_child(_language_select)
+	_action_bar.add_child(_language_select)
 
 	_menu_button = Button.new()
 	_menu_button.text = tr("UI_MENU")
 	_menu_button.focus_mode = Control.FOCUS_NONE
-	_menu_button.custom_minimum_size = Vector2(44, 26)
-	_menu_button.add_theme_font_size_override("font_size", 11)
+	_menu_button.custom_minimum_size = Vector2(44, 24)
+	_menu_button.add_theme_font_size_override("font_size", 10)
 	_menu_button.pressed.connect(_on_menu_pressed)
-	row.add_child(_menu_button)
+	_action_bar.add_child(_menu_button)
 
 	_restart_button = Button.new()
 	_restart_button.text = tr("UI_RESTART")
 	_restart_button.focus_mode = Control.FOCUS_NONE
-	_restart_button.custom_minimum_size = Vector2(58, 26)
-	_restart_button.add_theme_font_size_override("font_size", 11)
+	_restart_button.custom_minimum_size = Vector2(56, 24)
+	_restart_button.add_theme_font_size_override("font_size", 10)
 	_restart_button.pressed.connect(_on_restart_pressed)
-	row.add_child(_restart_button)
+	_action_bar.add_child(_restart_button)
 
 
 func _make_label(label_text: String) -> Label:

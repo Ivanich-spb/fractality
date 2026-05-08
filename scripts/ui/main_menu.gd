@@ -6,10 +6,14 @@ extends Control
 const GameStateScript := preload("res://scripts/core/game_state.gd")
 const AIPlayerScript := preload("res://scripts/core/ai_player.gd")
 const GameScreenScene := preload("res://scenes/game/game_screen.tscn")
+const PlayerPanelScene := preload("res://scenes/ui/player_panel.tscn")
+const PLAYER1_CHARACTER := preload("res://resources/characters/scorpion.tres")
+const PLAYER2_CHARACTER := preload("res://resources/characters/sub_zero.tres")
 
 var launched_game_screen: Control
 var selected_ai_difficulty: int = AIPlayerScript.Difficulty.MEDIUM
 
+var _menu_root: HBoxContainer
 var _menu_layer: VBoxContainer
 var _title_label: Label
 var _pvp_button: Button
@@ -17,6 +21,8 @@ var _pve_button: Button
 var _difficulty_label: Label
 var _difficulty_select: OptionButton
 var _language_select: OptionButton
+var _left_preview: PanelContainer
+var _right_preview: PanelContainer
 
 
 func _ready() -> void:
@@ -84,10 +90,19 @@ func _ensure_layout() -> void:
 	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	root_margin.add_child(center)
 
+	_menu_root = HBoxContainer.new()
+	_menu_root.add_theme_constant_override("separation", 18)
+	center.add_child(_menu_root)
+
+	_left_preview = PlayerPanelScene.instantiate()
+	_left_preview.set_character(PLAYER1_CHARACTER, "X")
+	_left_preview.set_active(true)
+	_menu_root.add_child(_left_preview)
+
 	_menu_layer = VBoxContainer.new()
 	_menu_layer.alignment = BoxContainer.ALIGNMENT_CENTER
 	_menu_layer.add_theme_constant_override("separation", 10)
-	center.add_child(_menu_layer)
+	_menu_root.add_child(_menu_layer)
 
 	_title_label = Label.new()
 	_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -136,6 +151,11 @@ func _ensure_layout() -> void:
 	_language_select.item_selected.connect(_on_language_item_selected)
 	_menu_layer.add_child(_language_select)
 
+	_right_preview = PlayerPanelScene.instantiate()
+	_right_preview.set_character(PLAYER2_CHARACTER, "O")
+	_right_preview.set_active(true)
+	_menu_root.add_child(_right_preview)
+
 
 func _make_button() -> Button:
 	var button := Button.new()
@@ -156,6 +176,10 @@ func _refresh_texts() -> void:
 	_difficulty_select.set_item_text(3, tr("DIFFICULTY_EXTRA_HARD"))
 	_language_select.set_item_text(0, tr("LANG_EN"))
 	_language_select.set_item_text(1, tr("LANG_RU"))
+	if _left_preview != null:
+		_left_preview.refresh_texts()
+	if _right_preview != null:
+		_right_preview.refresh_texts()
 
 
 func _refresh_language_options(locale: String) -> void:
@@ -170,7 +194,7 @@ func _refresh_language_options(locale: String) -> void:
 
 func _start_mode(mode: int) -> Control:
 	_ensure_layout()
-	_menu_layer.visible = false
+	_menu_root.visible = false
 
 	if launched_game_screen != null and is_instance_valid(launched_game_screen):
 		launched_game_screen.queue_free()
@@ -187,7 +211,7 @@ func _show_menu() -> void:
 	if launched_game_screen != null and is_instance_valid(launched_game_screen):
 		launched_game_screen.queue_free()
 	launched_game_screen = null
-	_menu_layer.visible = true
+	_menu_root.visible = true
 	_refresh_difficulty_options()
 
 

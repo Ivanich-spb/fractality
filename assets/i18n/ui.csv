@@ -2,6 +2,8 @@ keys,en,ru
 UI_TURN,Turn: {player},Ход: {player}
 UI_FIGHTER,Fighter: {name},Боец: {name}
 UI_FIGHTER_UNKNOWN,Fighter: ?,Боец: ?
+UI_HUMAN_PLAYER,Player,Игрок
+UI_AI_PLAYER,AI,AI
 UI_BOARD,Board: {board},Доска: {board}
 UI_BOARD_ANY,Board: any,Доска: любая
 UI_GAME_RUNNING,Running,Игра
