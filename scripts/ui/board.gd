@@ -25,6 +25,7 @@ var _fractality_mode: bool = false
 var _grid: GridContainer
 var _winner_badge: Label
 var _winner_overlay
+var _frozen_pulse_tween: Tween
 
 
 func _ready() -> void:
@@ -241,6 +242,7 @@ func _refresh_style() -> void:
 
 	if _winner_badge != null:
 		_winner_badge.add_theme_color_override("font_color", _player_color(winner_player))
+	_sync_frozen_pulse()
 
 
 func _state_bg_color() -> Color:
@@ -276,6 +278,24 @@ func _state_border_color() -> Color:
 			return Color("#6ee785")
 		_:
 			return Color("#2d3342")
+
+
+func _sync_frozen_pulse() -> void:
+	if _access_state == "frozen" and _feedback_kind.is_empty():
+		if _frozen_pulse_tween != null and _frozen_pulse_tween.is_running():
+			return
+		if not is_inside_tree():
+			return
+		_frozen_pulse_tween = create_tween()
+		_frozen_pulse_tween.set_loops()
+		_frozen_pulse_tween.tween_property(self, "self_modulate", Color("#d9fbff"), 0.45)
+		_frozen_pulse_tween.tween_property(self, "self_modulate", Color.WHITE, 0.45)
+		return
+
+	if _frozen_pulse_tween != null:
+		_frozen_pulse_tween.kill()
+		_frozen_pulse_tween = null
+	self_modulate = Color.WHITE
 
 
 func _player_label(player: int) -> String:

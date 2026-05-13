@@ -12,7 +12,7 @@ UI_HINT_PICK_TARGET,Pick target,Цель
 UI_HINT_SPEAR_TARGET,Spear: choose board. After your move opponent goes there,Гарпун: выбери доску. После твоего хода соперник пойдёт туда
 UI_HINT_WRONG_BOARD,Board {board} only,Только {board}
 UI_HINT_OCCUPIED,Taken,Занято
-UI_HINT_FROZEN,Frozen,Заморожено
+UI_HINT_FROZEN,Board is frozen,Доска заморожена
 UI_HINT_INACTIVE,Game ended,Игра окончена
 UI_HINT_INVALID,Invalid,Нельзя
 UI_HINT_TARGET_BLOCKED,Pick open board,Нужна открытая
@@ -20,6 +20,7 @@ UI_HINT_AI_THINKING,AI thinking,AI думает
 UI_HINT_FROZEN_ANY,Frozen board: choose any,Заморозка: любая доска
 UI_FRACTALITY_FINISH,Finish the pattern,Заверши паттерн
 UI_FRACTALITY_FINISH_TIMER,Finish the pattern: {time}s,Заверши паттерн: {time}с
+UI_FRACTALITY_AI_TIMER,AI performs Fractality: {time}s,AI делает Фракталити: {time}с
 UI_FRACTALITY_SUCCESS,Fractality!,Фракталити!
 UI_FRACTALITY_PAYOFF,{name} wins. Fractality! Meow,{name} wins. Фракталити! Мяу
 UI_FRACTALITY_PLAIN_WIN,{name} wins,{name} wins
@@ -49,6 +50,8 @@ UI_ABILITY_USED,Used,Использована
 UI_CHOOSE_BOARD,Choose board,Выбор доски
 UI_ABILITY_RESULT,{ability}: board {board},{ability}: доска {board}
 UI_ABILITY_SPEAR_RESULT,{ability} set board {board},{ability}: доска {board}
+UI_ABILITY_FREEZE_EVENT,{name} used Freeze: board {board},{name}: заморозка доски {board}
+UI_ABILITY_FREEZE_EVENT_ANY,{name} used Freeze: board {board}. Choose any,{name}: заморозка доски {board}. Любая доска
 ABILITY_SPEAR,Spear,Гарпун
 ABILITY_FREEZE,Freeze,Заморозка
 MENU_CHOOSE_MODE,Choose mode,Выбор режима

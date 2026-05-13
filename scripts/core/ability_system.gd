@@ -9,7 +9,7 @@ const ABILITY_REDIRECT_TARGET_BOARD := "redirect_target_board"
 
 var characters_by_player: Dictionary = {}
 var used_abilities: Dictionary = {}
-var frozen_boards_by_player: Dictionary = {}
+var frozen_boards: Dictionary = {}
 var pending_redirect_by_player: Dictionary = {}
 
 const FREEZE_VALID_MOVES := 2
@@ -25,7 +25,7 @@ func setup_characters(player1_character, player2_character) -> void:
 
 func reset() -> void:
 	used_abilities.clear()
-	frozen_boards_by_player.clear()
+	frozen_boards.clear()
 	pending_redirect_by_player.clear()
 
 
@@ -53,6 +53,8 @@ func use_ability(player: int, target_board_idx: int, board: BoardLogic) -> bool:
 		return false
 
 	var ability_id: String = get_ability_id(player)
+	if ability_id == ABILITY_FREEZE_BOARD and is_board_frozen(target_board_idx):
+		return false
 	match ability_id:
 		ABILITY_FREEZE_BOARD:
 			_freeze_board_for_opponent(player, target_board_idx, board)
@@ -66,17 +68,32 @@ func use_ability(player: int, target_board_idx: int, board: BoardLogic) -> bool:
 
 
 func can_player_move_to_board(player: int, board_idx: int) -> bool:
-	return not is_board_frozen_for_player(player, board_idx)
+	return not is_board_frozen(board_idx)
 
 
 func is_board_frozen_for_player(player: int, board_idx: int) -> bool:
-	var frozen: Dictionary = frozen_boards_by_player.get(player, {})
-	return int(frozen.get(board_idx, 0)) > 0
+	return is_board_frozen(board_idx)
+
+
+func is_board_frozen(board_idx: int) -> bool:
+	var counters: Dictionary = frozen_boards.get(board_idx, {})
+	return _remaining_total(counters) > 0
+
+
+func get_frozen_boards() -> Array:
+	var result: Array = []
+	for board_idx in frozen_boards.keys():
+		if is_board_frozen(int(board_idx)):
+			result.append(int(board_idx))
+	return result
 
 
 func get_frozen_boards_for_player(player: int) -> Array:
-	var frozen: Dictionary = frozen_boards_by_player.get(player, {})
-	return frozen.keys()
+	return get_frozen_boards()
+
+
+func get_freeze_rounds_for_test(board_idx: int) -> Dictionary:
+	return frozen_boards.get(board_idx, {}).duplicate()
 
 
 func has_pending_redirect(player: int) -> bool:
@@ -94,10 +111,10 @@ func after_valid_move(player: int, board: BoardLogic) -> void:
 
 
 func _freeze_board_for_opponent(player: int, target_board_idx: int, board: BoardLogic) -> void:
-	var opponent: int = _other_player(player)
-	var frozen: Dictionary = frozen_boards_by_player.get(opponent, {})
-	frozen[target_board_idx] = FREEZE_VALID_MOVES
-	frozen_boards_by_player[opponent] = frozen
+	frozen_boards[target_board_idx] = {
+		BoardLogic.PLAYER1: FREEZE_VALID_MOVES,
+		BoardLogic.PLAYER2: FREEZE_VALID_MOVES,
+	}
 
 	if board.active_board == target_board_idx:
 		board.active_board = BoardLogic.FREE_CHOICE
@@ -114,18 +131,21 @@ func _other_player(player: int) -> int:
 
 
 func _tick_frozen_boards_for_player(player: int) -> void:
-	var frozen: Dictionary = frozen_boards_by_player.get(player, {})
-	if frozen.is_empty():
+	if frozen_boards.is_empty():
 		return
 
-	for board_idx in frozen.keys():
-		var remaining := int(frozen[board_idx]) - 1
-		if remaining <= 0:
-			frozen.erase(board_idx)
+	for board_idx in frozen_boards.keys():
+		var counters: Dictionary = frozen_boards[board_idx]
+		var remaining: int = max(0, int(counters.get(player, 0)) - 1)
+		counters[player] = remaining
+		if _remaining_total(counters) <= 0:
+			frozen_boards.erase(board_idx)
 		else:
-			frozen[board_idx] = remaining
+			frozen_boards[board_idx] = counters
 
-	if frozen.is_empty():
-		frozen_boards_by_player.erase(player)
-	else:
-		frozen_boards_by_player[player] = frozen
+
+func _remaining_total(counters: Dictionary) -> int:
+	var total := 0
+	for value in counters.values():
+		total += int(max(0, int(value)))
+	return total

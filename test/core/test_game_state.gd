@@ -105,6 +105,14 @@ func test_signal_move_rejected_emitted_for_frozen_board() -> void:
 	assert_signal_emitted_with_parameters(state, "move_rejected", ["frozen_board", 3, 0])
 	assert_eq(state.current_player, PLAYER1, "Frozen board не меняет ход")
 
+	state.board.current_player = PLAYER2
+	watch_signals(state)
+
+	state.make_move(3, 1)
+
+	assert_signal_emitted_with_parameters(state, "move_rejected", ["frozen_board", 3, 1])
+	assert_eq(state.current_player, PLAYER2, "Global frozen board блокирует обоих игроков")
+
 func test_signal_move_rejected_emitted_when_game_inactive() -> void:
 	watch_signals(state)
 
@@ -194,7 +202,7 @@ func test_ability_cannot_be_used_twice() -> void:
 	assert_false(state.can_current_player_use_ability(), "Повторное использование ability запрещено")
 	assert_false(state.use_ability(5), "Повторный вызов use_ability возвращает false")
 
-func test_freeze_blocks_move_and_clears_after_two_valid_moves() -> void:
+func test_freeze_blocks_move_and_clears_after_two_rounds() -> void:
 	state.start_game()
 	state.board.current_player = PLAYER2
 	state.use_ability(3)
@@ -202,17 +210,30 @@ func test_freeze_blocks_move_and_clears_after_two_valid_moves() -> void:
 	state.board.active_board = BoardLogic.FREE_CHOICE
 
 	assert_true(state.is_board_frozen_for_player(PLAYER1, 3))
+	assert_true(state.is_board_frozen(3))
 	assert_false(state.make_move(3, 0), "Нельзя сходить на замороженную доску")
 
 	assert_true(state.make_move(4, 0), "Валидный ход на другую доску проходит")
-	assert_true(state.is_board_frozen_for_player(PLAYER1, 3),
+	assert_true(state.is_board_frozen(3),
 		"После первого валидного хода заморозка ещё держится")
 
 	state.board.active_board = BoardLogic.FREE_CHOICE
 	state.board.current_player = PLAYER1
 	assert_true(state.make_move(5, 0), "Второй валидный ход проходит")
-	assert_false(state.is_board_frozen_for_player(PLAYER1, 3),
-		"Заморозка снимается после второго валидного хода")
+	assert_true(state.is_board_frozen(3),
+		"Доска остаётся замороженной, пока второй игрок тоже не сделает два хода")
+
+	state.board.active_board = BoardLogic.FREE_CHOICE
+	state.board.current_player = PLAYER2
+	assert_false(state.make_move(3, 1), "Второй игрок тоже не может ходить на frozen board")
+	assert_true(state.make_move(6, 0), "Первый ход второго игрока на другую доску проходит")
+	assert_true(state.is_board_frozen(3))
+
+	state.board.active_board = BoardLogic.FREE_CHOICE
+	state.board.current_player = PLAYER2
+	assert_true(state.make_move(7, 0), "Второй ход второго игрока проходит")
+	assert_false(state.is_board_frozen(3),
+		"Заморозка снимается после двух валидных ходов каждого игрока")
 
 func test_redirect_overrides_active_board_after_move() -> void:
 	state.start_game()

@@ -330,15 +330,17 @@ func _set_portrait_texture(path: String) -> void:
 func _play_finisher_motion() -> void:
 	if not is_inside_tree():
 		return
-	var tween := create_tween()
 	if _finisher_role == "winner" and _finisher_kind != "plain":
+		var tween := create_tween()
 		tween.tween_property(self, "scale", Vector2(1.06, 1.06), 0.12)
 		tween.tween_property(self, "scale", Vector2.ONE, 0.18)
 	elif _finisher_role == "loser" and _finisher_kind == "freeze":
+		var tween := create_tween()
 		tween.tween_property(self, "rotation", deg_to_rad(-5.0), 0.10)
 		tween.tween_property(self, "rotation", deg_to_rad(7.0), 0.12)
 		tween.tween_property(self, "rotation", deg_to_rad(-9.0), 0.12)
 	elif _finisher_role == "loser" and _finisher_kind == "spear":
+		var tween := create_tween()
 		tween.tween_property(self, "position:x", position.x - 5.0, 0.08)
 		tween.tween_property(self, "position:x", position.x + 3.0, 0.10)
 		tween.tween_property(self, "position:x", 0.0, 0.10)

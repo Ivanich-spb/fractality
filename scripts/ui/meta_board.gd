@@ -116,7 +116,7 @@ func _get_access_state(game_state: Node, board_idx: int, ability_targeting: bool
 		return "dimmed"
 	if ability_targeting:
 		return "targetable"
-	if game_state.is_board_frozen_for_player(logic.current_player, board_idx):
+	if game_state.has_method("is_board_frozen") and game_state.is_board_frozen(board_idx):
 		return "frozen"
 	if logic.active_board != FREE_CHOICE and logic.active_board != board_idx:
 		return "dimmed"

@@ -125,6 +125,8 @@ func use_ability(target_board_idx: int) -> bool:
 	emit_signal("ability_used", player, ability_id, target_board_idx)
 	emit_signal("ability_state_changed")
 	if board.active_board != prev_active:
+		if ability_id == AbilitySystemScript.ABILITY_FREEZE_BOARD and prev_active == target_board_idx:
+			emit_signal("active_board_released", "frozen_board", prev_active, board.current_player)
 		emit_signal("active_board_changed", board.active_board)
 	return true
 
@@ -135,6 +137,10 @@ func can_current_player_use_ability() -> bool:
 
 func is_board_frozen_for_player(player: int, board_idx: int) -> bool:
 	return ability_system.is_board_frozen_for_player(player, board_idx)
+
+
+func is_board_frozen(board_idx: int) -> bool:
+	return ability_system.is_board_frozen(board_idx)
 
 
 func get_current_character():
@@ -180,7 +186,7 @@ func _reject_move(reason: String, board_idx: int, cell_idx: int) -> void:
 func _release_frozen_active_board_for_current_player() -> void:
 	if board.active_board == BoardLogic.FREE_CHOICE:
 		return
-	if ability_system.is_board_frozen_for_player(board.current_player, board.active_board):
+	if ability_system.is_board_frozen(board.active_board):
 		var released_board_idx := board.active_board
 		var released_player := board.current_player
 		board.active_board = BoardLogic.FREE_CHOICE
