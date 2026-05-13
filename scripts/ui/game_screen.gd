@@ -52,10 +52,17 @@ var _fractality_started_msec: int = 0
 var _fractality_timer: Timer
 var _fractality_control_mode: String = FRACTALITY_CONTROL_HUMAN
 var _fractality_run_id: int = 0
+var _match_run_id: int = 0
+var _finisher_match_run_id: int = -1
 var _ai_fractality_forced_result: int = -1
 var _last_freeze_user_player: int = BoardLogic.EMPTY
 var _last_freeze_board_idx: int = -1
 var _result_fractality_success: bool = false
+var _center_banner: PanelContainer
+var _center_banner_label: Label
+var _center_banner_timer: Timer
+var _center_banner_key: String = ""
+var _center_banner_values: Dictionary = {}
 var _result_title_label: Label
 var _result_body_label: Label
 var _result_restart_button: Button
@@ -77,16 +84,19 @@ func start_new_game(game_mode: int = -1) -> void:
 	_ensure_game_state()
 	if game_mode == -1:
 		game_mode = current_mode
+	_match_run_id += 1
 	current_mode = game_mode
 	ability_targeting = false
 	ai_thinking = false
 	_cancel_fractality()
+	_finisher_match_run_id = -1
 	_ui_state = UI_STATE_NORMAL
 	_fractality_control_mode = FRACTALITY_CONTROL_HUMAN
 	_result_fractality_success = false
 	_last_freeze_user_player = BoardLogic.EMPTY
 	_last_freeze_board_idx = -1
 	_clear_sticky_hint()
+	_hide_center_banner()
 	_hide_payoff_layers()
 	game_state.start_game(current_mode)
 	_refresh_ui()
@@ -267,6 +277,7 @@ func _ensure_layout() -> void:
 	finisher_scene.hide_finisher()
 	add_child(finisher_scene)
 
+	_create_center_banner()
 	_create_result_overlay()
 
 
@@ -393,6 +404,7 @@ func _start_fractality(winner: int) -> void:
 	_fractality_remaining = FRACTALITY_TIME_LIMIT
 	_fractality_run_id += 1
 	var run_id := _fractality_run_id
+	var match_run_id := _match_run_id
 	_hide_result_overlay()
 	if _fractality_targets.is_empty():
 		_finish_fractality(false, "")
@@ -404,7 +416,7 @@ func _start_fractality(winner: int) -> void:
 	_play_ui_audio("fractality_prompt")
 	_start_fractality_timer()
 	if _fractality_control_mode == FRACTALITY_CONTROL_AI_AUTO:
-		call_deferred("_run_ai_fractality", run_id)
+		call_deferred("_run_ai_fractality", run_id, match_run_id)
 
 
 func _start_fractality_timer() -> void:
@@ -464,6 +476,7 @@ func _cancel_fractality() -> void:
 	_fractality_step = 0
 	_fractality_control_mode = FRACTALITY_CONTROL_HUMAN
 	_fractality_winner = BoardLogic.EMPTY
+	_finisher_match_run_id = -1
 	if finisher_scene != null:
 		finisher_scene.hide_finisher()
 
@@ -478,6 +491,7 @@ func _start_finisher_payoff() -> void:
 	var loser_panel = _panel_for_player(loser)
 
 	_ui_state = UI_STATE_FINISHER_PLAYING
+	_finisher_match_run_id = _match_run_id
 	_set_sticky_hint("UI_FINISHER_PLAYING", {
 		"name": _character_display_name(winner_character),
 	})
@@ -550,20 +564,26 @@ func _get_fractality_control_mode(winner: int) -> String:
 	return FRACTALITY_CONTROL_HUMAN
 
 
-func _run_ai_fractality(run_id: int) -> void:
-	if not _is_fractality_run_active(run_id):
+func _run_ai_fractality(run_id: int, match_run_id: int) -> void:
+	if match_run_id != _match_run_id or not _is_fractality_run_active(run_id):
 		return
 
 	var should_succeed := _should_ai_fractality_succeed()
 	if not should_succeed:
+		var visible_steps: int = min(4, max(1, _fractality_targets.size() - 1))
+		for i: int in visible_steps:
+			await get_tree().create_timer(ai_fractality_click_delay).timeout
+			if match_run_id != _match_run_id or not _is_fractality_run_active(run_id):
+				return
+			_accept_fractality_target(_fractality_targets[i])
 		await get_tree().create_timer(ai_fractality_click_delay).timeout
-		if _is_fractality_run_active(run_id):
+		if match_run_id == _match_run_id and _is_fractality_run_active(run_id):
 			_finish_fractality(false, "UI_FRACTALITY_WRONG")
 		return
 
 	for point: Vector2i in _fractality_targets.duplicate():
 		await get_tree().create_timer(ai_fractality_click_delay).timeout
-		if not _is_fractality_run_active(run_id):
+		if match_run_id != _match_run_id or not _is_fractality_run_active(run_id):
 			return
 		_accept_fractality_target(point)
 
@@ -660,11 +680,100 @@ func _side_for_player(player: int) -> String:
 
 
 func _hide_payoff_layers() -> void:
+	_finisher_match_run_id = -1
 	if finisher_scene != null:
 		finisher_scene.hide_finisher()
 	if draw_scene != null:
 		draw_scene.hide_draw()
 	_hide_result_overlay()
+
+
+func _create_center_banner() -> void:
+	_center_banner = PanelContainer.new()
+	_center_banner.name = "CenterBanner"
+	_center_banner.visible = false
+	_center_banner.z_index = 80
+	_center_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_center_banner.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_center_banner)
+
+	var overlay_style := StyleBoxFlat.new()
+	overlay_style.bg_color = Color(0, 0, 0, 0)
+	overlay_style.set_border_width_all(0)
+	_center_banner.add_theme_stylebox_override("panel", overlay_style)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_center_banner.add_child(center)
+
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(330, 42)
+	center.add_child(panel)
+
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color("#061827f2")
+	panel_style.border_color = Color("#70e7ff")
+	panel_style.set_border_width_all(2)
+	panel_style.set_corner_radius_all(0)
+	panel.add_theme_stylebox_override("panel", panel_style)
+
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 12)
+	margin.add_theme_constant_override("margin_top", 8)
+	margin.add_theme_constant_override("margin_right", 12)
+	margin.add_theme_constant_override("margin_bottom", 8)
+	panel.add_child(margin)
+
+	_center_banner_label = Label.new()
+	_center_banner_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_center_banner_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_center_banner_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_center_banner_label.add_theme_font_size_override("font_size", 13)
+	_center_banner_label.add_theme_color_override("font_color", Color("#e8fbff"))
+	margin.add_child(_center_banner_label)
+
+	_center_banner_timer = Timer.new()
+	_center_banner_timer.one_shot = true
+	_center_banner_timer.timeout.connect(_hide_center_banner)
+	add_child(_center_banner_timer)
+
+
+func _show_center_banner(key: String, values: Dictionary = {}, seconds: float = 3.0) -> void:
+	if _center_banner == null:
+		return
+	_center_banner_key = key
+	_center_banner_values = values.duplicate()
+	_refresh_center_banner_text()
+	_center_banner.visible = true
+	if _center_banner_timer != null:
+		_center_banner_timer.stop()
+		_center_banner_timer.wait_time = seconds
+		_center_banner_timer.start()
+
+
+func _hide_center_banner() -> void:
+	if _center_banner_timer != null:
+		_center_banner_timer.stop()
+	if _center_banner != null:
+		_center_banner.visible = false
+	_center_banner_key = ""
+	_center_banner_values = {}
+
+
+func _refresh_center_banner_text() -> void:
+	if _center_banner_label == null or _center_banner_key.is_empty():
+		return
+	_center_banner_label.text = _format_translation(_center_banner_key, _center_banner_values)
+
+
+func get_center_banner_text_for_test() -> String:
+	if _center_banner == null or not _center_banner.visible:
+		return ""
+	return _center_banner_label.text
+
+
+func is_center_banner_visible_for_test() -> bool:
+	return _center_banner != null and _center_banner.visible
 
 
 func _create_result_overlay() -> void:
@@ -677,7 +786,7 @@ func _create_result_overlay() -> void:
 	add_child(result_overlay)
 
 	var overlay_style := StyleBoxFlat.new()
-	overlay_style.bg_color = Color("#05070bf2")
+	overlay_style.bg_color = Color(0.02, 0.025, 0.035, 0.62)
 	overlay_style.border_color = Color("#f6c453")
 	overlay_style.set_border_width_all(0)
 	overlay_style.set_corner_radius_all(0)
@@ -818,10 +927,12 @@ func _queue_ai_turn_if_needed() -> void:
 	ai_thinking = true
 	_refresh_ui()
 	player2_panel.play_turn_pulse()
-	call_deferred("_make_ai_move")
+	call_deferred("_make_ai_move", _match_run_id)
 
 
-func _make_ai_move() -> void:
+func _make_ai_move(run_id: int) -> void:
+	if run_id != _match_run_id:
+		return
 	if game_state == null or not game_state.game_active:
 		ai_thinking = false
 		_refresh_ui()
@@ -833,6 +944,8 @@ func _make_ai_move() -> void:
 		return
 
 	await get_tree().create_timer(0.35).timeout
+	if run_id != _match_run_id:
+		return
 	if game_state == null or not game_state.game_active:
 		ai_thinking = false
 		_refresh_ui()
@@ -1012,21 +1125,23 @@ func _on_turn_changed(_player: int) -> void:
 func _on_ability_used(_player: int, ability_id: String, target_board_idx: int) -> void:
 	if ability_targeting:
 		_ui_state = UI_STATE_NORMAL
-	hud.show_ability_result(ability_id, target_board_idx)
 	var feedback_kind := "freeze" if ability_id == "freeze_board" else "spear"
-	meta_board.get_board(target_board_idx).play_access_feedback(feedback_kind)
 	if ability_id == "freeze_board":
 		_last_freeze_user_player = _player
 		_last_freeze_board_idx = target_board_idx
 		var character = game_state.get_character_for_player(_player)
-		_set_sticky_hint("UI_ABILITY_FREEZE_EVENT", {
+		var values := {
 			"name": _character_display_name(character),
 			"board": str(target_board_idx + 1),
-		})
-		hud.show_hint("UI_ABILITY_FREEZE_EVENT", {
-			"name": _character_display_name(character),
-			"board": str(target_board_idx + 1),
-		})
+		}
+		_set_sticky_hint("UI_ABILITY_FREEZE_EVENT", values)
+		_refresh_ui()
+		meta_board.get_board(target_board_idx).play_access_feedback(feedback_kind)
+		hud.show_hint("UI_ABILITY_FREEZE_EVENT", values)
+		_show_center_banner("UI_ABILITY_FREEZE_EVENT", values, 3.0)
+	else:
+		hud.show_ability_result(ability_id, target_board_idx)
+		meta_board.get_board(target_board_idx).play_access_feedback(feedback_kind)
 
 
 func _on_ability_state_changed() -> void:
@@ -1043,16 +1158,20 @@ func _on_locale_changed(locale: String) -> void:
 		finisher_scene.refresh_texts()
 	if draw_scene != null:
 		draw_scene.refresh_texts()
+	_refresh_center_banner_text()
 	_refresh_ui()
 
 
 func _on_menu_requested() -> void:
 	_cancel_fractality()
+	_hide_center_banner()
 	_hide_payoff_layers()
 	menu_requested.emit()
 
 
 func _on_finisher_finished() -> void:
+	if _finisher_match_run_id != _match_run_id:
+		return
 	if _ui_state != UI_STATE_FINISHER_PLAYING:
 		return
 	_ui_state = UI_STATE_MATCH_ENDED
@@ -1089,6 +1208,7 @@ func _on_move_rejected(reason: String, _board_idx: int, _cell_idx: int) -> void:
 			hud.show_hint("UI_HINT_OCCUPIED")
 		"frozen_board":
 			hud.show_hint("UI_HINT_FROZEN")
+			_show_center_banner("UI_HINT_FROZEN", {}, 1.5)
 			if _board_idx >= 0 and _board_idx < 9:
 				meta_board.get_board(_board_idx).play_access_feedback("freeze")
 		"inactive_game":

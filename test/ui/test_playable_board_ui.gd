@@ -444,6 +444,15 @@ func test_game_screen_pve_ai_uses_freeze_on_tactical_threat() -> void:
 	assert_eq(screen.meta_board.get_board(frozen[0]).get_last_feedback_kind(), "freeze")
 	assert_eq(screen.meta_board.get_board(frozen[0]).get_access_state(), "frozen")
 	assert_eq(screen.hud.get_status_text(), "Sub-Zero used Freeze: board 2. Choose any")
+	assert_eq(screen.get_center_banner_text_for_test(), "Sub-Zero used Freeze: board 2")
+	assert_true(screen.is_center_banner_visible_for_test(),
+		"Freeze показывает заметный центральный banner")
+
+	screen.hud.select_language("ru")
+	await wait_process_frames(1)
+
+	assert_eq(screen.get_center_banner_text_for_test(), "Sub-Zero: заморозка доски 2",
+		"Центральный Freeze banner локализуется без restart")
 
 
 func test_game_screen_pve_ai_does_not_use_freeze_twice() -> void:
@@ -498,6 +507,23 @@ func test_game_screen_restart_from_result_overlay_starts_clean_match() -> void:
 	assert_true(screen.game_state.game_active, "Restart сразу запускает новую партию")
 	assert_eq(screen.game_state.current_player, PLAYER1)
 	assert_eq(screen.hud.get_status_text(), "Place a mark")
+
+
+func test_game_screen_restart_ignores_stale_ai_move() -> void:
+	var screen: Control = GameScreen.new()
+	screen.initial_mode = GameState.Mode.PVE
+	_track_child(screen)
+	await wait_process_frames(1)
+
+	screen.handle_cell_selected(0, 0)
+	screen.restart_game()
+	await wait_seconds(0.45)
+
+	assert_eq(_count_marks(screen.game_state.board, PLAYER2), 0,
+		"AI callback из старой партии не ставит O после restart")
+	assert_true(screen.game_state.game_active)
+	assert_eq(screen.game_state.current_player, PLAYER1)
+
 
 func test_game_screen_invalid_move_updates_hud_hint() -> void:
 	var screen: Control = GameScreen.new()
@@ -564,6 +590,8 @@ func test_game_screen_marks_current_players_frozen_board() -> void:
 	screen.refresh_for_test()
 
 	assert_eq(screen.meta_board.get_board(3).get_access_state(), "frozen")
+	assert_false(screen.meta_board.get_board(3).is_active_highlighted(),
+		"Frozen state приоритетнее жёлтой active/free-choice подсветки")
 
 
 func test_game_screen_frozen_board_rejects_both_players_and_flashes() -> void:
@@ -577,6 +605,7 @@ func test_game_screen_frozen_board_rejects_both_players_and_flashes() -> void:
 	screen.game_state.board.current_player = PLAYER1
 	assert_false(screen.handle_cell_selected(3, 0), "Freeze блокирует игрока")
 	assert_eq(screen.hud.get_status_text(), "Board is frozen")
+	assert_eq(screen.get_center_banner_text_for_test(), "Board is frozen")
 	assert_eq(screen.meta_board.get_board(3).get_last_feedback_kind(), "freeze")
 
 	screen.game_state.board.current_player = PLAYER2
@@ -711,6 +740,25 @@ func test_game_screen_restart_cancels_fractality() -> void:
 	assert_eq(screen.hud.get_status_text(), "Place a mark")
 
 
+func test_game_screen_restart_ignores_stale_finisher_finished() -> void:
+	var screen: Control = GameScreen.new()
+	_track_child(screen)
+	await wait_process_frames(1)
+
+	screen._on_game_won(PLAYER1)
+	for target: Vector2i in screen.get_fractality_targets_for_test():
+		screen.handle_fractality_cell_selected(target.x, target.y)
+	assert_true(screen.is_finisher_playing(), "Перед restart finisher активен")
+
+	screen.restart_game()
+	screen._on_finisher_finished()
+
+	assert_true(screen.game_state.game_active, "Stale finisher callback не завершает новую партию")
+	assert_false(screen.is_result_overlay_visible_for_test(),
+		"Stale finisher callback не возвращает result overlay после restart")
+	assert_eq(screen.hud.get_status_text(), "Place a mark")
+
+
 func test_game_screen_pve_ai_win_auto_runs_fractality_success() -> void:
 	var screen: Control = GameScreen.new()
 	screen.initial_mode = GameState.Mode.PVE
@@ -745,13 +793,20 @@ func test_game_screen_pve_ai_win_auto_runs_fractality_success() -> void:
 func test_game_screen_pve_ai_win_auto_fractality_fail_shows_plain_win() -> void:
 	var screen: Control = GameScreen.new()
 	screen.initial_mode = GameState.Mode.PVE
-	screen.ai_fractality_click_delay = 0.01
+	screen.ai_fractality_click_delay = 0.05
 	screen.set_ai_fractality_forced_result_for_test(false)
 	_track_child(screen)
 	await wait_process_frames(1)
 
 	screen._on_game_won(PLAYER2)
-	await wait_seconds(0.05)
+	await wait_seconds(0.06)
+
+	assert_true(screen.is_fractality_active(),
+		"AI fail Fractality остаётся видимым достаточно долго для игрока")
+	assert_true(screen.get_fractality_clicked_for_test().size() > 0,
+		"AI fail показывает хотя бы часть auto-кликов")
+
+	await wait_seconds(0.25)
 
 	assert_false(screen.is_fractality_active(), "AI fail завершает Fractality")
 	assert_false(screen.is_finisher_playing(), "AI fail не запускает payoff")

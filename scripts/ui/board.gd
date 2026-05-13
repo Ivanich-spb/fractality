@@ -236,7 +236,12 @@ func _refresh_style() -> void:
 	var style := StyleBoxFlat.new()
 	style.bg_color = _state_bg_color()
 	style.border_color = _state_border_color()
-	style.set_border_width_all(2 if _active_highlighted or _access_state == "targetable" else 1)
+	var border_width := 1
+	if _access_state == "frozen":
+		border_width = 3
+	elif _active_highlighted or _access_state == "targetable":
+		border_width = 2
+	style.set_border_width_all(border_width)
 	style.set_corner_radius_all(0)
 	add_theme_stylebox_override("panel", style)
 
@@ -252,7 +257,7 @@ func _state_bg_color() -> Color:
 				return Color("#0b1015")
 			return Color("#070a10")
 		"frozen":
-			return Color("#0d1c2b")
+			return Color("#08283d")
 		"targetable":
 			return Color("#102116")
 		_:
@@ -273,7 +278,7 @@ func _state_border_color() -> Color:
 		"dimmed":
 			return Color("#151a24")
 		"frozen":
-			return Color("#4dd8ff")
+			return Color("#70e7ff")
 		"targetable":
 			return Color("#6ee785")
 		_:

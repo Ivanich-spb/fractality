@@ -35,11 +35,13 @@ func refresh_from_game_state(game_state: Node, ability_targeting: bool = false,
 			var owner: int = logic.small_boards[board_idx][cell_idx]
 			board.set_cell_owner(cell_idx, owner, game_state.get_character_for_player(owner))
 		var winner: int = logic.board_winners[board_idx]
+		var access_state := _get_access_state(game_state, board_idx,
+			ability_targeting, fractality_targets)
 		board.mark_winner(winner, game_state.get_character_for_player(winner))
 		board.set_active_highlight(not ability_targeting
+			and access_state != "frozen"
 			and _should_highlight_board(logic, board_idx, game_state.game_active))
-		board.set_access_state(_get_access_state(game_state, board_idx,
-			ability_targeting, fractality_targets))
+		board.set_access_state(access_state)
 		board.set_fractality_selectable(fractality_targets.has(board_idx))
 
 
@@ -110,14 +112,14 @@ func _get_access_state(game_state: Node, board_idx: int, ability_targeting: bool
 	var logic = game_state.board
 	if fractality_targets.has(board_idx):
 		return "targetable"
+	if game_state.has_method("is_board_frozen") and game_state.is_board_frozen(board_idx):
+		return "frozen"
 	if not game_state.game_active:
 		return "normal"
 	if _is_board_finished(logic, board_idx):
 		return "dimmed"
 	if ability_targeting:
 		return "targetable"
-	if game_state.has_method("is_board_frozen") and game_state.is_board_frozen(board_idx):
-		return "frozen"
 	if logic.active_board != FREE_CHOICE and logic.active_board != board_idx:
 		return "dimmed"
 	return "normal"
