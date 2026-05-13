@@ -26,17 +26,19 @@ func reset_meta_board() -> void:
 
 
 func refresh_from_game_state(game_state: Node, ability_targeting: bool = false,
-		fractality_targets: Array = []) -> void:
+		fractality_targets: Array = [], onboarding_boards: Array = [],
+		ghost_targeting: bool = false) -> void:
 	_ensure_boards()
 	var logic = game_state.board
 	for board_idx: int in 9:
 		var board: PanelContainer = boards[board_idx]
+		board.set_fractality_mode(false)
 		for cell_idx: int in 9:
 			var owner: int = logic.small_boards[board_idx][cell_idx]
 			board.set_cell_owner(cell_idx, owner, game_state.get_character_for_player(owner))
 		var winner: int = logic.board_winners[board_idx]
 		var access_state := _get_access_state(game_state, board_idx,
-			ability_targeting, fractality_targets)
+			ability_targeting, fractality_targets, onboarding_boards, ghost_targeting)
 		board.mark_winner(winner, game_state.get_character_for_player(winner))
 		board.set_active_highlight(not ability_targeting
 			and access_state != "frozen"
@@ -77,6 +79,14 @@ func get_board(board_idx: int) -> PanelContainer:
 	return boards[board_idx]
 
 
+func has_fractality_mode_for_test() -> bool:
+	_ensure_boards()
+	for board: PanelContainer in boards:
+		if board.is_fractality_mode_for_test():
+			return true
+	return false
+
+
 func _ensure_boards() -> void:
 	if boards.size() == 9:
 		return
@@ -108,10 +118,13 @@ func _is_board_finished(logic, board_idx: int) -> bool:
 
 
 func _get_access_state(game_state: Node, board_idx: int, ability_targeting: bool,
-		fractality_targets: Array = []) -> String:
+		fractality_targets: Array = [], onboarding_boards: Array = [],
+		ghost_targeting: bool = false) -> String:
 	var logic = game_state.board
 	if fractality_targets.has(board_idx):
 		return "targetable"
+	if ghost_targeting and onboarding_boards.has(board_idx):
+		return "ghost_target"
 	if game_state.has_method("is_board_frozen") and game_state.is_board_frozen(board_idx):
 		return "frozen"
 	if not game_state.game_active:
@@ -119,6 +132,8 @@ func _get_access_state(game_state: Node, board_idx: int, ability_targeting: bool
 	if _is_board_finished(logic, board_idx):
 		return "dimmed"
 	if ability_targeting:
+		return "targetable"
+	if onboarding_boards.has(board_idx):
 		return "targetable"
 	if logic.active_board != FREE_CHOICE and logic.active_board != board_idx:
 		return "dimmed"

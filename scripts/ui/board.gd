@@ -92,7 +92,7 @@ func set_active_highlight(active: bool) -> void:
 
 
 func set_access_state(state: String) -> void:
-	if not ["normal", "dimmed", "targetable", "frozen"].has(state):
+	if not ["normal", "dimmed", "targetable", "ghost_target", "frozen"].has(state):
 		state = "normal"
 	_access_state = state
 	_refresh_style()
@@ -121,7 +121,7 @@ func set_fractality_mode(enabled: bool, targets: Array = [], clicked: Array = []
 
 
 func play_access_feedback(kind: String) -> void:
-	if not ["active", "freeze", "spear"].has(kind):
+	if not ["active", "attention", "freeze", "spear"].has(kind):
 		return
 	_feedback_kind = kind
 	_last_feedback_kind = kind
@@ -140,6 +140,10 @@ func is_active_highlighted() -> bool:
 
 func get_access_state() -> String:
 	return _access_state
+
+
+func is_fractality_mode_for_test() -> bool:
+	return _fractality_mode
 
 
 func get_last_feedback_kind() -> String:
@@ -239,7 +243,7 @@ func _refresh_style() -> void:
 	var border_width := 1
 	if _access_state == "frozen":
 		border_width = 3
-	elif _active_highlighted or _access_state == "targetable":
+	elif _active_highlighted or ["targetable", "ghost_target"].has(_access_state):
 		border_width = 2
 	style.set_border_width_all(border_width)
 	style.set_corner_radius_all(0)
@@ -260,6 +264,8 @@ func _state_bg_color() -> Color:
 			return Color("#08283d")
 		"targetable":
 			return Color("#102116")
+		"ghost_target":
+			return Color("#182013")
 		_:
 			return Color("#10131b")
 
@@ -270,6 +276,8 @@ func _state_border_color() -> Color:
 			return Color("#fff1a8")
 		"freeze":
 			return Color("#8af0ff")
+		"attention":
+			return Color("#fff1a8")
 		"spear":
 			return Color("#ff7b32")
 	if _active_highlighted:
@@ -281,6 +289,8 @@ func _state_border_color() -> Color:
 			return Color("#70e7ff")
 		"targetable":
 			return Color("#6ee785")
+		"ghost_target":
+			return Color("#d9e774")
 		_:
 			return Color("#2d3342")
 

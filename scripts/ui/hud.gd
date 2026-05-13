@@ -57,10 +57,13 @@ func update_ability(character, can_use: bool, targeting: bool) -> void:
 	_last_targeting = targeting
 
 	var ability_label := tr("UI_ABILITY")
+	var ability_tooltip := ""
 	if character != null:
-		ability_label = _ability_label(character.ability_id)
+		ability_label = _use_ability_label(character.ability_id)
+		ability_tooltip = _ability_tooltip(character.ability_id)
 
 	_ability_button.text = ability_label
+	_ability_button.tooltip_text = ability_tooltip
 	_ability_button.disabled = not can_use or targeting
 
 	if targeting:
@@ -113,7 +116,8 @@ func show_hint(key: String, values: Dictionary = {}) -> void:
 
 
 func refresh_texts() -> void:
-	_ability_button.text = tr("UI_ABILITY") if _last_character == null else _ability_label(_last_character.ability_id)
+	_ability_button.text = tr("UI_ABILITY") if _last_character == null else _use_ability_label(_last_character.ability_id)
+	_ability_button.tooltip_text = "" if _last_character == null else _ability_tooltip(_last_character.ability_id)
 	_menu_button.text = tr("UI_MENU")
 	_restart_button.text = tr("UI_RESTART")
 	_language_select.set_item_text(0, tr("LANG_EN"))
@@ -178,12 +182,26 @@ func get_ability_status_text() -> String:
 	return _ability_status_label.text
 
 
+func get_ability_button_text() -> String:
+	_ensure_layout()
+	return _ability_button.text
+
+
+func get_ability_tooltip_text() -> String:
+	_ensure_layout()
+	return _ability_button.tooltip_text
+
+
 func has_bottom_action_bar() -> bool:
 	return _action_bar != null and _action_bar.name == "BottomActionBar"
 
 
 func request_menu_for_test() -> void:
 	_on_menu_pressed()
+
+
+func request_ability_for_test() -> void:
+	_on_ability_pressed()
 
 
 func _ensure_layout() -> void:
@@ -308,6 +326,22 @@ func _ability_label(ability_id: String) -> String:
 			return tr("ABILITY_FREEZE")
 		_:
 			return tr("UI_ABILITY")
+
+
+func _use_ability_label(ability_id: String) -> String:
+	return _format_translation("UI_USE_ABILITY", {
+		"ability": _ability_label(ability_id),
+	})
+
+
+func _ability_tooltip(ability_id: String) -> String:
+	match ability_id:
+		"redirect_target_board":
+			return tr("UI_ABILITY_SPEAR_TOOLTIP")
+		"freeze_board":
+			return tr("UI_ABILITY_FREEZE_TOOLTIP")
+		_:
+			return ""
 
 
 func _format_translation(key: String, values: Dictionary) -> String:

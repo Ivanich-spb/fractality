@@ -23,10 +23,12 @@
 - `GameState` управляет партией и сообщает UI через сигналы.
 - AI симулирует ходы через копии `BoardLogic`, не мутируя оригинальное состояние.
 - Новые игровые системы сначала проектируются как тестируемое ядро, затем подключаются к сценам.
+- Не выращивай 1000-строчные Godot-контроллеры. Цель для одного `.gd` файла — 300-500 строк; больше допустимо только при явной необходимости.
+- `GameScreen` должен быть координатором `GameState`, `MetaBoard`, HUD, player panels и controller-компонентов. Таймеры Fractality, AI-turn, result overlay, banners и onboarding выноси в отдельные классы.
 - Новые публичные UI-строки планируй через локализацию, а не как навсегда зашитый текст.
 - Переводы текущего UI держи в `assets/i18n/ui.csv`; язык переключается через `LocalizationManager`.
 - Для Web export не полагайся только на raw CSV: Godot импортирует переводы в `ui.<locale>.translation`, и runtime должен поддерживать этот fallback.
-- First-run onboarding держи коротким: hint/status в HUD, без tutorial wall и без перекрытия игрового поля.
+- First-run onboarding держи коротким и action-driven: hint/status в HUD, подсветка доступных досок, active-board pulse на ошибке, без tutorial wall и без перекрытия игрового поля.
 - Игровой экран строится как versus layout: слева `PLAYER1/X`, справа `PLAYER2/O`, доска в центре, status/actions снизу.
 - Текущий ход показывай подсветкой панели игрока, а не перегруженной строкой текста наверху.
 - `Menu` и `Restart` — вторичные действия в нижней action bar; ability должна быть заметнее и ближе к текущему игровому действию.
@@ -44,7 +46,7 @@
 - Любой сгенерированный `.ogg` требует запись в `assets/audio/source_notes.md`; raw MP3 и `tools/elevenlabs_audio/out/` не коммитить.
 - Невалидные клики должны давать UI-safe причину через `GameState`, не через `BoardLogic`.
 - Match flow: игрок должен иметь путь `menu -> match -> result -> restart/menu`, без перезапуска приложения.
-- Ability clarity: показывай короткие локализованные hints для `Spear`, `Freeze` и случаев, когда заморозка переводит active board в `any`.
+- Ability clarity: `Freeze` объясняется простым правилом “block one board for opponent's next move”; `Spear` объясняется как выбор доски, куда соперника отправит следующий ход.
 - Первый PVE-срез: `PLAYER1/X` — человек, `PLAYER2/O` — AI, сложность выбирается в `MainMenu`, default `Medium`.
 - AI может один раз использовать `Freeze` простой эвристикой перед обычным ходом; сам ход всегда проходит через `GameState.make_move`.
 - Character select и полноценный поиск с учётом способностей добавлять только отдельным этапом после зелёного PVE vertical slice.
@@ -66,6 +68,14 @@
 ```sh
 python3 -m http.server 8060 --directory export/web
 ```
+
+- Автоматический smoke script:
+
+```sh
+node tools/web_smoke/web_smoke.mjs
+```
+
+- Скрипт экспортирует Web MVP, поднимает локальный server, проверяет canvas/console errors и сохраняет screenshots в `tools/web_smoke/output/`; этот output не коммитить.
 
 - ZIP для itch.io собирай из содержимого `export/web`:
 

@@ -10,6 +10,7 @@ var MainMenu = load("res://scripts/ui/main_menu.gd")
 var PlayerPanel = load("res://scripts/ui/player_panel.gd")
 var FinisherScene = load("res://scripts/ui/finisher_scene.gd")
 var DrawScene = load("res://scripts/ui/draw_scene.gd")
+var FirstMatchOnboarding = load("res://scripts/ui/first_match_onboarding.gd")
 var CharacterData = load("res://scripts/characters/character_data.gd")
 var LocalizationManagerScript = load("res://scripts/core/localization_manager.gd")
 var ScorpionCharacter = load("res://resources/characters/scorpion.tres")
@@ -47,6 +48,7 @@ func before_each() -> void:
 
 	localization_manager.settings_path = TEST_SETTINGS_PATH
 	localization_manager.set_locale("en")
+	FirstMatchOnboarding.set_seen_for_test(true)
 	var audio = get_node_or_null("/root/AudioManager")
 	if audio != null and audio.has_method("reset_debug_state"):
 		audio.reset_debug_state()
@@ -193,14 +195,33 @@ func test_player_panel_updates_ability_state() -> void:
 	_track_child(panel)
 	panel.set_character(SubZeroCharacter, "O")
 
+	panel.set_ability_interactive(true)
 	panel.set_ability_state(true, false)
 	assert_eq(panel.get_ability_state_text(), "Ready")
+	assert_eq(panel.get_ability_button_text(), "Use Freeze")
+	assert_true(panel.is_ability_button_enabled(), "Ready ability получает кликабельную кнопку")
+	assert_eq(panel.get_ability_tooltip_text(), "Block one board for opponent's next move.")
 
 	panel.set_ability_state(false, false)
 	assert_eq(panel.get_ability_state_text(), "Used")
+	assert_false(panel.is_ability_button_enabled(), "Used ability выключает кнопку")
 
 	panel.set_ability_state(true, true)
 	assert_eq(panel.get_ability_state_text(), "Choose board")
+	assert_false(panel.is_ability_button_enabled(), "Targeting выключает повторный клик")
+
+
+func test_player_panel_ability_button_emits_request() -> void:
+	var panel: PanelContainer = PlayerPanel.new()
+	_track_child(panel)
+	panel.set_character(ScorpionCharacter, "X")
+	panel.set_ability_interactive(true)
+	panel.set_ability_state(true, false)
+	watch_signals(panel)
+
+	panel.request_ability_for_test()
+
+	assert_signal_emitted(panel, "ability_requested")
 
 
 func test_player_panel_shows_finisher_victim_state() -> void:
@@ -272,6 +293,11 @@ func test_game_screen_cell_click_makes_move() -> void:
 	await wait_process_frames(1)
 
 	assert_true(screen.player1_panel.is_active_highlighted(), "До первого хода активен левый игрок")
+	assert_eq(screen.player1_panel.get_ability_button_text(), "Use Spear")
+	assert_true(screen.player1_panel.is_ability_button_enabled(),
+		"Активный игрок может нажать ability в боковой панели")
+	assert_false(screen.player2_panel.is_ability_button_enabled(),
+		"Неактивная панель не кликабельна")
 
 	var accepted: bool = screen.handle_cell_selected(0, 0)
 
@@ -284,6 +310,8 @@ func test_game_screen_cell_click_makes_move() -> void:
 	assert_eq(_audio_manager().last_key, "mark_place", "Ход запрашивает звук постановки знака")
 	assert_eq(screen.game_state.current_player, PLAYER2, "После хода очередь переходит к игроку 2")
 	assert_true(screen.player2_panel.is_active_highlighted(), "После хода активна правая панель")
+	assert_true(screen.player2_panel.is_ability_button_enabled(),
+		"PVP второй игрок может активировать ability из своей панели")
 	assert_false(screen.player1_panel.is_active_highlighted(), "Левая панель после хода приглушена")
 
 
@@ -308,6 +336,8 @@ func test_game_screen_pve_makes_one_ai_move_after_player_move() -> void:
 	screen.handle_cell_selected(0, 0)
 	assert_true(screen.player2_panel.is_active_highlighted(), "Во время AI-turn активна правая панель")
 	assert_true(screen.player2_panel.is_ai_controlled(), "PVE помечает правую панель как AI")
+	assert_false(screen.player2_panel.is_ability_button_enabled(),
+		"AI-панель не даёт человеку нажать Freeze")
 	assert_eq(_count_marks(screen.game_state.board, PLAYER2), 0,
 		"AI не ходит мгновенно в тот же frame")
 	await wait_seconds(0.55)
@@ -439,19 +469,19 @@ func test_game_screen_pve_ai_uses_freeze_on_tactical_threat() -> void:
 	assert_eq(frozen[0], 1, "AI Freeze выбирает доску с немедленной угрозой")
 	assert_true(screen.game_state.is_board_frozen_for_player(PLAYER1, frozen[0]),
 		"Замороженная доска остаётся запрещённой")
-	assert_true(screen.game_state.is_board_frozen_for_player(PLAYER2, frozen[0]),
-		"Freeze теперь глобально запрещает доску и для AI")
+	assert_false(screen.game_state.is_board_frozen_for_player(PLAYER2, frozen[0]),
+		"Freeze блокирует только следующий ход соперника")
 	assert_eq(screen.meta_board.get_board(frozen[0]).get_last_feedback_kind(), "freeze")
 	assert_eq(screen.meta_board.get_board(frozen[0]).get_access_state(), "frozen")
-	assert_eq(screen.hud.get_status_text(), "Sub-Zero used Freeze: board 2. Choose any")
-	assert_eq(screen.get_center_banner_text_for_test(), "Sub-Zero used Freeze: board 2")
+	assert_eq(screen.hud.get_status_text(), "Sub-Zero froze board 2. Choose any other board")
+	assert_eq(screen.get_center_banner_text_for_test(), "Sub-Zero froze board 2 for your next move")
 	assert_true(screen.is_center_banner_visible_for_test(),
 		"Freeze показывает заметный центральный banner")
 
 	screen.hud.select_language("ru")
 	await wait_process_frames(1)
 
-	assert_eq(screen.get_center_banner_text_for_test(), "Sub-Zero: заморозка доски 2",
+	assert_eq(screen.get_center_banner_text_for_test(), "Sub-Zero заморозил доску 2 на твой ход",
 		"Центральный Freeze banner локализуется без restart")
 
 
@@ -490,7 +520,7 @@ func test_game_screen_restart_resets_match() -> void:
 	assert_eq(screen.hud.get_status_text(), "Place a mark", "Restart возвращает стартовый hint")
 
 
-func test_game_screen_restart_from_result_overlay_starts_clean_match() -> void:
+func test_game_screen_result_overlay_restart_starts_clean_match() -> void:
 	var screen: Control = GameScreen.new()
 	_track_child(screen)
 	await wait_process_frames(1)
@@ -498,14 +528,17 @@ func test_game_screen_restart_from_result_overlay_starts_clean_match() -> void:
 	screen.finish_fractality_timeout_for_test()
 	assert_true(screen.is_result_overlay_visible_for_test(), "Перед restart result overlay видим")
 
-	screen.restart_game()
+	screen.result_overlay.request_restart_for_test()
 	await wait_process_frames(1)
 
 	assert_false(screen.is_result_overlay_visible_for_test(), "Restart скрывает result overlay")
 	assert_false(screen.is_fractality_active(), "Restart чистит Fractality state")
+	assert_false(screen.meta_board.has_fractality_mode_for_test(),
+		"Restart возвращает MetaBoard в обычный visual mode")
 	assert_false(screen.is_finisher_playing(), "Restart чистит finisher state")
 	assert_true(screen.game_state.game_active, "Restart сразу запускает новую партию")
 	assert_eq(screen.game_state.current_player, PLAYER1)
+	assert_eq(screen.game_state.board.small_boards[0][0], 0)
 	assert_eq(screen.hud.get_status_text(), "Place a mark")
 
 
@@ -539,12 +572,54 @@ func test_game_screen_invalid_move_updates_hud_hint() -> void:
 	assert_eq(screen.game_state.current_player, PLAYER2, "Невалидный клик не меняет ход")
 
 
-func test_game_screen_ability_mode_targets_board_without_making_move() -> void:
+func test_first_match_onboarding_shows_action_hints() -> void:
+	FirstMatchOnboarding.set_seen_for_test(false)
+	var screen: Control = GameScreen.new()
+	_track_child(screen)
+	await wait_process_frames(1)
+
+	assert_eq(screen.hud.get_status_text(), "You can play anywhere")
+	assert_eq(screen.meta_board.get_board(4).get_access_state(), "targetable")
+
+	screen.handle_cell_selected(0, 0)
+
+	assert_eq(screen.hud.get_status_text(), "Opponent must play board 1")
+	assert_eq(screen.meta_board.get_board(0).get_access_state(), "targetable")
+
+
+func test_first_match_wrong_board_flashes_active_board() -> void:
+	FirstMatchOnboarding.set_seen_for_test(false)
+	var screen: Control = GameScreen.new()
+	_track_child(screen)
+	await wait_process_frames(1)
+
+	screen.handle_cell_selected(0, 0)
+	var accepted: bool = screen.handle_cell_selected(5, 0)
+
+	assert_false(accepted)
+	assert_eq(screen.hud.get_status_text(), "Board 1 is active")
+	assert_eq(screen.meta_board.get_board(0).get_last_feedback_kind(), "attention")
+
+
+func test_first_match_ability_targeting_uses_ghost_state() -> void:
+	FirstMatchOnboarding.set_seen_for_test(false)
 	var screen: Control = GameScreen.new()
 	_track_child(screen)
 	await wait_process_frames(1)
 
 	screen.enter_ability_targeting()
+
+	assert_eq(screen.hud.get_status_text(), "Choose a board to target")
+	assert_eq(screen.meta_board.get_board(4).get_access_state(), "ghost_target")
+
+
+func test_game_screen_ability_mode_targets_board_without_making_move() -> void:
+	var screen: Control = GameScreen.new()
+	_track_child(screen)
+	await wait_process_frames(1)
+
+	screen.player1_panel.request_ability_for_test()
+	assert_true(screen.is_ability_targeting(), "Кнопка ability в панели включает targeting")
 	var accepted: bool = screen.handle_cell_selected(4, 7)
 
 	assert_true(accepted, "Клик в ability mode применяет способность")
@@ -562,7 +637,10 @@ func test_game_screen_ability_targeting_marks_all_available_boards() -> void:
 	_track_child(screen)
 	await wait_process_frames(1)
 
-	screen.enter_ability_targeting()
+	assert_eq(screen.hud.get_ability_button_text(), "Use Spear")
+	assert_eq(screen.hud.get_ability_tooltip_text(),
+		"Choose a board. After your move opponent must play there.")
+	screen.hud.request_ability_for_test()
 
 	assert_eq(screen.meta_board.get_board(4).get_access_state(), "targetable")
 	assert_eq(screen.hud.get_status_text(),
@@ -594,7 +672,7 @@ func test_game_screen_marks_current_players_frozen_board() -> void:
 		"Frozen state приоритетнее жёлтой active/free-choice подсветки")
 
 
-func test_game_screen_frozen_board_rejects_both_players_and_flashes() -> void:
+func test_game_screen_frozen_board_rejects_victim_only_and_flashes() -> void:
 	var screen: Control = GameScreen.new()
 	_track_child(screen)
 	await wait_process_frames(1)
@@ -609,8 +687,9 @@ func test_game_screen_frozen_board_rejects_both_players_and_flashes() -> void:
 	assert_eq(screen.meta_board.get_board(3).get_last_feedback_kind(), "freeze")
 
 	screen.game_state.board.current_player = PLAYER2
-	assert_false(screen.handle_cell_selected(3, 1), "Freeze блокирует AI/второго игрока")
-	assert_eq(screen.hud.get_status_text(), "Board is frozen")
+	assert_true(screen.handle_cell_selected(3, 1), "Freeze не блокирует применившего игрока")
+	assert_true(screen.game_state.is_board_frozen_for_player(PLAYER1, 3),
+		"Freeze ждёт следующего валидного хода жертвы")
 
 
 func test_game_screen_updates_hud_after_language_switch() -> void:
@@ -619,6 +698,8 @@ func test_game_screen_updates_hud_after_language_switch() -> void:
 	await wait_process_frames(1)
 
 	assert_eq(screen.hud.get_restart_text(), "Restart")
+	assert_eq(screen.hud.get_ability_button_text(), "Use Spear")
+	assert_eq(screen.player1_panel.get_ability_button_text(), "Use Spear")
 
 	screen.hud.select_language("ru")
 	await wait_process_frames(1)
@@ -626,6 +707,10 @@ func test_game_screen_updates_hud_after_language_switch() -> void:
 	assert_eq(screen.hud.get_restart_text(), "Заново")
 	assert_eq(screen.hud.get_language_code(), "ru")
 	assert_eq(screen.hud.get_status_text(), "Поставь")
+	assert_eq(screen.hud.get_ability_button_text(), "Применить Гарпун")
+	assert_eq(screen.player1_panel.get_ability_button_text(), "Применить Гарпун")
+	assert_eq(screen.player1_panel.get_ability_tooltip_text(),
+		"Выбери доску. После твоего хода соперник пойдёт туда.")
 
 
 func test_game_screen_result_hint_and_locale_switch() -> void:
@@ -736,6 +821,8 @@ func test_game_screen_restart_cancels_fractality() -> void:
 	assert_false(screen.is_finisher_playing(), "Restart отменяет payoff state")
 	assert_false(screen.finisher_scene.is_playing(), "Restart скрывает FinisherScene")
 	assert_false(screen.is_result_overlay_visible_for_test(), "Restart скрывает result overlay")
+	assert_false(screen.meta_board.has_fractality_mode_for_test(),
+		"Restart очищает Fractality visual mode")
 	assert_true(screen.game_state.game_active, "Restart начинает новую партию")
 	assert_eq(screen.hud.get_status_text(), "Place a mark")
 
@@ -752,6 +839,7 @@ func test_game_screen_restart_ignores_stale_finisher_finished() -> void:
 
 	screen.restart_game()
 	screen._on_finisher_finished()
+	await wait_seconds(1.05)
 
 	assert_true(screen.game_state.game_active, "Stale finisher callback не завершает новую партию")
 	assert_false(screen.is_result_overlay_visible_for_test(),
@@ -763,9 +851,9 @@ func test_game_screen_pve_ai_win_auto_runs_fractality_success() -> void:
 	var screen: Control = GameScreen.new()
 	screen.initial_mode = GameState.Mode.PVE
 	screen.ai_fractality_click_delay = 0.01
-	screen.set_ai_fractality_forced_result_for_test(true)
 	_track_child(screen)
 	await wait_process_frames(1)
+	screen.set_ai_fractality_forced_result_for_test(true)
 
 	screen._on_game_won(PLAYER2)
 
@@ -794,9 +882,9 @@ func test_game_screen_pve_ai_win_auto_fractality_fail_shows_plain_win() -> void:
 	var screen: Control = GameScreen.new()
 	screen.initial_mode = GameState.Mode.PVE
 	screen.ai_fractality_click_delay = 0.05
-	screen.set_ai_fractality_forced_result_for_test(false)
 	_track_child(screen)
 	await wait_process_frames(1)
+	screen.set_ai_fractality_forced_result_for_test(false)
 
 	screen._on_game_won(PLAYER2)
 	await wait_seconds(0.06)

@@ -1,0 +1,9 @@
+{
+  "type": "module",
+  "scripts": {
+    "smoke": "node web_smoke.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.52.0"
+  }
+}

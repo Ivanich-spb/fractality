@@ -17,6 +17,7 @@ Godot.app/
 !.env.example
 tools/elevenlabs_audio/out/
 assets/audio/raw/
+tools/web_smoke/output/
 
 # OS
 .DS_Store

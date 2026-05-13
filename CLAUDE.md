@@ -77,6 +77,14 @@ res://
 python3 -m http.server 8060 --directory export/web
 ```
 
+- Автоматический smoke:
+
+```sh
+node tools/web_smoke/web_smoke.mjs
+```
+
+- Smoke script должен экспортировать Web MVP, открыть локальный build через HTTP, проверить видимый `canvas`, собрать console/page errors и сохранить screenshots desktop `640x360` и mobile landscape в `tools/web_smoke/output/`.
+
 - ZIP для itch.io готовится из содержимого `export/web`, не из родительской папки:
 
 ```sh
@@ -113,12 +121,18 @@ python3 -m http.server 8060 --directory export/web
 - GameState эмитит сигналы → UI/визуал подписывается
 - Причины невалидных действий формируются в `GameState` и отдаются UI короткими сигналами/hints; `BoardLogic` остаётся чистой boolean-валидацией.
 
+### Модульность UI-кода
+- Не делать Godot-контроллеры по 1000 строк. Целевой размер одного `.gd` файла: 300-500 строк; превышение допускается только как осознанное исключение.
+- `GameScreen` должен связывать компоненты, а не содержать всю игру. Вынесенные зоны ответственности: `FractalityFlow`, `AITurnController`, `ResultOverlay`, `CenterBanner`, `FirstMatchOnboarding`, layout/presenter/feedback helpers.
+- Новые таймеры, delayed calls, overlay creation и browser-smoke helpers не добавлять прямо в `GameScreen`, если их можно оформить отдельным классом с тестируемым контрактом.
+
 ### First-run UX
 - Первый запуск должен объясняться через компактные HUD hints и визуальные состояния досок.
 - Не использовать tutorial wall, модальные обучения или длинные тексты поверх поля.
 - Все hints локализовать через `assets/i18n/ui.csv`; RU-строки держать короткими для 640×360.
+- Onboarding через действие: первый ход подсвечивает доступные доски, следующий hint объясняет forced board, неправильный клик пульсирует активную доску, первый ability targeting показывает ghost target state.
 - Match flow должен быть понятным без отдельного tutorial: из партии можно вернуться в меню, после win/draw HUD показывает короткий итог и следующий шаг.
-- Ability clarity важнее длинного текста: `Spear`, `Freeze` и forced `choose any` объясняются короткими локализованными hints.
+- Ability clarity важнее длинного текста: `Freeze` = “block one board for opponent's next move”, `Spear` = “choose board; after your move opponent goes there”.
 - Игровой UI — versus layout: `PLAYER1/X` слева, `PLAYER2/O` справа, доска в центре, подсказки и actions снизу.
 - Текущий ход показывается подсветкой боковой player panel; верхнюю техническую строку с turn/board/fighter не возвращать.
 - `PlayerPanel` должен оставаться готовым к замене placeholder-портрета на будущий `TextureRect`/bitmap-арт котика.

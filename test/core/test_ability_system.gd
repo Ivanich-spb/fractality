@@ -26,42 +26,30 @@ func test_ability_can_only_be_used_once_per_player() -> void:
 	assert_false(abilities.can_use_ability(PLAYER1), "После использования ability недоступна")
 
 
-func test_freeze_blocks_board_globally() -> void:
+func test_freeze_blocks_only_opponents_next_move() -> void:
 	assert_true(abilities.use_ability(PLAYER2, 3, board))
 
 	assert_true(abilities.is_board_frozen_for_player(PLAYER1, 3))
-	assert_true(abilities.is_board_frozen_for_player(PLAYER2, 3))
+	assert_false(abilities.is_board_frozen_for_player(PLAYER2, 3))
 	assert_true(abilities.is_board_frozen(3))
 	assert_eq(abilities.get_frozen_boards(), [3])
+	assert_eq(abilities.get_frozen_boards_for_player(PLAYER1), [3])
+	assert_eq(abilities.get_frozen_boards_for_player(PLAYER2), [])
 
 
-func test_freeze_rejects_move_on_frozen_board_and_clears_after_two_rounds() -> void:
+func test_freeze_rejects_victims_next_move_and_clears_after_valid_move() -> void:
 	abilities.use_ability(PLAYER2, 3, board)
 
-	assert_false(abilities.can_player_move_to_board(PLAYER1, 3), "Замороженная доска запрещена")
-	assert_false(abilities.can_player_move_to_board(PLAYER2, 3), "Замороженная доска запрещена всем")
+	assert_false(abilities.can_player_move_to_board(PLAYER1, 3), "Замороженная доска запрещена жертве")
+	assert_true(abilities.can_player_move_to_board(PLAYER2, 3), "Игрок, применивший Freeze, не блокируется")
 	assert_true(abilities.can_player_move_to_board(PLAYER1, 4), "Другая доска доступна")
-	assert_eq(abilities.get_freeze_rounds_for_test(3), {PLAYER1: 2, PLAYER2: 2})
+	assert_eq(abilities.get_pending_freeze_for_test(PLAYER1), 3)
 
 	abilities.after_valid_move(PLAYER1, board)
 
-	assert_true(abilities.is_board_frozen_for_player(PLAYER1, 3),
-		"После первого валидного хода заморозка ещё держится")
-	assert_eq(abilities.get_freeze_rounds_for_test(3), {PLAYER1: 1, PLAYER2: 2})
-
-	abilities.after_valid_move(PLAYER1, board)
-
-	assert_true(abilities.is_board_frozen_for_player(PLAYER1, 3),
-		"После двух ходов одного игрока заморозка ещё ждёт второго")
-	assert_eq(abilities.get_freeze_rounds_for_test(3), {PLAYER1: 0, PLAYER2: 2})
-
-	abilities.after_valid_move(PLAYER2, board)
-	assert_true(abilities.is_board_frozen(3),
-		"После первого хода второго игрока доска всё ещё заморожена")
-
-	abilities.after_valid_move(PLAYER2, board)
 	assert_false(abilities.is_board_frozen(3),
-		"Заморозка снимается после двух валидных ходов каждого игрока")
+		"Freeze снимается после следующего валидного хода жертвы")
+	assert_eq(abilities.get_pending_freeze_for_test(PLAYER1), -1)
 
 
 func test_freeze_forces_free_choice_when_active_board_is_frozen() -> void:
@@ -93,6 +81,7 @@ func test_reset_clears_usage_redirects_and_freezes() -> void:
 	assert_true(abilities.can_use_ability(PLAYER2))
 	assert_false(abilities.has_pending_redirect(PLAYER1))
 	assert_false(abilities.is_board_frozen_for_player(PLAYER1, 3))
+	assert_eq(abilities.get_pending_freeze_for_test(PLAYER1), -1)
 
 
 func _make_character(player: int, ability_id: String):

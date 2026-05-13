@@ -3,6 +3,8 @@ extends PanelContainer
 
 ## Боковая панель игрока: портрет-placeholder, персонаж, символ и способность.
 
+signal ability_requested()
+
 const PLAYER1 := 1
 const PLAYER2 := 2
 
@@ -12,6 +14,7 @@ var _portrait_label: Label
 var _name_label: Label
 var _role_label: Label
 var _ability_label: Label
+var _ability_button: Button
 var _state_label: Label
 var _portrait_frame: PanelContainer
 var _last_character = null
@@ -19,6 +22,7 @@ var _last_symbol: String = "?"
 var _last_active: bool = false
 var _last_can_use_ability: bool = true
 var _last_targeting: bool = false
+var _last_ability_interactive: bool = false
 var _last_ai_controlled: bool = false
 var _last_match_ended: bool = false
 var _last_is_winner: bool = false
@@ -75,6 +79,12 @@ func set_ai_controlled(is_ai: bool) -> void:
 	_refresh_texts()
 
 
+func set_ability_interactive(enabled: bool) -> void:
+	_ensure_layout()
+	_last_ability_interactive = enabled
+	_refresh_texts()
+
+
 func set_result_state(is_winner: bool, match_ended: bool) -> void:
 	_ensure_layout()
 	_last_is_winner = is_winner
@@ -122,6 +132,25 @@ func is_ai_controlled() -> bool:
 func get_ability_state_text() -> String:
 	_ensure_layout()
 	return _state_label.text
+
+
+func get_ability_button_text() -> String:
+	_ensure_layout()
+	return _ability_button.text
+
+
+func is_ability_button_enabled() -> bool:
+	_ensure_layout()
+	return not _ability_button.disabled
+
+
+func get_ability_tooltip_text() -> String:
+	_ensure_layout()
+	return _ability_button.tooltip_text
+
+
+func request_ability_for_test() -> void:
+	_on_ability_pressed()
 
 
 func get_character_text() -> String:
@@ -228,6 +257,13 @@ func _ensure_layout() -> void:
 	_ability_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	stack.add_child(_ability_label)
 
+	_ability_button = Button.new()
+	_ability_button.focus_mode = Control.FOCUS_NONE
+	_ability_button.custom_minimum_size = Vector2(78, 22)
+	_ability_button.add_theme_font_size_override("font_size", 9)
+	_ability_button.pressed.connect(_on_ability_pressed)
+	stack.add_child(_ability_button)
+
 	_state_label = _make_label(tr("UI_ABILITY_READY"))
 	_state_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_state_label.add_theme_font_size_override("font_size", 10)
@@ -247,9 +283,15 @@ func _refresh_texts() -> void:
 	if _last_character == null:
 		_name_label.text = tr("UI_FIGHTER_UNKNOWN")
 		_ability_label.text = tr("UI_ABILITY")
+		_ability_button.text = tr("UI_ABILITY")
+		_ability_button.tooltip_text = ""
 	else:
 		_name_label.text = _last_character.display_name
 		_ability_label.text = _ability_label_for(_last_character.ability_id)
+		_ability_button.text = _use_ability_label(_last_character.ability_id)
+		_ability_button.tooltip_text = _ability_tooltip(_last_character.ability_id)
+	_ability_button.disabled = _last_match_ended or _last_targeting \
+		or not _last_can_use_ability or not _last_ability_interactive
 
 	if _finisher_role == "winner" and _finisher_kind != "plain":
 		_state_label.text = tr("UI_RESULT_FRACTALITY")
@@ -304,6 +346,12 @@ func _refresh_style() -> void:
 	_state_label.add_theme_color_override("font_color", Color("#f7f1de"))
 
 
+func _on_ability_pressed() -> void:
+	if _ability_button.disabled:
+		return
+	ability_requested.emit()
+
+
 func _ability_label_for(ability_id: String) -> String:
 	match ability_id:
 		"redirect_target_board":
@@ -312,6 +360,29 @@ func _ability_label_for(ability_id: String) -> String:
 			return tr("ABILITY_FREEZE")
 		_:
 			return tr("UI_ABILITY")
+
+
+func _use_ability_label(ability_id: String) -> String:
+	return _format_translation("UI_USE_ABILITY", {
+		"ability": _ability_label_for(ability_id),
+	})
+
+
+func _ability_tooltip(ability_id: String) -> String:
+	match ability_id:
+		"redirect_target_board":
+			return tr("UI_ABILITY_SPEAR_TOOLTIP")
+		"freeze_board":
+			return tr("UI_ABILITY_FREEZE_TOOLTIP")
+		_:
+			return ""
+
+
+func _format_translation(key: String, values: Dictionary) -> String:
+	var text := tr(key)
+	for placeholder: String in values.keys():
+		text = text.replace("{%s}" % placeholder, str(values[placeholder]))
+	return text
 
 
 func _set_portrait_texture(path: String) -> void:

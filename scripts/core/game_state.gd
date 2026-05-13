@@ -186,7 +186,7 @@ func _reject_move(reason: String, board_idx: int, cell_idx: int) -> void:
 func _release_frozen_active_board_for_current_player() -> void:
 	if board.active_board == BoardLogic.FREE_CHOICE:
 		return
-	if ability_system.is_board_frozen(board.active_board):
+	if ability_system.is_board_frozen_for_player(board.current_player, board.active_board):
 		var released_board_idx := board.active_board
 		var released_player := board.current_player
 		board.active_board = BoardLogic.FREE_CHOICE
