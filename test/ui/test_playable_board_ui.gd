@@ -47,6 +47,9 @@ func before_each() -> void:
 
 	localization_manager.settings_path = TEST_SETTINGS_PATH
 	localization_manager.set_locale("en")
+	var audio = get_node_or_null("/root/AudioManager")
+	if audio != null and audio.has_method("reset_debug_state"):
+		audio.reset_debug_state()
 	await wait_process_frames(1)
 
 
@@ -221,6 +224,8 @@ func test_finisher_scene_uses_freeze_payoff_for_sub_zero() -> void:
 	assert_eq(scene.get_payoff_kind(), "freeze", "Sub-Zero запускает ледяной payoff")
 	assert_eq(scene.get_loser_side(), "left", "Сценка знает сторону проигравшего")
 	assert_eq(scene.get_status_text(), "Ice rink!")
+	assert_true(scene.has_sprite_asset(), "FinisherScene загружает sprite asset из CharacterData")
+	assert_eq(scene.get_sprite_path_for_test(), "res://assets/sprites/finishers/sub_zero/impact.png")
 
 
 func test_finisher_scene_uses_spear_payoff_for_scorpion() -> void:
@@ -231,6 +236,8 @@ func test_finisher_scene_uses_spear_payoff_for_scorpion() -> void:
 
 	assert_eq(scene.get_payoff_kind(), "spear", "Scorpion запускает hook/ember payoff")
 	assert_eq(scene.get_status_text(), "Hook pull!")
+	assert_true(scene.has_sprite_asset(), "Scorpion payoff использует sprite placeholder")
+	assert_eq(scene.get_sprite_path_for_test(), "res://assets/sprites/finishers/scorpion/impact.png")
 
 
 func test_draw_scene_shows_comic_relief_state() -> void:
@@ -242,6 +249,7 @@ func test_draw_scene_shows_comic_relief_state() -> void:
 	assert_true(scene.is_showing(), "DrawScene включается при ничьей")
 	assert_eq(scene.get_title_text(), "Draw!")
 	assert_eq(scene.get_status_text(), "Milk break")
+	assert_true(scene.has_draw_assets(), "DrawScene загружает disco/cats placeholder assets")
 
 
 func test_won_board_marks_winner() -> void:
@@ -273,6 +281,7 @@ func test_game_screen_cell_click_makes_move() -> void:
 		"Последний поставленный знак получает mark feedback")
 	assert_eq(screen.meta_board.get_board(0).get_last_feedback_kind(), "active",
 		"Следующая активная доска получает active feedback")
+	assert_eq(_audio_manager().last_key, "mark_place", "Ход запрашивает звук постановки знака")
 	assert_eq(screen.game_state.current_player, PLAYER2, "После хода очередь переходит к игроку 2")
 	assert_true(screen.player2_panel.is_active_highlighted(), "После хода активна правая панель")
 	assert_false(screen.player1_panel.is_active_highlighted(), "Левая панель после хода приглушена")
@@ -479,6 +488,7 @@ func test_game_screen_invalid_move_updates_hud_hint() -> void:
 
 	assert_false(accepted, "Wrong board отклоняется")
 	assert_eq(screen.hud.get_status_text(), "Board 1 only")
+	assert_eq(_audio_manager().last_key, "invalid", "Невалидный клик запрашивает UI invalid sound")
 	assert_eq(screen.game_state.current_player, PLAYER2, "Невалидный клик не меняет ход")
 
 
@@ -560,6 +570,8 @@ func test_game_screen_result_hint_and_locale_switch() -> void:
 	assert_false(screen.is_ability_targeting(), "Победа выключает ability targeting")
 	assert_true(screen.is_fractality_active(), "Победа запускает Fractality перед result")
 	assert_eq(screen.hud.get_status_text(), "Finish the pattern")
+	assert_eq(_audio_manager().last_key, "fractality_prompt",
+		"Старт Fractality запрашивает prompt sound")
 	assert_true(screen.player1_panel.is_result_winner(), "Победитель подсвечен в боковой панели")
 
 	screen.hud.select_language("ru")
@@ -589,6 +601,8 @@ func test_game_screen_fractality_success_follows_character_pattern() -> void:
 	assert_true(screen.finisher_scene.is_playing(), "FinisherScene видима до финального result")
 	assert_eq(screen.finisher_scene.get_payoff_kind(), "spear")
 	assert_eq(screen.hud.get_status_text(), "Scorpion finisher")
+	assert_eq(_audio_manager().last_key, "finisher_victim_meow",
+		"Success Fractality запрашивает finisher/victim audio keys")
 	assert_true(screen.player2_panel.is_fractality_victim(),
 		"Во время Fractality payoff проигравший получает finisher reaction")
 	assert_eq(screen.game_state.game_won_by, PLAYER1, "Fractality не меняет победителя")
@@ -613,6 +627,8 @@ func test_game_screen_fractality_wrong_cell_keeps_match_winner() -> void:
 	assert_false(screen.finisher_scene.is_playing(), "FinisherScene остаётся скрыта при ошибке")
 	assert_eq(screen.game_state.game_won_by, PLAYER1, "Ошибка не меняет итог партии")
 	assert_eq(screen.hud.get_status_text(), "Scorpion wins")
+	assert_eq(_audio_manager().last_key, "fractality_fail",
+		"Ошибка Fractality запрашивает fail sound")
 	assert_false(screen.player2_panel.is_fractality_victim(),
 		"Ошибка даёт обычную грустную реакцию, не finisher")
 	assert_eq(screen.player2_panel.get_finisher_state_text(), "Sad wash")
@@ -687,6 +703,7 @@ func test_game_screen_draw_starts_draw_scene_without_fractality() -> void:
 	assert_true(screen.draw_scene.is_showing(), "Ничья запускает comic relief сценку")
 	assert_eq(screen.draw_scene.get_title_text(), "Draw!")
 	assert_eq(screen.hud.get_status_text(), "Draw - Restart/Menu")
+	assert_eq(_audio_manager().last_key, "milk_sip_loop", "DrawScene запрашивает draw audio keys")
 
 
 func test_game_screen_locale_switch_updates_finisher_and_draw_text() -> void:
@@ -781,3 +798,9 @@ func _first_available_human_move(board: BoardLogic, frozen_boards: Array) -> Vec
 		if not frozen_boards.has(move.x):
 			return move
 	return board.get_valid_moves()[0]
+
+
+func _audio_manager():
+	var audio = get_node_or_null("/root/AudioManager")
+	assert_not_null(audio, "AudioManager autoload должен быть доступен в UI-тестах")
+	return audio

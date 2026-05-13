@@ -338,6 +338,7 @@ func _start_fractality(winner: int) -> void:
 	_ui_state = UI_STATE_FRACTALITY_FINISHER
 	_refresh_ui()
 	hud.show_hint("UI_FRACTALITY_FINISH")
+	_play_ui_audio("fractality_prompt")
 	_start_fractality_timer()
 
 
@@ -357,8 +358,10 @@ func _finish_fractality(success: bool, hint_key: String) -> void:
 	_fractality_sequence.clear()
 	_fractality_step = 0
 	if success:
+		_play_ui_audio("fractality_success")
 		_start_finisher_payoff()
 	else:
+		_play_ui_audio("fractality_fail")
 		_ui_state = UI_STATE_MATCH_ENDED
 		_apply_fractality_outcome(false)
 
@@ -390,6 +393,8 @@ func _start_finisher_payoff() -> void:
 	winner_panel.set_finisher_state("winner", finisher_kind)
 	loser_panel.set_finisher_state("loser", finisher_kind)
 	finisher_scene.play_finisher(winner_character, loser_character, _side_for_player(loser))
+	_play_finisher_audio(winner_character, "finisher_impact")
+	_play_finisher_audio(winner_character, "finisher_victim_meow")
 	hud.show_hint("UI_FINISHER_PLAYING", {
 		"name": _character_display_name(winner_character),
 	})
@@ -477,6 +482,34 @@ func _hide_payoff_layers() -> void:
 		finisher_scene.hide_finisher()
 	if draw_scene != null:
 		draw_scene.hide_draw()
+
+
+func _audio_manager():
+	return get_node_or_null("/root/AudioManager")
+
+
+func _play_ui_audio(key: String) -> void:
+	var audio = _audio_manager()
+	if audio != null and audio.has_method("play_ui"):
+		audio.play_ui(key)
+
+
+func _play_character_audio(character, key: String) -> void:
+	var audio = _audio_manager()
+	if audio != null and audio.has_method("play_character"):
+		audio.play_character(character, key)
+
+
+func _play_finisher_audio(character, key: String) -> void:
+	var audio = _audio_manager()
+	if audio != null and audio.has_method("play_finisher"):
+		audio.play_finisher(character, key)
+
+
+func _play_draw_audio(key: String) -> void:
+	var audio = _audio_manager()
+	if audio != null and audio.has_method("play_draw"):
+		audio.play_draw(key)
 
 
 func _queue_ai_turn_if_needed() -> void:
@@ -581,6 +614,7 @@ func _on_move_made(board_idx: int, cell_idx: int, _player: int) -> void:
 	if _ui_state == UI_STATE_ABILITY_TARGETING:
 		_ui_state = UI_STATE_NORMAL
 	_refresh_ui()
+	_play_character_audio(game_state.get_character_for_player(_player), "mark_place")
 	meta_board.get_board(board_idx).get_cell(cell_idx).play_mark_feedback()
 	if game_state.game_active and game_state.active_board != BoardLogic.FREE_CHOICE:
 		meta_board.get_board(game_state.active_board).play_access_feedback("active")
@@ -608,6 +642,8 @@ func _on_game_draw() -> void:
 	draw_scene.show_draw(
 		game_state.get_character_for_player(BoardLogic.PLAYER1),
 		game_state.get_character_for_player(BoardLogic.PLAYER2))
+	_play_draw_audio("disco_jingle")
+	_play_draw_audio("milk_sip_loop")
 	hud.show_draw()
 
 
@@ -669,6 +705,7 @@ func _on_active_board_released(reason: String, _board_idx: int, _player: int) ->
 
 
 func _on_move_rejected(reason: String, _board_idx: int, _cell_idx: int) -> void:
+	_play_ui_audio("invalid")
 	match reason:
 		"wrong_board":
 			hud.show_hint("UI_HINT_WRONG_BOARD", {

@@ -159,9 +159,9 @@ assets/audio/draw_scene/
 | `scorpion.sprite_refs["portrait"]` | готов MVP placeholder |
 | `sub_zero.sprite_refs["portrait"]` | готов MVP placeholder |
 | `mark_*` | временно code-driven через `MarkView` |
-| `finisher_*` | временно code-driven через `FinisherScene` + `PlayerPanel` victim state |
-| audio | planned, файлов пока нет |
-| draw scene | code-driven `DrawScene` skeleton, реальные sprite/audio planned |
+| `finisher_*` | MVP pixel-art placeholders подключены к `FinisherScene` |
+| audio | `AudioManager` foundation готов, реальных `.ogg` пока нет |
+| draw scene | MVP pixel-art placeholders подключены к `DrawScene` |
 
 ## Правила добавления
 

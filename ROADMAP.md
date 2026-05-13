@@ -82,7 +82,7 @@
 
 ## Phase 6 — Killer Juice: Animated Identity и Fractality
 
-Статус: current — first real finisher payoff + draw scene skeleton.
+Статус: current — pixel payoff assets + audio foundation.
 
 Цель: превратить понятный MVP в запоминающуюся аркадную игру с анимированным пиксель-артом и фирменными payoff-моментами.
 
@@ -90,10 +90,11 @@
 - Сделать `X/O` не абстрактными буквами, а character-specific animated marks: у огненного кота ember/hook `X`, у ледяного кота frost/ice `O`. Статус: done для code-driven MVP.
 - Держать одинаковый asset contract для всех персонажей через `CharacterData.REQUIRED_*_REF_KEYS`; отсутствующие файлы используют fallback. Статус: done.
 - При закрытии малой доски показывать большой красивый animated mark победителя поверх доски: огненный `X`, ледяной `O` и будущие варианты под каждого бойца. Статус: done для code-driven MVP.
-- После победы запускать Fractality/Fatality-like finisher: за 5 секунд игрок должен нажать подсвеченную комбинацию клеток; успех запускает `FinisherScene` с character-specific воздействием на проигравшего, провал оставляет обычный win и грустную реакцию loser. Статус: current.
-- При ничьей показывать comic relief `DrawScene`: сверху появляется дискошар/placeholder, локализованная надпись `Draw`, оба котика пьют молочко из мисочек. Статус: current skeleton.
+- После победы запускать Fractality/Fatality-like finisher: за 5 секунд игрок должен нажать подсвеченную комбинацию клеток; успех запускает `FinisherScene` с character-specific воздействием на проигравшего, провал оставляет обычный win и грустную реакцию loser. Статус: current с pixel-art placeholders.
+- При ничьей показывать comic relief `DrawScene`: сверху появляется дискошар/placeholder, локализованная надпись `Draw`, оба котика пьют молочко из мисочек. Статус: current с pixel-art placeholders.
+- Добавить `AudioManager` foundation: UI/character/finisher/draw audio keys безопасно вызываются даже при пустых refs. Статус: current.
 - Все эффекты должны быть оригинальными, кошачьими и аркадными; без копирования фраз, поз, логотипов и сцен известных файтингов.
 
 ## Текущий следующий шаг
 
-Проверить Phase 6B в Web: success Fractality должен запускать `FinisherScene`, failure/timeout — plain win, draw — `DrawScene`, RU/EN hints и 640×360 без переполнений.
+Проверить Phase 6C в Web: success Fractality должен показывать sprite payoff, failure/timeout — plain win, draw — sprite `DrawScene`, audio fallback без ошибок, 640×360 без переполнений.

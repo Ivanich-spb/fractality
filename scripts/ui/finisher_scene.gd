@@ -14,11 +14,13 @@ var _title_label: Label
 var _status_label: Label
 var _stage_panel: PanelContainer
 var _effect_label: Label
+var _effect_texture: TextureRect
 var _winner_character = null
 var _loser_character = null
 var _loser_side: String = ""
 var _payoff_kind: String = PAYOFF_SPEAR
 var _playing: bool = false
+var _sprite_path: String = ""
 
 
 func _ready() -> void:
@@ -70,6 +72,15 @@ func get_status_text() -> String:
 	return _status_label.text
 
 
+func has_sprite_asset() -> bool:
+	_ensure_layout()
+	return _effect_texture.texture != null and _effect_texture.visible
+
+
+func get_sprite_path_for_test() -> String:
+	return _sprite_path
+
+
 func refresh_texts() -> void:
 	_ensure_layout()
 	_refresh_texts()
@@ -119,10 +130,22 @@ func _ensure_layout() -> void:
 	stage_margin.add_theme_constant_override("margin_bottom", 8)
 	_stage_panel.add_child(stage_margin)
 
+	var effect_stack := Control.new()
+	effect_stack.custom_minimum_size = Vector2(164, 66)
+	stage_margin.add_child(effect_stack)
+
+	_effect_texture = TextureRect.new()
+	_effect_texture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_effect_texture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_effect_texture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_effect_texture.visible = false
+	effect_stack.add_child(_effect_texture)
+
 	_effect_label = _make_label("", 18)
+	_effect_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_effect_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_effect_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	stage_margin.add_child(_effect_label)
+	effect_stack.add_child(_effect_label)
 
 	_status_label = _make_label("", 12)
 	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -147,6 +170,7 @@ func _refresh_texts() -> void:
 	else:
 		_status_label.text = tr("UI_FINISHER_SPEAR_PAYOFF")
 		_effect_label.text = "HOOK\nPULL"
+	_set_stage_sprite(_best_sprite_path(_winner_character))
 
 
 func _refresh_style() -> void:
@@ -191,6 +215,41 @@ func _payoff_kind_for(character) -> String:
 	if character != null and character.ability_id == "freeze_board":
 		return PAYOFF_FREEZE
 	return PAYOFF_SPEAR
+
+
+func _best_sprite_path(character) -> String:
+	if character == null:
+		return ""
+	for key: String in ["finisher_impact", "finisher_setup", "finisher_aftermath"]:
+		var path := str(character.sprite_refs.get(key, ""))
+		if not path.is_empty() and (ResourceLoader.exists(path) or FileAccess.file_exists(path)):
+			return path
+	return ""
+
+
+func _set_stage_sprite(path: String) -> void:
+	_sprite_path = path
+	if path.is_empty():
+		_effect_texture.texture = null
+		_effect_texture.visible = false
+		_effect_label.visible = true
+		return
+
+	var texture := _load_texture(path)
+	_effect_texture.texture = texture
+	_effect_texture.visible = texture != null
+	_effect_label.visible = texture == null
+
+
+func _load_texture(path: String) -> Texture2D:
+	if ResourceLoader.exists(path):
+		return load(path) as Texture2D
+	if not FileAccess.file_exists(path):
+		return null
+	var image := Image.new()
+	if image.load(path) != OK:
+		return null
+	return ImageTexture.create_from_image(image)
 
 
 func _format_translation(key: String, values: Dictionary) -> String:

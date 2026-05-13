@@ -5,11 +5,17 @@ extends PanelContainer
 
 var _title_label: Label
 var _status_label: Label
+var _disco_texture: TextureRect
+var _disco_fallback: Label
+var _cats_texture: TextureRect
 var _left_label: Label
 var _right_label: Label
 var _left_character = null
 var _right_character = null
 var _showing: bool = false
+
+const DISCO_PATH := "res://assets/sprites/draw_scene/disco_ball.png"
+const CATS_DRINKING_PATH := "res://assets/sprites/draw_scene/cats_drinking_loop.png"
 
 
 func _ready() -> void:
@@ -47,9 +53,15 @@ func get_status_text() -> String:
 	return _status_label.text
 
 
+func has_draw_assets() -> bool:
+	_ensure_layout()
+	return _disco_texture.texture != null and _cats_texture.texture != null
+
+
 func refresh_texts() -> void:
 	_ensure_layout()
 	_refresh_texts()
+	_refresh_sprites()
 
 
 func _ensure_layout() -> void:
@@ -80,10 +92,20 @@ func _ensure_layout() -> void:
 	stack.add_theme_constant_override("separation", 5)
 	margin.add_child(stack)
 
-	var disco_label := _make_label("*", 24)
-	disco_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	disco_label.add_theme_color_override("font_color", Color("#d7c6ff"))
-	stack.add_child(disco_label)
+	_disco_texture = TextureRect.new()
+	_disco_texture.custom_minimum_size = Vector2(34, 34)
+	_disco_texture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_disco_texture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_disco_texture.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	stack.add_child(_disco_texture)
+
+	_disco_fallback = _make_label("*", 24)
+	_disco_fallback.name = "DiscoFallback"
+	_disco_fallback.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_disco_fallback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_disco_fallback.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_disco_fallback.add_theme_color_override("font_color", Color("#d7c6ff"))
+	_disco_texture.add_child(_disco_fallback)
 
 	_title_label = _make_label("", 18)
 	_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -101,6 +123,13 @@ func _ensure_layout() -> void:
 	_right_label = _make_label("", 13)
 	_right_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	milk_row.add_child(_right_label)
+
+	_cats_texture = TextureRect.new()
+	_cats_texture.custom_minimum_size = Vector2(134, 38)
+	_cats_texture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_cats_texture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_cats_texture.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	stack.add_child(_cats_texture)
 
 	_status_label = _make_label("", 12)
 	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -121,6 +150,7 @@ func _refresh_texts() -> void:
 	_status_label.text = tr("UI_DRAW_SCENE_MILK")
 	_left_label.text = _character_name(_left_character) + "\n[ milk ]"
 	_right_label.text = _character_name(_right_character) + "\n[ milk ]"
+	_refresh_sprites()
 
 
 func _play_placeholder_motion() -> void:
@@ -133,3 +163,35 @@ func _play_placeholder_motion() -> void:
 
 func _character_name(character) -> String:
 	return "?" if character == null else character.display_name
+
+
+func _refresh_sprites() -> void:
+	_set_texture(_disco_texture, DISCO_PATH)
+	_set_texture(_cats_texture, CATS_DRINKING_PATH)
+
+
+func _set_texture(target: TextureRect, path: String) -> void:
+	if target == null:
+		return
+	if path.is_empty() or (not ResourceLoader.exists(path) and not FileAccess.file_exists(path)):
+		target.texture = null
+		target.visible = true
+		if target == _disco_texture and _disco_fallback != null:
+			_disco_fallback.visible = true
+		return
+	var texture := _load_texture(path)
+	target.texture = texture
+	target.visible = texture != null
+	if target == _disco_texture and _disco_fallback != null:
+		_disco_fallback.visible = texture == null
+
+
+func _load_texture(path: String) -> Texture2D:
+	if ResourceLoader.exists(path):
+		return load(path) as Texture2D
+	if not FileAccess.file_exists(path):
+		return null
+	var image := Image.new()
+	if image.load(path) != OK:
+		return null
+	return ImageTexture.create_from_image(image)

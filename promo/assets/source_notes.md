@@ -12,6 +12,9 @@ Keep one row per asset before committing or publishing it. If an asset is tempor
 | Mono avatar PNG | `promo/assets/avatars/fractality-avatar-mono.png` | raster export | exported from hand-authored SVG with headless Chrome | project-owned placeholder | yes, temporary | 1024x1024 profile upload version. |
 | Ember cat portrait | `assets/sprites/portraits/ember_cat_portrait.png` | bitmap portrait | OpenAI built-in imagegen, resized with `sips` | AI-generated MVP placeholder | internal/playable placeholder | Original feline ember fighter, no franchise logos or text. |
 | Frost cat portrait | `assets/sprites/portraits/frost_cat_portrait.png` | bitmap portrait | OpenAI built-in imagegen, resized with `sips` | AI-generated MVP placeholder | internal/playable placeholder | Original feline frost fighter, no franchise logos or text. |
+| Scorpion finisher placeholders | `assets/sprites/finishers/scorpion/*.png` | pixel-art bitmap | deterministic project script | project-owned MVP placeholder | internal/playable placeholder | Original hook/ember payoff frames, no external source. |
+| Sub-Zero finisher placeholders | `assets/sprites/finishers/sub_zero/*.png` | pixel-art bitmap | deterministic project script | project-owned MVP placeholder | internal/playable placeholder | Original ice/slip payoff frames, no external source. |
+| Draw scene placeholders | `assets/sprites/draw_scene/*.png` | pixel-art bitmap | deterministic project script | project-owned MVP placeholder | internal/playable placeholder | Disco ball, bowls, and milk-break cats for draw payoff. |
 | Cover image | TBD | bitmap | TBD | TBD | TBD | Add imagegen/source notes before upload. |
 | Gameplay screenshot 1 | TBD | screenshot | recorded from game build | project-owned | TBD | Must show real gameplay. |
 | Gameplay GIF 1 | TBD | GIF/video | recorded from game build | project-owned | TBD | Must show real gameplay. |

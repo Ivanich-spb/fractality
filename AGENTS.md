@@ -34,11 +34,12 @@
 - Полный контракт графики и звука живёт в `assets/ASSET_MAP.md`; новые персонажи должны заполнять все обязательные ключи `CharacterData.sprite_refs` и `CharacterData.audio_refs`, даже если часть значений пока пустые строки.
 - Отсутствующий asset ref не должен ломать игру: UI/audio слой использует fallback и продолжает матч.
 - Interaction polish должен быть UI-only: pop/flash/подсветки живут в `Cell`/`Board`/`PlayerPanel`, не в `BoardLogic`.
-- Текущий killer-juice milestone: `MarkView`, character-specific `X/O`, large board-closure marks, `FinisherScene` для success Fractality и `DrawScene` skeleton для ничьей.
-- Будущий killer-juice слой: animated pixel-art персонажи, sprite-sheet marks, реальные finisher sprite/audio assets и полноценная draw-сценка с дискошаром/молочком.
+- Текущий killer-juice milestone: `MarkView`, character-specific `X/O`, large board-closure marks, `FinisherScene`/`DrawScene` с pixel-art placeholders и `AudioManager` fallback foundation.
+- Будущий killer-juice слой: animated pixel-art персонажи, sprite-sheet marks, production finisher sprite/audio assets и полноценная draw-сценка с дискошаром/молочком.
 - Fractality и draw payoff проектируй как post-match UI/effects state поверх `GameState`, без встраивания таймеров и анимаций в `BoardLogic`.
 - `CharacterData.fractality_pattern` сейчас трактуется как координаты мета-доски 3×3; UI принимает клик по подсвеченной малой доске и не меняет итог партии.
 - Успешный Fractality обязан запускать `FinisherScene`: winner payoff + visible loser consequence. Ошибка или таймаут дают plain win и грустную loser reaction без спец-расправы.
+- Аудио вызывай только через `/root/AudioManager`; пустые или отсутствующие refs не должны падать и не должны блокировать матч.
 - Невалидные клики должны давать UI-safe причину через `GameState`, не через `BoardLogic`.
 - Match flow: игрок должен иметь путь `menu -> match -> result -> restart/menu`, без перезапуска приложения.
 - Ability clarity: показывай короткие локализованные hints для `Spear`, `Freeze` и случаев, когда заморозка переводит active board в `any`.

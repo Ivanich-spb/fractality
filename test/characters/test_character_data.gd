@@ -42,12 +42,16 @@ func test_vertical_slice_resources_define_expected_characters() -> void:
 	assert_eq(scorpion.ability_id, "redirect_target_board")
 	assert_true(scorpion.color.is_equal_approx(Color("#FF4500")))
 	_assert_character_has_asset_ref_keys(scorpion)
+	assert_eq(scorpion.sprite_refs["finisher_impact"],
+		"res://assets/sprites/finishers/scorpion/impact.png")
 
 	assert_eq(sub_zero.internal_id, "sub_zero")
 	assert_eq(sub_zero.player, PLAYER2)
 	assert_eq(sub_zero.ability_id, "freeze_board")
 	assert_true(sub_zero.color.is_equal_approx(Color("#00BFFF")))
 	_assert_character_has_asset_ref_keys(sub_zero)
+	assert_eq(sub_zero.sprite_refs["finisher_impact"],
+		"res://assets/sprites/finishers/sub_zero/impact.png")
 
 
 func _assert_character_has_asset_ref_keys(character) -> void:
