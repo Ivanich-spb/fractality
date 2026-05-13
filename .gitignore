@@ -11,6 +11,13 @@ Godot.app/
 *.aab
 *.ipa
 
+# Local secrets and raw generated audio
+.env
+.env.*
+!.env.example
+tools/elevenlabs_audio/out/
+assets/audio/raw/
+
 # OS
 .DS_Store
 Thumbs.db

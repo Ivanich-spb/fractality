@@ -82,7 +82,7 @@
 
 ## Phase 6 — Killer Juice: Animated Identity и Fractality
 
-Статус: current — pixel payoff assets + audio foundation.
+Статус: current — ElevenLabs API wrapper + first audio pack plan.
 
 Цель: превратить понятный MVP в запоминающуюся аркадную игру с анимированным пиксель-артом и фирменными payoff-моментами.
 
@@ -92,9 +92,10 @@
 - При закрытии малой доски показывать большой красивый animated mark победителя поверх доски: огненный `X`, ледяной `O` и будущие варианты под каждого бойца. Статус: done для code-driven MVP.
 - После победы запускать Fractality/Fatality-like finisher: за 5 секунд игрок должен нажать подсвеченную комбинацию клеток; успех запускает `FinisherScene` с character-specific воздействием на проигравшего, провал оставляет обычный win и грустную реакцию loser. Статус: current с pixel-art placeholders.
 - При ничьей показывать comic relief `DrawScene`: сверху появляется дискошар/placeholder, локализованная надпись `Draw`, оба котика пьют молочко из мисочек. Статус: current с pixel-art placeholders.
-- Добавить `AudioManager` foundation: UI/character/finisher/draw audio keys безопасно вызываются даже при пустых refs. Статус: current.
+- Добавить `AudioManager` foundation: UI/character/finisher/draw audio keys безопасно вызываются даже при пустых refs. Статус: done.
+- Добавить локальную ElevenLabs API-обвязку: manifest, dry-run, безопасный env key flow, `.ogg` targets и source notes. Статус: current.
 - Все эффекты должны быть оригинальными, кошачьими и аркадными; без копирования фраз, поз, логотипов и сцен известных файтингов.
 
 ## Текущий следующий шаг
 
-Проверить Phase 6C в Web: success Fractality должен показывать sprite payoff, failure/timeout — plain win, draw — sprite `DrawScene`, audio fallback без ошибок, 640×360 без переполнений.
+Проверить Phase 6D: `tools/elevenlabs_audio/generate_audio.py --dry-run --only sfx`, GUT, Web export; реальные ElevenLabs credits тратить только отдельной командой с `ELEVENLABS_API_KEY`.

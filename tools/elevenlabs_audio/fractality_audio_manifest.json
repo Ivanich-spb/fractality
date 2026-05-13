@@ -1,0 +1,147 @@
+{
+  "defaults": {
+    "output_format": "mp3_44100_128",
+    "sound_model_id": "eleven_text_to_sound_v2",
+    "music_model_id": "music_v1",
+    "prompt_influence": 0.35,
+    "license_status": "ElevenLabs Starter commercial license, verify dashboard terms before public release"
+  },
+  "entries": [
+    {
+      "id": "ui_click",
+      "kind": "sfx",
+      "target_path": "assets/audio/ui/click.ogg",
+      "ref_scope": "ui",
+      "ref_key": "click",
+      "duration_seconds": 0.35,
+      "loop": false,
+      "prompt": "Short crisp arcade UI click, playful feline game feel, tiny wooden tap with soft meow-like chirp, one-shot, no music, no speech."
+    },
+    {
+      "id": "ui_invalid",
+      "kind": "sfx",
+      "target_path": "assets/audio/ui/invalid.ogg",
+      "ref_scope": "ui",
+      "ref_key": "invalid",
+      "duration_seconds": 0.45,
+      "loop": false,
+      "prompt": "Short invalid move UI sound for a cute arcade cat tactics game, soft buzzy thunk plus tiny disappointed meow, one-shot, not harsh."
+    },
+    {
+      "id": "ui_fractality_prompt",
+      "kind": "sfx",
+      "target_path": "assets/audio/ui/fractality_prompt.ogg",
+      "ref_scope": "ui",
+      "ref_key": "fractality_prompt",
+      "duration_seconds": 1.2,
+      "loop": false,
+      "prompt": "Arcade finisher prompt sting, rising playful tension, tiny digital timer sparkle, feline energy, one-shot, no vocals, no copyrighted references."
+    },
+    {
+      "id": "ui_fractality_success",
+      "kind": "sfx",
+      "target_path": "assets/audio/ui/fractality_success.ogg",
+      "ref_scope": "ui",
+      "ref_key": "fractality_success",
+      "duration_seconds": 1.0,
+      "loop": false,
+      "prompt": "Successful arcade finisher confirmation, bright crunchy chiptune sparkle, tiny triumphant meow accent, one-shot, no speech."
+    },
+    {
+      "id": "ui_fractality_fail",
+      "kind": "sfx",
+      "target_path": "assets/audio/ui/fractality_fail.ogg",
+      "ref_scope": "ui",
+      "ref_key": "fractality_fail",
+      "duration_seconds": 0.8,
+      "loop": false,
+      "prompt": "Failed arcade finisher sound, soft descending blip, disappointed cat chirp, gentle and funny, one-shot, no speech."
+    },
+    {
+      "id": "scorpion_finisher_impact",
+      "kind": "sfx",
+      "target_path": "assets/audio/finishers/scorpion/impact.ogg",
+      "ref_scope": "character",
+      "character_id": "scorpion",
+      "ref_key": "finisher_impact",
+      "duration_seconds": 1.2,
+      "loop": false,
+      "prompt": "Warm ember hook pull impact for an original cat arcade fighter, fiery whoosh, rope snap, soft smoke puff, tiny surprised cat yelp, one-shot."
+    },
+    {
+      "id": "scorpion_finisher_victim_meow",
+      "kind": "sfx",
+      "target_path": "assets/audio/finishers/scorpion/victim_meow.ogg",
+      "ref_scope": "character",
+      "character_id": "scorpion",
+      "ref_key": "finisher_victim_meow",
+      "duration_seconds": 0.7,
+      "loop": false,
+      "prompt": "Short surprised cat meow after being pulled by a playful arcade hook, comic not painful, one-shot, no human speech."
+    },
+    {
+      "id": "sub_zero_finisher_impact",
+      "kind": "sfx",
+      "target_path": "assets/audio/finishers/sub_zero/impact.ogg",
+      "ref_scope": "character",
+      "character_id": "sub_zero",
+      "ref_key": "finisher_impact",
+      "duration_seconds": 1.3,
+      "loop": false,
+      "prompt": "Icy floor flash and comic slip for an original frost cat arcade fighter, frost crackle, quick skid, soft fall thump, tiny cold meow, one-shot."
+    },
+    {
+      "id": "sub_zero_finisher_victim_meow",
+      "kind": "sfx",
+      "target_path": "assets/audio/finishers/sub_zero/victim_meow.ogg",
+      "ref_scope": "character",
+      "character_id": "sub_zero",
+      "ref_key": "finisher_victim_meow",
+      "duration_seconds": 0.7,
+      "loop": false,
+      "prompt": "Startled cold cat meow after slipping on ice, comic and soft, one-shot, no human speech."
+    },
+    {
+      "id": "draw_disco_jingle",
+      "kind": "sfx",
+      "target_path": "assets/audio/draw_scene/disco_jingle.ogg",
+      "ref_scope": "draw",
+      "ref_key": "disco_jingle",
+      "duration_seconds": 2.0,
+      "loop": false,
+      "prompt": "Short silly arcade disco jingle for a draw result, playful cat party mood, tiny bell and bass pop, no vocals, one-shot."
+    },
+    {
+      "id": "draw_milk_sip_loop",
+      "kind": "sfx",
+      "target_path": "assets/audio/draw_scene/milk_sip_loop.ogg",
+      "ref_scope": "draw",
+      "ref_key": "milk_sip_loop",
+      "duration_seconds": 4.0,
+      "loop": true,
+      "prompt": "Quiet seamless loop of two cats sipping milk and purring softly, cozy comic ambience, no speech, no music."
+    },
+    {
+      "id": "music_menu_loop",
+      "kind": "music",
+      "enabled": false,
+      "target_path": "assets/audio/music/menu_loop.ogg",
+      "ref_scope": "music",
+      "ref_key": "menu_loop",
+      "music_length_ms": 24000,
+      "force_instrumental": true,
+      "prompt": "Instrumental cozy arcade cat menu loop, playful 16-bit inspired synths, warm bass, light percussion, 100 BPM, seamless-feeling, no vocals, no artist references, no copyrighted soundtrack references."
+    },
+    {
+      "id": "music_battle_loop",
+      "kind": "music",
+      "enabled": false,
+      "target_path": "assets/audio/music/battle_loop.ogg",
+      "ref_scope": "music",
+      "ref_key": "battle_loop",
+      "music_length_ms": 28000,
+      "force_instrumental": true,
+      "prompt": "Instrumental fast arcade tactical battle loop for a feline board-fighting game, punchy chiptune drums, bright synth stabs, playful tension, 138 BPM, no vocals, no artist references, no copyrighted soundtrack references."
+    }
+  ]
+}

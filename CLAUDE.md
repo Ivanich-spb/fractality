@@ -136,6 +136,8 @@ python3 -m http.server 8060 --directory export/web
 - Ничья — отдельный comic relief payoff через `DrawScene`: дискошар/placeholder, локализованная надпись draw/ничья и оба котика пьют молочко.
 - Эти эффекты должны быть визуальным слоем поверх существующей логики; `BoardLogic` не знает про анимации, таймеры, дискошар или финальные сценки.
 - Все звуковые события идут через `/root/AudioManager`; пустые `audio_refs` являются валидным fallback-состоянием до появления реальных `.ogg`.
+- ElevenLabs API wrapper находится в `tools/elevenlabs_audio/`: manifest-first workflow, `--dry-run` перед расходом credits, ключ только через `ELEVENLABS_API_KEY`.
+- Коммитить можно только runtime `.ogg` и source notes; raw MP3, `.env` и `tools/elevenlabs_audio/out/` остаются локальными.
 
 ### Локализация
 - Публичный UI, меню, onboarding, ability text и itch-facing игровые тексты должны быть готовы к локализации.

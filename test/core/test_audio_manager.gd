@@ -23,13 +23,48 @@ func test_audio_manager_records_ui_finisher_and_draw_keys() -> void:
 	audio.play_ui("fractality_prompt")
 	assert_eq(audio.last_scope, "ui")
 	assert_eq(audio.last_key, "fractality_prompt")
+	assert_eq(audio.last_path, "res://assets/audio/ui/fractality_prompt.ogg")
 
 	audio.play_finisher(ScorpionCharacter, "finisher_impact")
 	assert_eq(audio.last_scope, "finisher")
 	assert_eq(audio.last_key, "finisher_impact")
+	assert_eq(audio.last_path, "res://assets/audio/finishers/scorpion/impact.ogg")
 
 	audio.play_draw("disco_jingle")
 	assert_eq(audio.last_scope, "draw")
 	assert_eq(audio.last_key, "disco_jingle")
+	assert_eq(audio.last_path, "res://assets/audio/draw_scene/disco_jingle.ogg")
 	assert_eq(audio.request_count, 3)
+	audio.free()
+
+
+func test_audio_manager_music_methods_are_safe_without_files() -> void:
+	var audio: Node = AudioManagerScript.new()
+	add_child(audio)
+
+	var played: bool = audio.play_music("menu_loop")
+
+	assert_false(played, "Отсутствующий music loop безопасно пропускается")
+	assert_eq(audio.last_scope, "music")
+	assert_eq(audio.last_key, "menu_loop")
+	assert_eq(audio.last_path, "res://assets/audio/music/menu_loop.ogg")
+
+	audio.set_music_enabled(false)
+	audio.play_music("battle_loop")
+	assert_eq(audio.last_path, "res://assets/audio/music/battle_loop.ogg")
+	audio.stop_music()
+	audio.free()
+
+
+func test_audio_manager_sfx_toggle_records_without_playing() -> void:
+	var audio: Node = AudioManagerScript.new()
+	add_child(audio)
+
+	audio.set_sfx_enabled(false)
+	var played: bool = audio.play_ui("invalid")
+
+	assert_false(played)
+	assert_eq(audio.last_scope, "ui")
+	assert_eq(audio.last_key, "invalid")
+	assert_eq(audio.last_path, "res://assets/audio/ui/invalid.ogg")
 	audio.free()

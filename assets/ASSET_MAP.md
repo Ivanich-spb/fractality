@@ -160,12 +160,14 @@ assets/audio/draw_scene/
 | `sub_zero.sprite_refs["portrait"]` | готов MVP placeholder |
 | `mark_*` | временно code-driven через `MarkView` |
 | `finisher_*` | MVP pixel-art placeholders подключены к `FinisherScene` |
-| audio | `AudioManager` foundation готов, реальных `.ogg` пока нет |
+| audio | `AudioManager` foundation и ElevenLabs wrapper готовы, реальные `.ogg` planned |
 | draw scene | MVP pixel-art placeholders подключены к `DrawScene` |
 
 ## Правила добавления
 
 - Не коммитить generated/public asset без source/license note.
+- Audio source notes ведутся в `assets/audio/source_notes.md`; ElevenLabs manifest живёт в `tools/elevenlabs_audio/fractality_audio_manifest.json`.
+- API keys, `.env`, raw MP3 и `tools/elevenlabs_audio/out/` не коммитить.
 - Для нового персонажа сначала заполнить все обязательные ключи пустыми строками, затем заменять placeholders реальными файлами.
 - Если ключ указывает на пустую строку или отсутствующий файл, UI/audio layer обязан использовать fallback и не падать.
 - Публичные ассеты должны уходить от прямого копирования известных файтингов: цвет/способность/вайб можно сохранить, силуэт, фраза, лор и конкретная постановка должны быть оригинальными.
