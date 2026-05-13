@@ -33,7 +33,7 @@ func test_freeze_blocks_board_for_opponent() -> void:
 	assert_false(abilities.is_board_frozen_for_player(PLAYER2, 3))
 
 
-func test_freeze_rejects_move_on_frozen_board_and_clears_after_valid_move() -> void:
+func test_freeze_rejects_move_on_frozen_board_and_clears_after_two_valid_moves() -> void:
 	abilities.use_ability(PLAYER2, 3, board)
 
 	assert_false(abilities.can_player_move_to_board(PLAYER1, 3), "Замороженная доска запрещена")
@@ -41,8 +41,13 @@ func test_freeze_rejects_move_on_frozen_board_and_clears_after_valid_move() -> v
 
 	abilities.after_valid_move(PLAYER1, board)
 
+	assert_true(abilities.is_board_frozen_for_player(PLAYER1, 3),
+		"После первого валидного хода заморозка ещё держится")
+
+	abilities.after_valid_move(PLAYER1, board)
+
 	assert_false(abilities.is_board_frozen_for_player(PLAYER1, 3),
-		"Заморозка снимается после валидного хода заблокированного игрока")
+		"Заморозка снимается после второго валидного хода заблокированного игрока")
 
 
 func test_freeze_forces_free_choice_when_active_board_is_frozen() -> void:

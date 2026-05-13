@@ -12,15 +12,18 @@ const PLAYER2_CHARACTER := preload("res://resources/characters/sub_zero.tres")
 
 var launched_game_screen: Control
 var selected_ai_difficulty: int = AIPlayerScript.Difficulty.MEDIUM
+var selected_mode: int = GameStateScript.Mode.PVE
 
 var _menu_root: HBoxContainer
 var _menu_layer: VBoxContainer
 var _title_label: Label
+var _mode_label: Label
 var _pvp_button: Button
 var _pve_button: Button
 var _difficulty_label: Label
 var _difficulty_select: OptionButton
 var _language_select: OptionButton
+var _start_button: Button
 var _left_preview: PanelContainer
 var _right_preview: PanelContainer
 
@@ -47,9 +50,26 @@ func get_selected_ai_difficulty_for_test() -> int:
 	return selected_ai_difficulty
 
 
+func get_selected_mode_for_test() -> int:
+	return selected_mode
+
+
 func get_difficulty_text_for_test() -> String:
 	_ensure_layout()
 	return _difficulty_select.get_item_text(_difficulty_select.selected)
+
+
+func get_start_text_for_test() -> String:
+	_ensure_layout()
+	return _start_button.text
+
+
+func select_mode_for_test(mode: int) -> void:
+	_select_mode(mode)
+
+
+func start_selected_for_test() -> Control:
+	return _start_mode(selected_mode)
 
 
 func select_language(locale: String) -> bool:
@@ -110,25 +130,38 @@ func _ensure_layout() -> void:
 	_title_label.add_theme_color_override("font_color", Color("#f7f1de"))
 	_menu_layer.add_child(_title_label)
 
+	_mode_label = Label.new()
+	_mode_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_mode_label.add_theme_font_size_override("font_size", 12)
+	_mode_label.add_theme_color_override("font_color", Color("#b9c0d0"))
+	_menu_layer.add_child(_mode_label)
+
+	var mode_row := HBoxContainer.new()
+	mode_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	mode_row.add_theme_constant_override("separation", 8)
+	_menu_layer.add_child(mode_row)
+
 	_pvp_button = _make_button()
+	_pvp_button.toggle_mode = true
 	_pvp_button.pressed.connect(_on_pvp_pressed)
-	_menu_layer.add_child(_pvp_button)
+	mode_row.add_child(_pvp_button)
 
 	_pve_button = _make_button()
+	_pve_button.toggle_mode = true
 	_pve_button.pressed.connect(_on_pve_pressed)
-	_menu_layer.add_child(_pve_button)
-
-	var difficulty_row := HBoxContainer.new()
-	difficulty_row.add_theme_constant_override("separation", 6)
-	_menu_layer.add_child(difficulty_row)
+	mode_row.add_child(_pve_button)
 
 	_difficulty_label = Label.new()
-	_difficulty_label.add_theme_font_size_override("font_size", 13)
-	_difficulty_label.add_theme_color_override("font_color", Color("#f7f1de"))
-	difficulty_row.add_child(_difficulty_label)
+	_difficulty_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_difficulty_label.add_theme_font_size_override("font_size", 12)
+	_difficulty_label.add_theme_color_override("font_color", Color("#b9c0d0"))
+	_menu_layer.add_child(_difficulty_label)
+
+	var difficulty_center := CenterContainer.new()
+	_menu_layer.add_child(difficulty_center)
 
 	_difficulty_select = OptionButton.new()
-	_difficulty_select.custom_minimum_size = Vector2(126, 0)
+	_difficulty_select.custom_minimum_size = Vector2(180, 32)
 	_difficulty_select.focus_mode = Control.FOCUS_NONE
 	_difficulty_select.add_item(tr("DIFFICULTY_EASY"))
 	_difficulty_select.set_item_metadata(0, AIPlayerScript.Difficulty.EASY)
@@ -139,22 +172,32 @@ func _ensure_layout() -> void:
 	_difficulty_select.add_item(tr("DIFFICULTY_EXTRA_HARD"))
 	_difficulty_select.set_item_metadata(3, AIPlayerScript.Difficulty.EXTRA_HARD)
 	_difficulty_select.item_selected.connect(_on_difficulty_item_selected)
-	difficulty_row.add_child(_difficulty_select)
+	difficulty_center.add_child(_difficulty_select)
 	_refresh_difficulty_options()
+
+	var language_center := CenterContainer.new()
+	_menu_layer.add_child(language_center)
 
 	_language_select = OptionButton.new()
 	_language_select.focus_mode = Control.FOCUS_NONE
+	_language_select.custom_minimum_size = Vector2(180, 32)
 	_language_select.add_item(tr("LANG_EN"))
 	_language_select.set_item_metadata(0, "en")
 	_language_select.add_item(tr("LANG_RU"))
 	_language_select.set_item_metadata(1, "ru")
 	_language_select.item_selected.connect(_on_language_item_selected)
-	_menu_layer.add_child(_language_select)
+	language_center.add_child(_language_select)
+
+	_start_button = _make_button()
+	_start_button.custom_minimum_size = Vector2(180, 36)
+	_start_button.pressed.connect(_on_start_pressed)
+	_menu_layer.add_child(_start_button)
 
 	_right_preview = PlayerPanelScene.instantiate()
 	_right_preview.set_character(PLAYER2_CHARACTER, "O")
 	_right_preview.set_active(true)
 	_menu_root.add_child(_right_preview)
+	_refresh_mode_buttons()
 
 
 func _make_button() -> Button:
@@ -167,6 +210,7 @@ func _make_button() -> Button:
 func _refresh_texts() -> void:
 	_ensure_layout()
 	_title_label.text = tr("MENU_CHOOSE_MODE")
+	_mode_label.text = tr("MENU_MODE_LABEL")
 	_pvp_button.text = tr("MENU_PVP")
 	_pve_button.text = tr("MENU_PVE")
 	_difficulty_label.text = tr("DIFFICULTY_LABEL")
@@ -176,6 +220,8 @@ func _refresh_texts() -> void:
 	_difficulty_select.set_item_text(3, tr("DIFFICULTY_EXTRA_HARD"))
 	_language_select.set_item_text(0, tr("LANG_EN"))
 	_language_select.set_item_text(1, tr("LANG_RU"))
+	_start_button.text = tr("MENU_START")
+	_refresh_mode_buttons()
 	if _left_preview != null:
 		_left_preview.refresh_texts()
 	if _right_preview != null:
@@ -213,6 +259,7 @@ func _show_menu() -> void:
 	launched_game_screen = null
 	_menu_root.visible = true
 	_refresh_difficulty_options()
+	_refresh_mode_buttons()
 
 
 func _connect_locale_signal() -> void:
@@ -236,11 +283,15 @@ func _set_locale(locale: String) -> bool:
 
 
 func _on_pvp_pressed() -> void:
-	_start_mode(GameStateScript.Mode.PVP)
+	_select_mode(GameStateScript.Mode.PVP)
 
 
 func _on_pve_pressed() -> void:
-	_start_mode(GameStateScript.Mode.PVE)
+	_select_mode(GameStateScript.Mode.PVE)
+
+
+func _on_start_pressed() -> void:
+	_start_mode(selected_mode)
 
 
 func _on_difficulty_item_selected(index: int) -> void:
@@ -261,6 +312,13 @@ func _select_ai_difficulty(difficulty: int) -> void:
 	_refresh_difficulty_options()
 
 
+func _select_mode(mode: int) -> void:
+	if mode != GameStateScript.Mode.PVP and mode != GameStateScript.Mode.PVE:
+		return
+	selected_mode = mode
+	_refresh_mode_buttons()
+
+
 func _refresh_difficulty_options() -> void:
 	if _difficulty_select == null:
 		return
@@ -270,3 +328,12 @@ func _refresh_difficulty_options() -> void:
 			target_idx = i
 			break
 	_difficulty_select.select(target_idx)
+
+
+func _refresh_mode_buttons() -> void:
+	if _pvp_button == null or _pve_button == null:
+		return
+	_pvp_button.button_pressed = selected_mode == GameStateScript.Mode.PVP
+	_pve_button.button_pressed = selected_mode == GameStateScript.Mode.PVE
+	_left_preview.set_active(selected_mode == GameStateScript.Mode.PVP)
+	_right_preview.set_active(selected_mode == GameStateScript.Mode.PVE)

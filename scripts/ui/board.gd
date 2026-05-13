@@ -21,6 +21,7 @@ var _access_state: String = "normal"
 var _feedback_kind: String = ""
 var _last_feedback_kind: String = ""
 var _fractality_selectable: bool = false
+var _fractality_mode: bool = false
 var _grid: GridContainer
 var _winner_badge: Label
 var _winner_overlay
@@ -42,6 +43,7 @@ func reset_board() -> void:
 	winner_player = EMPTY
 	_feedback_kind = ""
 	_last_feedback_kind = ""
+	_fractality_mode = false
 	_ensure_layout()
 	_winner_badge.text = ""
 	_winner_badge.visible = false
@@ -55,6 +57,8 @@ func reset_board() -> void:
 
 func set_cell_owner(cell_idx: int, player: int, character = null) -> void:
 	_ensure_layout()
+	if _fractality_mode:
+		return
 	if cell_idx < 0 or cell_idx >= cells.size():
 		return
 	cells[cell_idx].set_cell_owner(player, character)
@@ -64,7 +68,7 @@ func mark_winner(player: int, character = null) -> void:
 	winner_player = player
 	_ensure_layout()
 	_winner_badge.text = _player_label(player)
-	_winner_badge.visible = player != EMPTY
+	_winner_badge.visible = false
 	if player == EMPTY:
 		_winner_overlay.visible = false
 	else:
@@ -96,6 +100,23 @@ func set_access_state(state: String) -> void:
 func set_fractality_selectable(selectable: bool) -> void:
 	_fractality_selectable = selectable
 	mouse_filter = Control.MOUSE_FILTER_STOP if selectable else Control.MOUSE_FILTER_PASS
+
+
+func set_fractality_mode(enabled: bool, targets: Array = [], clicked: Array = [],
+		player: int = EMPTY, character = null) -> void:
+	_ensure_layout()
+	_fractality_mode = enabled
+	_winner_badge.visible = false
+	_winner_overlay.visible = false
+	set_fractality_selectable(false)
+	for cell_idx: int in cells.size():
+		var point := Vector2i(board_idx, cell_idx)
+		if enabled:
+			cells[cell_idx].set_fractality_state(targets.has(point), clicked.has(point),
+				player, character)
+		else:
+			cells[cell_idx].clear_fractality_state()
+	_refresh_style()
 
 
 func play_access_feedback(kind: String) -> void:
@@ -166,22 +187,17 @@ func _ensure_layout() -> void:
 	_winner_overlay.z_index = 10
 	add_child(_winner_overlay)
 
-	var stack := VBoxContainer.new()
-	stack.add_theme_constant_override("separation", 2)
-	margin.add_child(stack)
-
 	_winner_badge = Label.new()
 	_winner_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_winner_badge.custom_minimum_size = Vector2(0, 14)
 	_winner_badge.visible = false
 	_winner_badge.add_theme_font_size_override("font_size", 10)
-	stack.add_child(_winner_badge)
+	add_child(_winner_badge)
 
 	_grid = GridContainer.new()
 	_grid.columns = 3
 	_grid.add_theme_constant_override("h_separation", 2)
 	_grid.add_theme_constant_override("v_separation", 2)
-	stack.add_child(_grid)
+	margin.add_child(_grid)
 
 	for i: int in 9:
 		var cell: Button = CellScene.instantiate()
@@ -230,6 +246,8 @@ func _refresh_style() -> void:
 func _state_bg_color() -> Color:
 	match _access_state:
 		"dimmed":
+			if winner_player != EMPTY:
+				return Color("#0b1015")
 			return Color("#070a10")
 		"frozen":
 			return Color("#0d1c2b")

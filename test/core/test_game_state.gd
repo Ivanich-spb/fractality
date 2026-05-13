@@ -194,7 +194,7 @@ func test_ability_cannot_be_used_twice() -> void:
 	assert_false(state.can_current_player_use_ability(), "Повторное использование ability запрещено")
 	assert_false(state.use_ability(5), "Повторный вызов use_ability возвращает false")
 
-func test_freeze_blocks_move_and_clears_after_valid_move() -> void:
+func test_freeze_blocks_move_and_clears_after_two_valid_moves() -> void:
 	state.start_game()
 	state.board.current_player = PLAYER2
 	state.use_ability(3)
@@ -205,8 +205,14 @@ func test_freeze_blocks_move_and_clears_after_valid_move() -> void:
 	assert_false(state.make_move(3, 0), "Нельзя сходить на замороженную доску")
 
 	assert_true(state.make_move(4, 0), "Валидный ход на другую доску проходит")
+	assert_true(state.is_board_frozen_for_player(PLAYER1, 3),
+		"После первого валидного хода заморозка ещё держится")
+
+	state.board.active_board = BoardLogic.FREE_CHOICE
+	state.board.current_player = PLAYER1
+	assert_true(state.make_move(5, 0), "Второй валидный ход проходит")
 	assert_false(state.is_board_frozen_for_player(PLAYER1, 3),
-		"Заморозка снимается после валидного хода")
+		"Заморозка снимается после второго валидного хода")
 
 func test_redirect_overrides_active_board_after_move() -> void:
 	state.start_game()

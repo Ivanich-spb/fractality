@@ -16,6 +16,9 @@ var cell_idx: int = -1
 var cell_owner: int = EMPTY
 var _mark_feedback_played: bool = false
 var _mark_view
+var _fractality_mode: bool = false
+var _fractality_targeted: bool = false
+var _fractality_marked: bool = false
 
 
 func _ready() -> void:
@@ -36,6 +39,9 @@ func setup(new_board_idx: int, new_cell_idx: int) -> void:
 func reset_cell() -> void:
 	cell_owner = EMPTY
 	_mark_feedback_played = false
+	_fractality_mode = false
+	_fractality_targeted = false
+	_fractality_marked = false
 	disabled = false
 	text = ""
 	_ensure_mark_view()
@@ -45,6 +51,9 @@ func reset_cell() -> void:
 
 func set_cell_owner(player: int, character = null) -> void:
 	_ensure_mark_view()
+	_fractality_mode = false
+	_fractality_targeted = false
+	_fractality_marked = false
 	cell_owner = player
 	disabled = player != EMPTY
 	match player:
@@ -59,6 +68,28 @@ func set_cell_owner(player: int, character = null) -> void:
 		_:
 			text = ""
 			_mark_view.visible = false
+	_refresh_visual()
+
+
+func set_fractality_state(targeted: bool, marked: bool, player: int, character = null) -> void:
+	_ensure_mark_view()
+	_fractality_mode = true
+	_fractality_targeted = targeted
+	_fractality_marked = marked
+	disabled = false
+	text = ""
+	if marked:
+		_mark_view.configure(player, character, "X" if player == PLAYER1 else "O")
+		_mark_view.visible = true
+	else:
+		_mark_view.visible = false
+	_refresh_visual()
+
+
+func clear_fractality_state() -> void:
+	_fractality_mode = false
+	_fractality_targeted = false
+	_fractality_marked = false
 	_refresh_visual()
 
 
@@ -86,6 +117,9 @@ func get_mark_style_for_test() -> String:
 
 
 func try_select() -> bool:
+	if _fractality_mode:
+		cell_selected.emit(board_idx, cell_idx)
+		return true
 	if disabled or cell_owner != EMPTY:
 		return false
 
@@ -111,8 +145,8 @@ func _ensure_mark_view() -> void:
 
 func _refresh_visual() -> void:
 	var normal := StyleBoxFlat.new()
-	normal.bg_color = Color("#161820")
-	normal.border_color = Color("#343849")
+	normal.bg_color = _normal_bg_color()
+	normal.border_color = _normal_border_color()
 	normal.set_border_width_all(1)
 	normal.set_corner_radius_all(0)
 
@@ -144,3 +178,23 @@ func _owner_color() -> Color:
 			return Color("#4dd8ff")
 		_:
 			return Color("#f7f1de")
+
+
+func _normal_bg_color() -> Color:
+	if _fractality_marked:
+		return Color("#221a12")
+	if _fractality_targeted:
+		return Color("#2b2610")
+	if _fractality_mode:
+		return Color("#090c12")
+	return Color("#161820")
+
+
+func _normal_border_color() -> Color:
+	if _fractality_marked:
+		return Color("#f6c453")
+	if _fractality_targeted:
+		return Color("#ffe071")
+	if _fractality_mode:
+		return Color("#1d2430")
+	return Color("#343849")

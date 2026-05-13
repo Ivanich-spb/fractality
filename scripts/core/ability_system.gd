@@ -12,6 +12,8 @@ var used_abilities: Dictionary = {}
 var frozen_boards_by_player: Dictionary = {}
 var pending_redirect_by_player: Dictionary = {}
 
+const FREEZE_VALID_MOVES := 2
+
 
 func setup_characters(player1_character, player2_character) -> void:
 	characters_by_player = {
@@ -68,8 +70,13 @@ func can_player_move_to_board(player: int, board_idx: int) -> bool:
 
 
 func is_board_frozen_for_player(player: int, board_idx: int) -> bool:
-	var frozen: Array = frozen_boards_by_player.get(player, [])
-	return frozen.has(board_idx)
+	var frozen: Dictionary = frozen_boards_by_player.get(player, {})
+	return int(frozen.get(board_idx, 0)) > 0
+
+
+func get_frozen_boards_for_player(player: int) -> Array:
+	var frozen: Dictionary = frozen_boards_by_player.get(player, {})
+	return frozen.keys()
 
 
 func has_pending_redirect(player: int) -> bool:
@@ -83,14 +90,13 @@ func after_valid_move(player: int, board: BoardLogic) -> void:
 		if not _is_board_finished(board, target_board_idx):
 			board.active_board = target_board_idx
 
-	frozen_boards_by_player.erase(player)
+	_tick_frozen_boards_for_player(player)
 
 
 func _freeze_board_for_opponent(player: int, target_board_idx: int, board: BoardLogic) -> void:
 	var opponent: int = _other_player(player)
-	var frozen: Array = frozen_boards_by_player.get(opponent, [])
-	if not frozen.has(target_board_idx):
-		frozen.append(target_board_idx)
+	var frozen: Dictionary = frozen_boards_by_player.get(opponent, {})
+	frozen[target_board_idx] = FREEZE_VALID_MOVES
 	frozen_boards_by_player[opponent] = frozen
 
 	if board.active_board == target_board_idx:
@@ -105,3 +111,21 @@ func _is_board_finished(board: BoardLogic, board_idx: int) -> bool:
 
 func _other_player(player: int) -> int:
 	return BoardLogic.PLAYER2 if player == BoardLogic.PLAYER1 else BoardLogic.PLAYER1
+
+
+func _tick_frozen_boards_for_player(player: int) -> void:
+	var frozen: Dictionary = frozen_boards_by_player.get(player, {})
+	if frozen.is_empty():
+		return
+
+	for board_idx in frozen.keys():
+		var remaining := int(frozen[board_idx]) - 1
+		if remaining <= 0:
+			frozen.erase(board_idx)
+		else:
+			frozen[board_idx] = remaining
+
+	if frozen.is_empty():
+		frozen_boards_by_player.erase(player)
+	else:
+		frozen_boards_by_player[player] = frozen

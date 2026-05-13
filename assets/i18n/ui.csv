@@ -9,6 +9,7 @@ UI_BOARD_ANY,Board: any,Доска: любая
 UI_GAME_RUNNING,Running,Игра
 UI_HINT_PLACE_MARK,Place a mark,Поставь
 UI_HINT_PICK_TARGET,Pick target,Цель
+UI_HINT_SPEAR_TARGET,Spear: choose board. After your move opponent goes there,Гарпун: выбери доску. После твоего хода соперник пойдёт туда
 UI_HINT_WRONG_BOARD,Board {board} only,Только {board}
 UI_HINT_OCCUPIED,Taken,Занято
 UI_HINT_FROZEN,Frozen,Заморожено
@@ -18,6 +19,7 @@ UI_HINT_TARGET_BLOCKED,Pick open board,Нужна открытая
 UI_HINT_AI_THINKING,AI thinking,AI думает
 UI_HINT_FROZEN_ANY,Frozen board: choose any,Заморозка: любая доска
 UI_FRACTALITY_FINISH,Finish the pattern,Заверши паттерн
+UI_FRACTALITY_FINISH_TIMER,Finish the pattern: {time}s,Заверши паттерн: {time}с
 UI_FRACTALITY_SUCCESS,Fractality!,Фракталити!
 UI_FRACTALITY_PAYOFF,{name} wins. Fractality! Meow,{name} wins. Фракталити! Мяу
 UI_FRACTALITY_PLAIN_WIN,{name} wins,{name} wins
@@ -38,6 +40,7 @@ UI_FINISHER_HOOKED,Hooked,Притянут
 UI_FINISHER_SAD,Sad wash,Грустно умывается
 UI_WIN_RESULT,{player} wins - Restart/Menu,Победа {player} - заново/меню
 UI_DRAW_RESULT,Draw - Restart/Menu,Ничья - заново/меню
+UI_RESULT_NEXT_ACTION,Restart this match or return to menu,Начни заново или вернись в меню
 UI_RESTART,Restart,Заново
 UI_MENU,Menu,Меню
 UI_ABILITY,Ability,Способность
@@ -51,7 +54,9 @@ ABILITY_FREEZE,Freeze,Заморозка
 MENU_CHOOSE_MODE,Choose mode,Выбор режима
 MENU_PVP,PVP,PVP
 MENU_PVE,VS AI,VS AI
-DIFFICULTY_LABEL,AI,AI
+MENU_START,Start,Старт
+MENU_MODE_LABEL,Mode,Режим
+DIFFICULTY_LABEL,AI difficulty,Сложность AI
 DIFFICULTY_EASY,Easy,Лёгкая
 DIFFICULTY_MEDIUM,Medium,Средняя
 DIFFICULTY_HARD,Hard,Сложная

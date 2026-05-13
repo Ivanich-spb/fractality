@@ -23,7 +23,7 @@ func _ready() -> void:
 
 func initialize() -> void:
 	_load_translations()
-	var saved_locale := _load_saved_locale()
+	var saved_locale := DEFAULT_LOCALE if _should_force_default_locale() else _load_saved_locale()
 	if not is_supported_locale(saved_locale):
 		saved_locale = DEFAULT_LOCALE
 	_apply_locale(saved_locale, false)
@@ -71,6 +71,10 @@ func _load_saved_locale() -> String:
 	if config.load(settings_path) != OK:
 		return DEFAULT_LOCALE
 	return str(config.get_value("ui", "locale", DEFAULT_LOCALE))
+
+
+func _should_force_default_locale() -> bool:
+	return settings_path == "user://settings.cfg" and OS.is_debug_build()
 
 
 func _load_translations() -> void:

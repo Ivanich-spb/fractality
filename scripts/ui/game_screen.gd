@@ -20,6 +20,7 @@ const UI_STATE_FRACTALITY_FINISHER := "fractality_finisher"
 const UI_STATE_FINISHER_PLAYING := "finisher_playing"
 const UI_STATE_MATCH_ENDED := "match_ended"
 const FRACTALITY_TIME_LIMIT := 5.0
+const FRACTALITY_TARGET_COUNT := 8
 
 var initial_mode: int = GameStateScript.Mode.PVP
 var initial_ai_difficulty: int = AIPlayerScript.Difficulty.MEDIUM
@@ -30,6 +31,7 @@ var player1_panel: PanelContainer
 var player2_panel: PanelContainer
 var finisher_scene: PanelContainer
 var draw_scene: PanelContainer
+var result_overlay: PanelContainer
 var ability_targeting: bool = false
 var current_mode: int = GameStateScript.Mode.PVP
 var ai_difficulty: int = AIPlayerScript.Difficulty.MEDIUM
@@ -40,6 +42,15 @@ var _ui_state: String = UI_STATE_NORMAL
 var _fractality_sequence: Array[int] = []
 var _fractality_step: int = 0
 var _fractality_winner: int = BoardLogic.EMPTY
+var _fractality_targets: Array[Vector2i] = []
+var _fractality_clicked: Array[Vector2i] = []
+var _fractality_remaining: float = FRACTALITY_TIME_LIMIT
+var _fractality_started_msec: int = 0
+var _fractality_timer: Timer
+var _result_title_label: Label
+var _result_body_label: Label
+var _result_restart_button: Button
+var _result_menu_button: Button
 
 var _ai_player = AIPlayerScript.new()
 
@@ -119,7 +130,11 @@ func enter_ability_targeting() -> bool:
 	ability_targeting = true
 	_ui_state = UI_STATE_ABILITY_TARGETING
 	_refresh_ui()
-	hud.show_hint("UI_HINT_PICK_TARGET")
+	var character = game_state.get_current_character()
+	if character != null and character.ability_id == "redirect_target_board":
+		hud.show_hint("UI_HINT_SPEAR_TARGET")
+	else:
+		hud.show_hint("UI_HINT_PICK_TARGET")
 	return true
 
 
@@ -138,21 +153,23 @@ func is_finisher_playing() -> bool:
 func handle_fractality_cell_selected(board_idx: int, _cell_idx: int) -> bool:
 	if not is_fractality_active():
 		return false
-	if _fractality_step < 0 or _fractality_step >= _fractality_sequence.size():
+	if board_idx < 0 or board_idx > 8 or _cell_idx < 0 or _cell_idx > 8:
 		return false
 
-	var expected_board: int = _fractality_sequence[_fractality_step]
-	if board_idx != expected_board:
+	var point := Vector2i(board_idx, _cell_idx)
+	if not _fractality_targets.has(point) or _fractality_clicked.has(point):
 		_finish_fractality(false, "UI_FRACTALITY_WRONG")
 		return false
 
-	meta_board.get_board(board_idx).play_access_feedback(_fractality_feedback_kind())
-	_fractality_step += 1
-	if _fractality_step >= _fractality_sequence.size():
+	_fractality_clicked.append(point)
+	meta_board.get_board(board_idx).get_cell(_cell_idx).set_fractality_state(true, true,
+		_fractality_winner, game_state.get_character_for_player(_fractality_winner))
+	meta_board.get_board(board_idx).get_cell(_cell_idx).play_mark_feedback()
+	if _fractality_clicked.size() >= _fractality_targets.size():
 		_finish_fractality(true, "UI_FRACTALITY_SUCCESS")
 	else:
 		_refresh_ui()
-		hud.show_hint("UI_FRACTALITY_FINISH")
+		_show_fractality_hint()
 	return true
 
 
@@ -221,6 +238,8 @@ func _ensure_layout() -> void:
 	finisher_scene.hide_finisher()
 	add_child(finisher_scene)
 
+	_create_result_overlay()
+
 
 func _ensure_game_state() -> void:
 	if game_state != null:
@@ -259,15 +278,20 @@ func _connect_game_state_signals() -> void:
 
 
 func _refresh_ui() -> void:
-	meta_board.refresh_from_game_state(game_state, ability_targeting, _get_fractality_target_boards())
+	if is_fractality_active():
+		meta_board.refresh_fractality_challenge(_fractality_targets, _fractality_clicked,
+			_fractality_winner, game_state.get_character_for_player(_fractality_winner))
+	else:
+		meta_board.refresh_from_game_state(game_state, ability_targeting, [])
 	_refresh_player_panels()
+	_refresh_result_overlay_texts()
 	hud.update_turn(game_state.current_player)
 	hud.update_character(game_state.get_current_character())
 	hud.update_active_board(game_state.active_board)
 	hud.update_ability(game_state.get_current_character(),
 		game_state.can_current_player_use_ability() and not _is_waiting_for_ai(), ability_targeting)
 	if is_fractality_active():
-		hud.show_hint("UI_FRACTALITY_FINISH")
+		_show_fractality_hint()
 	elif is_finisher_playing():
 		hud.show_hint("UI_FINISHER_PLAYING", {
 			"name": _character_display_name(game_state.get_character_for_player(_fractality_winner)),
@@ -276,7 +300,11 @@ func _refresh_ui() -> void:
 		if _is_waiting_for_ai():
 			hud.show_hint("UI_HINT_AI_THINKING")
 		elif ability_targeting:
-			hud.show_hint("UI_HINT_PICK_TARGET")
+			var character = game_state.get_current_character()
+			if character != null and character.ability_id == "redirect_target_board":
+				hud.show_hint("UI_HINT_SPEAR_TARGET")
+			else:
+				hud.show_hint("UI_HINT_PICK_TARGET")
 		elif not _sticky_hint_key.is_empty():
 			hud.show_hint(_sticky_hint_key, _sticky_hint_values)
 		else:
@@ -329,15 +357,18 @@ func _refresh_player_panels() -> void:
 
 func _start_fractality(winner: int) -> void:
 	_fractality_winner = winner
-	_fractality_sequence = _get_fractality_sequence_for_player(winner)
+	_fractality_targets = _generate_fractality_targets()
+	_fractality_clicked.clear()
 	_fractality_step = 0
-	if _fractality_sequence.is_empty():
+	_fractality_remaining = FRACTALITY_TIME_LIMIT
+	_hide_result_overlay()
+	if _fractality_targets.is_empty():
 		_finish_fractality(false, "")
 		return
 
 	_ui_state = UI_STATE_FRACTALITY_FINISHER
 	_refresh_ui()
-	hud.show_hint("UI_FRACTALITY_FINISH")
+	_show_fractality_hint()
 	_play_ui_audio("fractality_prompt")
 	_start_fractality_timer()
 
@@ -345,8 +376,25 @@ func _start_fractality(winner: int) -> void:
 func _start_fractality_timer() -> void:
 	if not is_inside_tree():
 		return
-	var timer := get_tree().create_timer(FRACTALITY_TIME_LIMIT)
-	timer.timeout.connect(_on_fractality_timeout)
+	_stop_fractality_timer()
+	_fractality_started_msec = Time.get_ticks_msec()
+	_fractality_timer = Timer.new()
+	_fractality_timer.wait_time = 0.1
+	_fractality_timer.one_shot = false
+	_fractality_timer.timeout.connect(_on_fractality_tick)
+	add_child(_fractality_timer)
+	_fractality_timer.start()
+
+
+func _on_fractality_tick() -> void:
+	if not is_fractality_active():
+		_stop_fractality_timer()
+		return
+	var elapsed := float(Time.get_ticks_msec() - _fractality_started_msec) / 1000.0
+	_fractality_remaining = max(0.0, FRACTALITY_TIME_LIMIT - elapsed)
+	_show_fractality_hint()
+	if _fractality_remaining <= 0.0:
+		_on_fractality_timeout()
 
 
 func _on_fractality_timeout() -> void:
@@ -355,7 +403,10 @@ func _on_fractality_timeout() -> void:
 
 
 func _finish_fractality(success: bool, hint_key: String) -> void:
+	_stop_fractality_timer()
 	_fractality_sequence.clear()
+	_fractality_targets.clear()
+	_fractality_clicked.clear()
 	_fractality_step = 0
 	if success:
 		_play_ui_audio("fractality_success")
@@ -367,9 +418,12 @@ func _finish_fractality(success: bool, hint_key: String) -> void:
 
 
 func _cancel_fractality() -> void:
+	_stop_fractality_timer()
 	if _ui_state == UI_STATE_FRACTALITY_FINISHER or _ui_state == UI_STATE_FINISHER_PLAYING:
 		_ui_state = UI_STATE_MATCH_ENDED
 	_fractality_sequence.clear()
+	_fractality_targets.clear()
+	_fractality_clicked.clear()
 	_fractality_step = 0
 	_fractality_winner = BoardLogic.EMPTY
 	if finisher_scene != null:
@@ -427,6 +481,7 @@ func _apply_fractality_outcome(success: bool) -> void:
 		hud.show_hint("UI_FRACTALITY_PLAIN_WIN", {
 			"name": _character_display_name(winner_character),
 		})
+	_show_result_overlay()
 	_fractality_winner = BoardLogic.EMPTY
 
 
@@ -436,6 +491,41 @@ func _get_fractality_target_boards() -> Array:
 	if _fractality_step < 0 or _fractality_step >= _fractality_sequence.size():
 		return []
 	return [_fractality_sequence[_fractality_step]]
+
+
+func _generate_fractality_targets() -> Array[Vector2i]:
+	var available: Array[int] = []
+	for flat_idx: int in 81:
+		available.append(flat_idx)
+	available.shuffle()
+
+	var targets: Array[Vector2i] = []
+	for i: int in min(FRACTALITY_TARGET_COUNT, available.size()):
+		var flat_idx: int = available[i]
+		targets.append(Vector2i(int(flat_idx / 9), flat_idx % 9))
+	return targets
+
+
+func _show_fractality_hint() -> void:
+	hud.show_hint("UI_FRACTALITY_FINISH_TIMER", {
+		"time": "%.1f" % _fractality_remaining,
+	})
+
+
+func _stop_fractality_timer() -> void:
+	if _fractality_timer != null:
+		if is_instance_valid(_fractality_timer):
+			_fractality_timer.stop()
+			_fractality_timer.queue_free()
+		_fractality_timer = null
+
+
+func get_fractality_targets_for_test() -> Array[Vector2i]:
+	return _fractality_targets.duplicate()
+
+
+func get_fractality_clicked_for_test() -> Array[Vector2i]:
+	return _fractality_clicked.duplicate()
 
 
 func _get_fractality_sequence_for_player(player: int) -> Array[int]:
@@ -469,6 +559,13 @@ func _character_display_name(character) -> String:
 	return "?" if character == null else character.display_name
 
 
+func _format_translation(key: String, values: Dictionary) -> String:
+	var text := tr(key)
+	for placeholder: String in values.keys():
+		text = text.replace("{%s}" % placeholder, str(values[placeholder]))
+	return text
+
+
 func _panel_for_player(player: int):
 	return player1_panel if player == BoardLogic.PLAYER1 else player2_panel
 
@@ -482,6 +579,116 @@ func _hide_payoff_layers() -> void:
 		finisher_scene.hide_finisher()
 	if draw_scene != null:
 		draw_scene.hide_draw()
+	_hide_result_overlay()
+
+
+func _create_result_overlay() -> void:
+	result_overlay = PanelContainer.new()
+	result_overlay.name = "ResultOverlay"
+	result_overlay.visible = false
+	result_overlay.z_index = 100
+	result_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	result_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(result_overlay)
+
+	var overlay_style := StyleBoxFlat.new()
+	overlay_style.bg_color = Color("#05070bf2")
+	overlay_style.border_color = Color("#f6c453")
+	overlay_style.set_border_width_all(0)
+	overlay_style.set_corner_radius_all(0)
+	result_overlay.add_theme_stylebox_override("panel", overlay_style)
+
+	var center := CenterContainer.new()
+	result_overlay.add_child(center)
+
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(260, 122)
+	center.add_child(panel)
+
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color("#10131b")
+	panel_style.border_color = Color("#f6c453")
+	panel_style.set_border_width_all(2)
+	panel_style.set_corner_radius_all(0)
+	panel.add_theme_stylebox_override("panel", panel_style)
+
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 12)
+	margin.add_theme_constant_override("margin_top", 10)
+	margin.add_theme_constant_override("margin_right", 12)
+	margin.add_theme_constant_override("margin_bottom", 10)
+	panel.add_child(margin)
+
+	var stack := VBoxContainer.new()
+	stack.alignment = BoxContainer.ALIGNMENT_CENTER
+	stack.add_theme_constant_override("separation", 8)
+	margin.add_child(stack)
+
+	_result_title_label = Label.new()
+	_result_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_result_title_label.add_theme_font_size_override("font_size", 18)
+	_result_title_label.add_theme_color_override("font_color", Color("#f7f1de"))
+	stack.add_child(_result_title_label)
+
+	_result_body_label = Label.new()
+	_result_body_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_result_body_label.add_theme_font_size_override("font_size", 11)
+	_result_body_label.add_theme_color_override("font_color", Color("#b9c0d0"))
+	stack.add_child(_result_body_label)
+
+	var actions := HBoxContainer.new()
+	actions.alignment = BoxContainer.ALIGNMENT_CENTER
+	actions.add_theme_constant_override("separation", 8)
+	stack.add_child(actions)
+
+	_result_restart_button = Button.new()
+	_result_restart_button.focus_mode = Control.FOCUS_NONE
+	_result_restart_button.custom_minimum_size = Vector2(86, 28)
+	_result_restart_button.pressed.connect(restart_game)
+	actions.add_child(_result_restart_button)
+
+	_result_menu_button = Button.new()
+	_result_menu_button.focus_mode = Control.FOCUS_NONE
+	_result_menu_button.custom_minimum_size = Vector2(72, 28)
+	_result_menu_button.pressed.connect(_on_menu_requested)
+	actions.add_child(_result_menu_button)
+
+
+func _show_result_overlay() -> void:
+	if result_overlay == null:
+		return
+	result_overlay.visible = true
+	_refresh_result_overlay_texts()
+
+
+func _hide_result_overlay() -> void:
+	if result_overlay != null:
+		result_overlay.visible = false
+
+
+func _refresh_result_overlay_texts() -> void:
+	if result_overlay == null or _result_title_label == null:
+		return
+	if game_state == null:
+		return
+	_result_restart_button.text = tr("UI_RESTART")
+	_result_menu_button.text = tr("UI_MENU")
+	_result_body_label.text = tr("UI_RESULT_NEXT_ACTION")
+	if game_state.game_won_by != BoardLogic.EMPTY:
+		var character = game_state.get_character_for_player(game_state.game_won_by)
+		_result_title_label.text = _format_translation("UI_FRACTALITY_PLAIN_WIN", {
+			"name": _character_display_name(character),
+		})
+	else:
+		_result_title_label.text = tr("UI_DRAW_SCENE_TITLE")
+
+
+func is_result_overlay_visible_for_test() -> bool:
+	return result_overlay != null and result_overlay.visible
+
+
+func get_result_title_for_test() -> String:
+	return "" if _result_title_label == null else _result_title_label.text
 
 
 func _audio_manager():
@@ -575,13 +782,45 @@ func _use_ai_ability_if_ready(planned_move: Vector2i) -> void:
 	if not game_state.can_current_player_use_ability():
 		return
 
-	var target_board_idx := planned_move.y
-	if not _is_open_board(target_board_idx):
-		target_board_idx = _first_open_board()
+	var target_board_idx := _choose_ai_freeze_target(planned_move)
 	if target_board_idx == -1:
 		return
 
 	game_state.use_ability(target_board_idx)
+
+
+func _choose_ai_freeze_target(planned_move: Vector2i) -> int:
+	if _is_open_board(planned_move.y) and _board_has_immediate_threat(planned_move.y, BoardLogic.PLAYER1):
+		return planned_move.y
+
+	if game_state.board.active_board == BoardLogic.FREE_CHOICE:
+		return _first_player_threat_board()
+
+	return -1
+
+
+func _first_player_threat_board() -> int:
+	for board_idx: int in 9:
+		if _is_open_board(board_idx) and _board_has_immediate_threat(board_idx, BoardLogic.PLAYER1):
+			return board_idx
+	return -1
+
+
+func _board_has_immediate_threat(board_idx: int, player: int) -> bool:
+	if not _is_open_board(board_idx):
+		return false
+	var cells: Array = game_state.board.small_boards[board_idx]
+	for line: Array in BoardLogic.WIN_LINES:
+		var player_count := 0
+		var empty_count := 0
+		for cell_idx: int in line:
+			if cells[cell_idx] == player:
+				player_count += 1
+			elif cells[cell_idx] == BoardLogic.EMPTY:
+				empty_count += 1
+		if player_count == 2 and empty_count == 1:
+			return true
+	return false
 
 
 func _is_open_board(board_idx: int) -> bool:
@@ -595,6 +834,13 @@ func _is_open_board(board_idx: int) -> bool:
 func _first_open_board() -> int:
 	for board_idx: int in 9:
 		if _is_open_board(board_idx):
+			return board_idx
+	return -1
+
+
+func _first_open_board_except(excluded_board_idx: int) -> int:
+	for board_idx: int in 9:
+		if board_idx != excluded_board_idx and _is_open_board(board_idx):
 			return board_idx
 	return -1
 
@@ -645,6 +891,7 @@ func _on_game_draw() -> void:
 	_play_draw_audio("disco_jingle")
 	_play_draw_audio("milk_sip_loop")
 	hud.show_draw()
+	_show_result_overlay()
 
 
 func _on_active_board_changed(_board_idx: int) -> void:
