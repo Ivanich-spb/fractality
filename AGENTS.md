@@ -30,9 +30,11 @@
 - Для Web export не полагайся только на raw CSV: Godot импортирует переводы в `ui.<locale>.translation`, и runtime должен поддерживать этот fallback.
 - First-run onboarding держи коротким и action-driven: hint/status в HUD, подсветка доступных досок, active-board pulse на ошибке, без tutorial wall и без перекрытия игрового поля.
 - Игровой экран строится как versus layout: слева `PLAYER1/X`, справа `PLAYER2/O`, доска в центре, status/actions снизу.
+- Целевой runtime viewport: `960×540`. Проверяй читаемость на desktop `960×540` и mobile landscape; старый `640×360` больше не является целевой плотностью UI.
 - Текущий ход показывай подсветкой панели игрока, а не перегруженной строкой текста наверху.
-- `Menu` и `Restart` — вторичные действия в нижней action bar; ability должна быть заметнее и ближе к текущему игровому действию.
-- Портреты игроков подключай через `CharacterData.sprite_refs["portrait"]`; если ассета нет, `PlayerPanel` обязан сохранять fallback на символ X/O.
+- `Menu` и `Restart` — вторичные действия в нижней action bar; ability живёт только в активной `PlayerPanel` и не дублируется в HUD.
+- `PlayerPanel` должен показывать крупный portrait/sprite, имя и одну кнопку способности. Не возвращай отдельные `X/O`, `Ready/Used` и `Use {ability}` в боковую панель без отдельного решения.
+- Портреты игроков подключай через `CharacterData.sprite_refs["portrait"]`; если ассета нет, `PlayerPanel` обязан сохранять fallback внутри portrait area.
 - Полный контракт графики и звука живёт в `assets/ASSET_MAP.md`; новые персонажи должны заполнять все обязательные ключи `CharacterData.sprite_refs` и `CharacterData.audio_refs`, даже если часть значений пока пустые строки.
 - Отсутствующий asset ref не должен ломать игру: UI/audio слой использует fallback и продолжает матч.
 - Interaction polish должен быть UI-only: pop/flash/подсветки живут в `Cell`/`Board`/`PlayerPanel`, не в `BoardLogic`.
@@ -83,7 +85,7 @@ node tools/web_smoke/web_smoke.mjs
 (cd export/web && zip -qr ../fractality-web-mvp.zip .)
 ```
 
-- Проверяй desktop 640×360 и mobile landscape. Portrait сейчас допустимо letterbox-ится, потому что игра проектируется как 16:9 board-first UI.
+- Проверяй desktop 960×540 и mobile landscape. Portrait сейчас допустимо letterbox-ится, потому что игра проектируется как 16:9 board-first UI.
 
 ## Творческое направление
 

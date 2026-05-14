@@ -29,9 +29,9 @@ async function main() {
 	try {
 		browser = await chromium.launch({ headless: true });
 		const desktop = await smokePage(browser, `http://127.0.0.1:${port}/`, {
-			name: "desktop-640x360",
-			viewport: { width: 640, height: 360 },
-			screenshotPath: path.join(outputDir, "desktop-640x360.png"),
+			name: "desktop-960x540",
+			viewport: { width: 960, height: 540 },
+			screenshotPath: path.join(outputDir, "desktop-960x540.png"),
 		});
 		const mobile = await smokePage(browser, `http://127.0.0.1:${port}/`, {
 			name: "mobile-landscape",

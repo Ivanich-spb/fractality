@@ -14,8 +14,8 @@ var boards: Array[PanelContainer] = []
 
 func _ready() -> void:
 	columns = 3
-	add_theme_constant_override("h_separation", 6)
-	add_theme_constant_override("v_separation", 6)
+	add_theme_constant_override("h_separation", 8)
+	add_theme_constant_override("v_separation", 8)
 	_ensure_boards()
 
 

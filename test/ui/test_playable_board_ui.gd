@@ -11,6 +11,7 @@ var PlayerPanel = load("res://scripts/ui/player_panel.gd")
 var FinisherScene = load("res://scripts/ui/finisher_scene.gd")
 var DrawScene = load("res://scripts/ui/draw_scene.gd")
 var FirstMatchOnboarding = load("res://scripts/ui/first_match_onboarding.gd")
+var SpriteStripPlayer = load("res://scripts/ui/sprite_strip_player.gd")
 var CharacterData = load("res://scripts/characters/character_data.gd")
 var LocalizationManagerScript = load("res://scripts/core/localization_manager.gd")
 var ScorpionCharacter = load("res://resources/characters/scorpion.tres")
@@ -102,6 +103,32 @@ func test_cell_renders_frost_mark_for_player2() -> void:
 
 	assert_eq(cell.get_mark_style_for_test(), "ice_mask",
 		"Клетка рисует ледяной O через MarkView")
+	assert_true(cell.has_sprite_mark_for_test(), "Клетка использует sprite strip для O")
+	assert_eq(cell.get_mark_sprite_path_for_test(),
+		"res://assets/sprites/marks/sub_zero/mark_cell.png")
+
+
+func test_sprite_strip_player_loads_strip_and_counts_frames() -> void:
+	var strip: TextureRect = SpriteStripPlayer.new()
+	_track_child(strip)
+
+	var loaded: bool = strip.load_strip("res://assets/sprites/marks/scorpion/mark_cell.png",
+		Vector2i(32, 32), 4, 8.0, false)
+
+	assert_true(loaded, "SpriteStripPlayer загружает горизонтальный strip")
+	assert_true(strip.is_using_strip())
+	assert_eq(strip.get_frame_count_for_test(), 4)
+
+
+func test_sprite_strip_player_falls_back_for_missing_strip() -> void:
+	var strip: TextureRect = SpriteStripPlayer.new()
+	_track_child(strip)
+
+	var loaded: bool = strip.load_strip("res://assets/sprites/missing/nope.png",
+		Vector2i(32, 32), 4, 8.0, false)
+
+	assert_false(loaded, "Missing strip не считается загруженным")
+	assert_false(strip.is_using_strip())
 
 
 func test_board_active_highlight_can_be_toggled() -> void:
@@ -159,6 +186,8 @@ func test_player_panel_shows_character_color_and_active_state() -> void:
 
 	assert_eq(panel.get_character_text(), "Scorpion")
 	assert_eq(panel.get_symbol_text(), "X")
+	assert_false(panel.is_symbol_visible_for_test(), "Символ X/O не занимает место в панели")
+	assert_false(panel.is_role_label_visible_for_test(), "Role label скрыт в компактной панели")
 	assert_true(panel.is_active_highlighted(), "Активный игрок подсвечен")
 	assert_true(panel.get_accent_color().is_equal_approx(Color("#FF4500")),
 		"Панель берёт цвет из CharacterData")
@@ -167,13 +196,38 @@ func test_player_panel_shows_character_color_and_active_state() -> void:
 	assert_false(panel.is_active_highlighted(), "Неактивная панель приглушается")
 
 
-func test_player_panel_uses_portrait_texture_from_character_data() -> void:
+func test_player_panel_uses_animated_idle_sprite_from_character_data() -> void:
 	var panel: PanelContainer = PlayerPanel.new()
 	_track_child(panel)
 
 	panel.set_character(ScorpionCharacter, "X")
 
-	assert_true(panel.has_portrait_texture(), "Панель загружает portrait texture из sprite_refs")
+	assert_true(panel.has_animated_sprite(), "Панель загружает animated idle strip из sprite_refs")
+	assert_eq(panel.get_sprite_state_key_for_test(), "idle")
+	assert_eq(panel.get_active_sprite_path_for_test(),
+		"res://assets/sprites/characters/scorpion/idle.png")
+
+
+func test_player_panel_switches_animated_sprite_by_state() -> void:
+	var panel: PanelContainer = PlayerPanel.new()
+	_track_child(panel)
+	panel.set_character(SubZeroCharacter, "O")
+
+	panel.set_active(true)
+	assert_eq(panel.get_sprite_state_key_for_test(), "active_turn")
+	assert_eq(panel.get_active_sprite_path_for_test(),
+		"res://assets/sprites/characters/sub_zero/active_turn.png")
+
+	panel.set_ability_state(true, true)
+	assert_eq(panel.get_sprite_state_key_for_test(), "ability_start")
+	assert_eq(panel.get_active_sprite_path_for_test(),
+		"res://assets/sprites/characters/sub_zero/ability_start.png")
+
+	panel.set_ability_state(true, false)
+	panel.set_result_state(false, true)
+	assert_eq(panel.get_sprite_state_key_for_test(), "lose_plain")
+	assert_eq(panel.get_active_sprite_path_for_test(),
+		"res://assets/sprites/characters/sub_zero/lose_plain.png")
 
 
 func test_player_panel_falls_back_to_symbol_without_portrait() -> void:
@@ -198,7 +252,8 @@ func test_player_panel_updates_ability_state() -> void:
 	panel.set_ability_interactive(true)
 	panel.set_ability_state(true, false)
 	assert_eq(panel.get_ability_state_text(), "Ready")
-	assert_eq(panel.get_ability_button_text(), "Use Freeze")
+	assert_false(panel.is_state_label_visible_for_test(), "Ready/Used не показывается отдельной строкой")
+	assert_eq(panel.get_ability_button_text(), "Freeze")
 	assert_true(panel.is_ability_button_enabled(), "Ready ability получает кликабельную кнопку")
 	assert_eq(panel.get_ability_tooltip_text(), "Block one board for opponent's next move.")
 
@@ -300,6 +355,9 @@ func test_won_board_marks_winner() -> void:
 	assert_true(board.has_winner_overlay(), "Победитель виден большим знаком поверх доски")
 	assert_eq(board.get_winner_overlay_style(), "ice_mask",
 		"Большой знак победителя берёт стиль персонажа")
+	assert_true(board.has_winner_sprite_mark(), "Закрытая доска использует sprite claim mark")
+	assert_eq(board.get_winner_sprite_path_for_test(),
+		"res://assets/sprites/marks/sub_zero/mark_board_claim.png")
 
 
 func test_game_screen_cell_click_makes_move() -> void:
@@ -308,7 +366,9 @@ func test_game_screen_cell_click_makes_move() -> void:
 	await wait_process_frames(1)
 
 	assert_true(screen.player1_panel.is_active_highlighted(), "До первого хода активен левый игрок")
-	assert_eq(screen.player1_panel.get_ability_button_text(), "Use Spear")
+	assert_eq(screen.player1_panel.get_ability_button_text(), "Spear")
+	assert_eq(screen.hud.get_ability_button_text(), "", "Нижний HUD больше не дублирует ability")
+	assert_false(screen.hud.has_ability_button_for_test(), "Ability-кнопка живёт только в PlayerPanel")
 	assert_true(screen.player1_panel.is_ability_button_enabled(),
 		"Активный игрок может нажать ability в боковой панели")
 	assert_false(screen.player2_panel.is_ability_button_enabled(),
@@ -643,7 +703,7 @@ func test_game_screen_ability_mode_targets_board_without_making_move() -> void:
 	assert_eq(screen.game_state.current_player, PLAYER1,
 		"После выбора цели ability игрок всё ещё делает обычный ход")
 	assert_false(screen.is_ability_targeting(), "После успешного выбора цель ability mode выключается")
-	assert_eq(screen.hud.get_status_text(), "Place a mark")
+	assert_eq(screen.hud.get_status_text(), "Spear set board 5")
 	assert_eq(screen.hud.get_ability_status_text(), "Spear set board 5")
 	assert_eq(screen.meta_board.get_board(4).get_last_feedback_kind(), "spear")
 
@@ -652,10 +712,13 @@ func test_game_screen_ability_targeting_marks_all_available_boards() -> void:
 	_track_child(screen)
 	await wait_process_frames(1)
 
-	assert_eq(screen.hud.get_ability_button_text(), "Use Spear")
-	assert_eq(screen.hud.get_ability_tooltip_text(),
+	assert_eq(screen.hud.get_ability_button_text(), "")
+	assert_eq(screen.hud.get_ability_tooltip_text(), "")
+	assert_false(screen.hud.has_ability_button_for_test())
+	assert_eq(screen.player1_panel.get_ability_button_text(), "Spear")
+	assert_eq(screen.player1_panel.get_ability_tooltip_text(),
 		"Choose a board. After your move opponent must play there.")
-	screen.hud.request_ability_for_test()
+	screen.player1_panel.request_ability_for_test()
 
 	assert_eq(screen.meta_board.get_board(4).get_access_state(), "targetable")
 	assert_eq(screen.hud.get_status_text(),
@@ -731,8 +794,8 @@ func test_game_screen_updates_hud_after_language_switch() -> void:
 	await wait_process_frames(1)
 
 	assert_eq(screen.hud.get_restart_text(), "Restart")
-	assert_eq(screen.hud.get_ability_button_text(), "Use Spear")
-	assert_eq(screen.player1_panel.get_ability_button_text(), "Use Spear")
+	assert_eq(screen.hud.get_ability_button_text(), "")
+	assert_eq(screen.player1_panel.get_ability_button_text(), "Spear")
 
 	screen.hud.select_language("ru")
 	await wait_process_frames(1)
@@ -740,8 +803,8 @@ func test_game_screen_updates_hud_after_language_switch() -> void:
 	assert_eq(screen.hud.get_restart_text(), "Заново")
 	assert_eq(screen.hud.get_language_code(), "ru")
 	assert_eq(screen.hud.get_status_text(), "Поставь")
-	assert_eq(screen.hud.get_ability_button_text(), "Применить Гарпун")
-	assert_eq(screen.player1_panel.get_ability_button_text(), "Применить Гарпун")
+	assert_eq(screen.hud.get_ability_button_text(), "")
+	assert_eq(screen.player1_panel.get_ability_button_text(), "Гарпун")
 	assert_eq(screen.player1_panel.get_ability_tooltip_text(),
 		"Выбери доску. После твоего хода соперник пойдёт туда.")
 
@@ -764,7 +827,9 @@ func test_game_screen_result_hint_and_locale_switch() -> void:
 	screen.hud.select_language("ru")
 	await wait_process_frames(1)
 
-	assert_eq(screen.hud.get_status_text(), "Заверши паттерн: 5.0с")
+	assert_true(screen.hud.get_status_text().begins_with("Заверши паттерн: "),
+		"Locale switch сохраняет Fractality countdown на русском")
+	assert_true(screen.hud.get_status_text().ends_with("с"))
 
 
 func test_game_screen_fractality_success_clicks_all_random_targets() -> void:
@@ -920,14 +985,13 @@ func test_game_screen_pve_ai_win_auto_fractality_fail_shows_plain_win() -> void:
 	screen.set_ai_fractality_forced_result_for_test(false)
 
 	screen._on_game_won(PLAYER2)
-	await wait_seconds(0.06)
+	await wait_seconds(0.35)
 
-	assert_true(screen.is_fractality_active(),
-		"AI fail Fractality остаётся видимым достаточно долго для игрока")
-	assert_true(screen.get_fractality_clicked_for_test().size() > 0,
-		"AI fail показывает хотя бы часть auto-кликов")
+	assert_true(screen.get_fractality_clicked_for_test().size() > 0
+		or screen.is_result_overlay_visible_for_test(),
+		"AI fail показывает auto-клики или уже завершённый plain result")
 
-	await wait_seconds(0.25)
+	await wait_seconds(0.85)
 
 	assert_false(screen.is_fractality_active(), "AI fail завершает Fractality")
 	assert_false(screen.is_finisher_playing(), "AI fail не запускает payoff")

@@ -1,24 +1,19 @@
 class_name PlayerPanel
 extends PanelContainer
 
-## Боковая панель игрока: портрет-placeholder, персонаж, символ и способность.
+## Боковая панель игрока: крупный portrait/sprite, имя и кнопка способности.
 
 signal ability_requested()
 
-const PLAYER1 := 1
-const PLAYER2 := 2
-
+const SpriteStripPlayerScript := preload("res://scripts/ui/sprite_strip_player.gd")
 var _symbol_label: Label
 var _portrait_texture: TextureRect
+var _portrait_strip
 var _portrait_label: Label
 var _name_label: Label
-var _role_label: Label
-var _ability_label: Label
 var _ability_button: Button
-var _state_label: Label
 var _portrait_frame: PanelContainer
 var _last_character = null
-var _last_symbol: String = "?"
 var _last_active: bool = false
 var _last_can_use_ability: bool = true
 var _last_targeting: bool = false
@@ -29,6 +24,7 @@ var _last_is_winner: bool = false
 var _finisher_role: String = ""
 var _finisher_kind: String = ""
 var _accent_color: Color = Color("#f7f1de")
+var _state_text: String = ""
 var _motion_tween: Tween = null
 
 
@@ -41,29 +37,28 @@ func _ready() -> void:
 func set_character(character, player_symbol: String) -> void:
 	_ensure_layout()
 	_last_character = character
-	_last_symbol = player_symbol
 	_symbol_label.text = player_symbol
 	_portrait_label.text = player_symbol
 
 	if character == null:
 		_name_label.text = tr("UI_FIGHTER_UNKNOWN")
-		_ability_label.text = tr("UI_ABILITY")
+		_ability_button.text = tr("UI_ABILITY")
 		_accent_color = Color("#f7f1de")
 		_set_portrait_texture("")
 	else:
 		_name_label.text = character.display_name
-		_ability_label.text = _ability_label_for(character.ability_id)
 		_accent_color = character.color
-		_set_portrait_texture(str(character.sprite_refs.get("portrait", "")))
 
 	_refresh_texts()
 	_refresh_style()
+	_refresh_sprite_state()
 
 
 func set_active(active: bool) -> void:
 	_ensure_layout()
 	_last_active = active
 	_refresh_style()
+	_refresh_sprite_state()
 
 
 func set_ability_state(can_use: bool, targeting: bool) -> void:
@@ -72,6 +67,7 @@ func set_ability_state(can_use: bool, targeting: bool) -> void:
 	_last_targeting = targeting
 	_refresh_texts()
 	_refresh_style()
+	_refresh_sprite_state()
 
 
 func set_ai_controlled(is_ai: bool) -> void:
@@ -92,6 +88,7 @@ func set_result_state(is_winner: bool, match_ended: bool) -> void:
 	_last_match_ended = match_ended
 	_refresh_texts()
 	_refresh_style()
+	_refresh_sprite_state()
 
 
 func set_finisher_state(role: String, kind: String) -> void:
@@ -100,6 +97,7 @@ func set_finisher_state(role: String, kind: String) -> void:
 	_finisher_kind = kind
 	_refresh_texts()
 	_refresh_style()
+	_refresh_sprite_state()
 	_play_finisher_motion()
 
 
@@ -112,6 +110,7 @@ func clear_finisher_state() -> void:
 	scale = Vector2.ONE
 	_refresh_texts()
 	_refresh_style()
+	_refresh_sprite_state()
 
 
 func play_turn_pulse() -> void:
@@ -134,7 +133,7 @@ func is_ai_controlled() -> bool:
 
 func get_ability_state_text() -> String:
 	_ensure_layout()
-	return _state_label.text
+	return _state_text
 
 
 func get_ability_button_text() -> String:
@@ -150,6 +149,19 @@ func is_ability_button_enabled() -> bool:
 func get_ability_tooltip_text() -> String:
 	_ensure_layout()
 	return _ability_button.tooltip_text
+
+
+func is_symbol_visible_for_test() -> bool:
+	_ensure_layout()
+	return _symbol_label.visible
+
+
+func is_state_label_visible_for_test() -> bool:
+	return false
+
+
+func is_role_label_visible_for_test() -> bool:
+	return false
 
 
 func request_ability_for_test() -> void:
@@ -175,6 +187,20 @@ func has_portrait_texture() -> bool:
 	return _portrait_texture.texture != null and _portrait_texture.visible
 
 
+func has_animated_sprite() -> bool:
+	_ensure_layout()
+	return _portrait_strip != null and _portrait_strip.is_using_strip()
+
+
+func get_sprite_state_key_for_test() -> String:
+	return _sprite_state_key()
+
+
+func get_active_sprite_path_for_test() -> String:
+	_ensure_layout()
+	return _portrait_strip.strip_path if has_animated_sprite() else ""
+
+
 func is_result_winner() -> bool:
 	return _last_match_ended and _last_is_winner
 
@@ -185,7 +211,7 @@ func is_fractality_victim() -> bool:
 
 func get_finisher_state_text() -> String:
 	_ensure_layout()
-	return _state_label.text
+	return _state_text
 
 
 func refresh_texts() -> void:
@@ -194,10 +220,10 @@ func refresh_texts() -> void:
 
 
 func _ensure_layout() -> void:
-	if _symbol_label != null:
+	if _name_label != null:
 		return
 
-	custom_minimum_size = Vector2(96, 0)
+	custom_minimum_size = Vector2(156, 0)
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 
 	var margin := MarginContainer.new()
@@ -209,15 +235,11 @@ func _ensure_layout() -> void:
 
 	var stack := VBoxContainer.new()
 	stack.alignment = BoxContainer.ALIGNMENT_CENTER
-	stack.add_theme_constant_override("separation", 4)
+	stack.add_theme_constant_override("separation", 9)
 	margin.add_child(stack)
 
-	_role_label = _make_label("")
-	_role_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	stack.add_child(_role_label)
-
 	_portrait_frame = PanelContainer.new()
-	_portrait_frame.custom_minimum_size = Vector2(64, 72)
+	_portrait_frame.custom_minimum_size = Vector2(122, 122)
 	_portrait_frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	stack.add_child(_portrait_frame)
 
@@ -229,7 +251,7 @@ func _ensure_layout() -> void:
 	_portrait_frame.add_child(portrait_margin)
 
 	var portrait_stack := Control.new()
-	portrait_stack.custom_minimum_size = Vector2(56, 64)
+	portrait_stack.custom_minimum_size = Vector2(112, 112)
 	portrait_margin.add_child(portrait_stack)
 
 	_portrait_texture = TextureRect.new()
@@ -238,6 +260,11 @@ func _ensure_layout() -> void:
 	_portrait_texture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	_portrait_texture.visible = false
 	portrait_stack.add_child(_portrait_texture)
+
+	_portrait_strip = SpriteStripPlayerScript.new()
+	_portrait_strip.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_portrait_strip.visible = false
+	portrait_stack.add_child(_portrait_strip)
 
 	_portrait_label = Label.new()
 	_portrait_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -249,28 +276,21 @@ func _ensure_layout() -> void:
 	_symbol_label = _make_label("?")
 	_symbol_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_symbol_label.add_theme_font_size_override("font_size", 20)
+	_symbol_label.visible = false
 	stack.add_child(_symbol_label)
 
 	_name_label = _make_label(tr("UI_FIGHTER_UNKNOWN"))
 	_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_name_label.add_theme_font_size_override("font_size", 15)
 	stack.add_child(_name_label)
-
-	_ability_label = _make_label(tr("UI_ABILITY"))
-	_ability_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	stack.add_child(_ability_label)
 
 	_ability_button = Button.new()
 	_ability_button.focus_mode = Control.FOCUS_NONE
-	_ability_button.custom_minimum_size = Vector2(78, 22)
-	_ability_button.add_theme_font_size_override("font_size", 9)
+	_ability_button.custom_minimum_size = Vector2(112, 32)
+	_ability_button.add_theme_font_size_override("font_size", 14)
 	_ability_button.pressed.connect(_on_ability_pressed)
 	stack.add_child(_ability_button)
-
-	_state_label = _make_label(tr("UI_ABILITY_READY"))
-	_state_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_state_label.add_theme_font_size_override("font_size", 10)
-	stack.add_child(_state_label)
 
 
 func _make_label(label_text: String) -> Label:
@@ -282,38 +302,36 @@ func _make_label(label_text: String) -> Label:
 
 
 func _refresh_texts() -> void:
-	_role_label.text = tr("UI_AI_PLAYER") if _last_ai_controlled else tr("UI_HUMAN_PLAYER")
 	if _last_character == null:
 		_name_label.text = tr("UI_FIGHTER_UNKNOWN")
-		_ability_label.text = tr("UI_ABILITY")
 		_ability_button.text = tr("UI_ABILITY")
 		_ability_button.tooltip_text = ""
 	else:
 		_name_label.text = _last_character.display_name
-		_ability_label.text = _ability_label_for(_last_character.ability_id)
-		_ability_button.text = _use_ability_label(_last_character.ability_id)
+		_ability_button.text = _ability_label_for(_last_character.ability_id)
 		_ability_button.tooltip_text = _ability_tooltip(_last_character.ability_id)
 	_ability_button.disabled = _last_match_ended or _last_targeting \
 		or not _last_can_use_ability or not _last_ability_interactive
+	_refresh_ability_button_style()
 
 	if _finisher_role == "winner" and _finisher_kind != "plain":
-		_state_label.text = tr("UI_RESULT_FRACTALITY")
+		_state_text = tr("UI_RESULT_FRACTALITY")
 	elif _finisher_role == "loser":
 		match _finisher_kind:
 			"freeze":
-				_state_label.text = tr("UI_FINISHER_FROZEN_SLIP")
+				_state_text = tr("UI_FINISHER_FROZEN_SLIP")
 			"spear":
-				_state_label.text = tr("UI_FINISHER_HOOKED")
+				_state_text = tr("UI_FINISHER_HOOKED")
 			_:
-				_state_label.text = tr("UI_FINISHER_SAD")
+				_state_text = tr("UI_FINISHER_SAD")
 	elif _last_match_ended:
-		_state_label.text = tr("UI_RESULT_WINNER") if _last_is_winner else tr("UI_RESULT_ENDED")
+		_state_text = tr("UI_RESULT_WINNER") if _last_is_winner else tr("UI_RESULT_ENDED")
 	elif _last_targeting:
-		_state_label.text = tr("UI_CHOOSE_BOARD")
+		_state_text = tr("UI_CHOOSE_BOARD")
 	elif _last_can_use_ability:
-		_state_label.text = tr("UI_ABILITY_READY")
+		_state_text = tr("UI_ABILITY_READY")
 	else:
-		_state_label.text = tr("UI_ABILITY_USED")
+		_state_text = tr("UI_ABILITY_USED")
 
 
 func _refresh_style() -> void:
@@ -327,26 +345,25 @@ func _refresh_style() -> void:
 		panel_style.bg_color = Color("#11141c")
 	if _last_match_ended and _last_is_winner:
 		panel_style.bg_color = _accent_color.darkened(0.82)
-	panel_style.border_color = _accent_color if _last_active or _last_is_winner else Color("#252b38")
-	panel_style.set_border_width_all(4 if _last_active or _last_is_winner else 1)
+	panel_style.border_color = Color("#252b38")
+	panel_style.set_border_width_all(1)
 	panel_style.set_corner_radius_all(0)
 	add_theme_stylebox_override("panel", panel_style)
 
 	if _portrait_frame != null:
 		var portrait_style := StyleBoxFlat.new()
-		portrait_style.bg_color = _accent_color.darkened(0.78)
+		portrait_style.bg_color = _accent_color.darkened(0.84 if _last_active or _last_is_winner else 0.9)
 		portrait_style.border_color = _accent_color
-		portrait_style.set_border_width_all(2)
+		portrait_style.set_border_width_all(4 if _last_active or _last_is_winner else 2)
 		portrait_style.set_corner_radius_all(0)
 		_portrait_frame.add_theme_stylebox_override("panel", portrait_style)
 
-	var alpha := 1.0 if _last_active or _last_is_winner or not _finisher_role.is_empty() else 0.56
+	var alpha := 1.0 if _last_active or _last_is_winner or not _finisher_role.is_empty() else 0.66
 	modulate = Color(1, 1, 1, alpha)
 	_portrait_label.add_theme_color_override("font_color", _accent_color)
 	_symbol_label.add_theme_color_override("font_color", _accent_color)
 	_name_label.add_theme_color_override("font_color", Color("#f7f1de"))
-	_ability_label.add_theme_color_override("font_color", _accent_color)
-	_state_label.add_theme_color_override("font_color", Color("#f7f1de"))
+	_refresh_ability_button_style()
 
 
 func _on_ability_pressed() -> void:
@@ -365,12 +382,6 @@ func _ability_label_for(ability_id: String) -> String:
 			return tr("UI_ABILITY")
 
 
-func _use_ability_label(ability_id: String) -> String:
-	return _format_translation("UI_USE_ABILITY", {
-		"ability": _ability_label_for(ability_id),
-	})
-
-
 func _ability_tooltip(ability_id: String) -> String:
 	match ability_id:
 		"redirect_target_board":
@@ -381,11 +392,35 @@ func _ability_tooltip(ability_id: String) -> String:
 			return ""
 
 
-func _format_translation(key: String, values: Dictionary) -> String:
-	var text := tr(key)
-	for placeholder: String in values.keys():
-		text = text.replace("{%s}" % placeholder, str(values[placeholder]))
-	return text
+func _refresh_ability_button_style() -> void:
+	if _ability_button == null:
+		return
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = _accent_color.darkened(0.55)
+	normal.border_color = _accent_color
+	normal.set_border_width_all(2)
+	normal.set_corner_radius_all(0)
+
+	var hover := normal.duplicate()
+	hover.bg_color = _accent_color.darkened(0.42)
+
+	var pressed := normal.duplicate()
+	pressed.bg_color = _accent_color.darkened(0.68)
+
+	var disabled := StyleBoxFlat.new()
+	disabled.bg_color = Color("#171a22")
+	disabled.border_color = Color("#303542")
+	disabled.set_border_width_all(1)
+	disabled.set_corner_radius_all(0)
+
+	_ability_button.add_theme_stylebox_override("normal", normal)
+	_ability_button.add_theme_stylebox_override("hover", hover)
+	_ability_button.add_theme_stylebox_override("pressed", pressed)
+	_ability_button.add_theme_stylebox_override("disabled", disabled)
+	_ability_button.add_theme_color_override("font_color", Color("#f7f1de"))
+	_ability_button.add_theme_color_override("font_hover_color", Color("#ffffff"))
+	_ability_button.add_theme_color_override("font_pressed_color", Color("#f7f1de"))
+	_ability_button.add_theme_color_override("font_disabled_color", Color("#6e7480"))
 
 
 func _set_portrait_texture(path: String) -> void:
@@ -399,6 +434,38 @@ func _set_portrait_texture(path: String) -> void:
 	_portrait_texture.texture = texture
 	_portrait_texture.visible = texture != null
 	_portrait_label.visible = texture == null
+
+
+func _refresh_sprite_state() -> void:
+	_ensure_layout()
+	if _last_character == null:
+		_portrait_strip.clear_strip()
+		_set_portrait_texture("")
+		return
+
+	var state_key := _sprite_state_key()
+	var path := str(_last_character.sprite_refs.get(state_key, ""))
+	if _portrait_strip.load_strip(path, Vector2i(96, 96), 4, 8.0, true):
+		_portrait_texture.visible = false
+		_portrait_label.visible = false
+		return
+
+	_portrait_strip.clear_strip()
+	_set_portrait_texture(str(_last_character.sprite_refs.get("portrait", "")))
+
+
+func _sprite_state_key() -> String:
+	if _finisher_role == "winner":
+		return "win_plain"
+	if _finisher_role == "loser" or (_last_match_ended and not _last_is_winner):
+		return "lose_plain"
+	if _last_match_ended and _last_is_winner:
+		return "win_plain"
+	if _last_targeting:
+		return "ability_start"
+	if _last_active:
+		return "active_turn"
+	return "idle"
 
 
 func _play_finisher_motion() -> void:

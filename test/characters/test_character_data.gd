@@ -44,6 +44,10 @@ func test_vertical_slice_resources_define_expected_characters() -> void:
 	_assert_character_has_asset_ref_keys(scorpion)
 	assert_eq(scorpion.sprite_refs["finisher_impact"],
 		"res://assets/sprites/finishers/scorpion/impact.png")
+	assert_eq(scorpion.sprite_refs["idle"],
+		"res://assets/sprites/characters/scorpion/idle.png")
+	assert_eq(scorpion.sprite_refs["mark_cell"],
+		"res://assets/sprites/marks/scorpion/mark_cell.png")
 	assert_eq(scorpion.audio_refs["finisher_impact"],
 		"res://assets/audio/finishers/scorpion/impact.ogg")
 
@@ -54,6 +58,10 @@ func test_vertical_slice_resources_define_expected_characters() -> void:
 	_assert_character_has_asset_ref_keys(sub_zero)
 	assert_eq(sub_zero.sprite_refs["finisher_impact"],
 		"res://assets/sprites/finishers/sub_zero/impact.png")
+	assert_eq(sub_zero.sprite_refs["idle"],
+		"res://assets/sprites/characters/sub_zero/idle.png")
+	assert_eq(sub_zero.sprite_refs["mark_cell"],
+		"res://assets/sprites/marks/sub_zero/mark_cell.png")
 	assert_eq(sub_zero.audio_refs["finisher_impact"],
 		"res://assets/audio/finishers/sub_zero/impact.ogg")
 

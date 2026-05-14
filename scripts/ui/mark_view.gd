@@ -3,6 +3,7 @@ extends Control
 
 ## UI-only знак игрока. Рисуется кодом, чтобы MVP-эффекты не зависели от финальных sprite sheets.
 
+const SpriteStripPlayerScript := preload("res://scripts/ui/sprite_strip_player.gd")
 const PLAYER1 := 1
 const PLAYER2 := 2
 
@@ -10,15 +11,21 @@ var owner_player: int = 0
 var symbol_style: String = ""
 var accent_color: Color = Color("#f7f1de")
 var large: bool = false
+var _last_character = null
+var _sprite_player
+var _sprite_path: String = ""
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ensure_sprite_player()
 	_refresh_size()
 
 
 func configure(player: int, character = null, fallback_symbol: String = "") -> void:
+	_ensure_sprite_player()
 	owner_player = player
+	_last_character = character
 	if character != null:
 		symbol_style = character.symbol_style
 		accent_color = character.color
@@ -31,12 +38,14 @@ func configure(player: int, character = null, fallback_symbol: String = "") -> v
 	else:
 		symbol_style = ""
 		accent_color = Color("#f7f1de")
+	_set_sprite_from_character()
 	queue_redraw()
 
 
 func set_large_mark(enabled: bool) -> void:
 	large = enabled
 	_refresh_size()
+	_set_sprite_from_character()
 	queue_redraw()
 
 
@@ -44,7 +53,18 @@ func get_mark_style() -> String:
 	return symbol_style
 
 
+func has_sprite_mark() -> bool:
+	_ensure_sprite_player()
+	return _sprite_player.is_using_strip()
+
+
+func get_sprite_path_for_test() -> String:
+	return _sprite_path
+
+
 func play_pop() -> void:
+	if _sprite_player != null and _sprite_player.is_using_strip():
+		_sprite_player.play_from_start()
 	pivot_offset = size * 0.5
 	if not is_inside_tree():
 		return
@@ -57,6 +77,8 @@ func play_pop() -> void:
 
 func _draw() -> void:
 	if owner_player == 0 or symbol_style.is_empty():
+		return
+	if _sprite_player != null and _sprite_player.is_using_strip():
 		return
 
 	var pad := 6.0 if large else 4.0
@@ -93,4 +115,30 @@ func _draw_frost_o(rect: Rect2, stroke: float) -> void:
 
 
 func _refresh_size() -> void:
-	custom_minimum_size = Vector2(64, 64) if large else Vector2(22, 22)
+	custom_minimum_size = Vector2(104, 104) if large else Vector2(34, 34)
+
+
+func _ensure_sprite_player() -> void:
+	if _sprite_player != null:
+		return
+	_sprite_player = SpriteStripPlayerScript.new()
+	_sprite_player.name = "SpriteStripPlayer"
+	_sprite_player.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_sprite_player.visible = false
+	add_child(_sprite_player)
+
+
+func _set_sprite_from_character() -> void:
+	_ensure_sprite_player()
+	_sprite_path = ""
+	if _last_character == null:
+		_sprite_player.clear_strip()
+		return
+	var key := "mark_board_claim" if large else "mark_cell"
+	var path := str(_last_character.sprite_refs.get(key, ""))
+	var frame_size := Vector2i(128, 128) if large else Vector2i(32, 32)
+	var should_loop := large
+	if _sprite_player.load_strip(path, frame_size, 4, 8.0, should_loop):
+		_sprite_path = path
+	else:
+		_sprite_player.clear_strip()

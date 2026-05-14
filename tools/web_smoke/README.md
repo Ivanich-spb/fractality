@@ -7,7 +7,7 @@
 3. открывает Chromium через Playwright;
 4. ждёт видимый `canvas`;
 5. собирает console/page/request errors;
-6. сохраняет desktop `640x360` и mobile landscape screenshots.
+6. сохраняет desktop `960x540` и mobile landscape screenshots.
 
 Запуск:
 

@@ -27,20 +27,20 @@ audio_refs = {
 "voice_win_plain": ""
 }
 sprite_refs = {
-"ability_start": "",
+"ability_start": "res://assets/sprites/characters/sub_zero/ability_start.png",
 "ability_success": "",
-"active_turn": "",
+"active_turn": "res://assets/sprites/characters/sub_zero/active_turn.png",
 "draw": "",
 "finisher_aftermath": "res://assets/sprites/finishers/sub_zero/aftermath.png",
 "finisher_impact": "res://assets/sprites/finishers/sub_zero/impact.png",
 "finisher_setup": "res://assets/sprites/finishers/sub_zero/setup.png",
 "finisher_victim_loop": "",
 "hurt": "",
-"idle": "",
+"idle": "res://assets/sprites/characters/sub_zero/idle.png",
 "lose_fractality_victim": "",
-"lose_plain": "",
-"mark_board_claim": "",
-"mark_cell": "",
+"lose_plain": "res://assets/sprites/characters/sub_zero/lose_plain.png",
+"mark_board_claim": "res://assets/sprites/marks/sub_zero/mark_board_claim.png",
+"mark_cell": "res://assets/sprites/marks/sub_zero/mark_cell.png",
 "mark_cell_pop": "",
 "mark_fractality_trace": "",
 "place_mark": "",
@@ -50,5 +50,5 @@ sprite_refs = {
 "status_pulled": "",
 "thinking": "",
 "win_fractality": "",
-"win_plain": ""
+"win_plain": "res://assets/sprites/characters/sub_zero/win_plain.png"
 }

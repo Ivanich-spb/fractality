@@ -22,7 +22,7 @@ Fractality — 2D pixel art игра для itch.io (HTML5).
 - Движок: Godot 4.6
 - Язык: GDScript
 - Рендерер: GL Compatibility
-- Разрешение: 640×360 (pixel art, масштабируется целочисленно)
+- Разрешение: 960×540 (pixel art, 16:9 Web/itch target)
 - Платформа: HTML5 (itch.io)
 - Тестовый фреймворк: GUT (Godot Unit Test)
 - VCS: git, атомарные коммиты
@@ -83,7 +83,7 @@ python3 -m http.server 8060 --directory export/web
 node tools/web_smoke/web_smoke.mjs
 ```
 
-- Smoke script должен экспортировать Web MVP, открыть локальный build через HTTP, проверить видимый `canvas`, собрать console/page errors и сохранить screenshots desktop `640x360` и mobile landscape в `tools/web_smoke/output/`.
+- Smoke script должен экспортировать Web MVP, открыть локальный build через HTTP, проверить видимый `canvas`, собрать console/page errors и сохранить screenshots desktop `960x540` и mobile landscape в `tools/web_smoke/output/`.
 
 - ZIP для itch.io готовится из содержимого `export/web`, не из родительской папки:
 
@@ -92,7 +92,7 @@ node tools/web_smoke/web_smoke.mjs
 ```
 
 - Для itch.io загружать ZIP с содержимым `export/web`, сначала только на Draft/Restricted page. Public включать отдельным решением после проверки первого впечатления.
-- Текущий UI рассчитан на 640×360 landscape; на мобильных проверять минимум landscape viewport, portrait может letterbox-иться.
+- Текущий UI рассчитан на 960×540 landscape; на мобильных проверять минимум landscape viewport, portrait может letterbox-иться.
 
 ## Соглашения по именованию
 
@@ -129,16 +129,17 @@ node tools/web_smoke/web_smoke.mjs
 ### First-run UX
 - Первый запуск должен объясняться через компактные HUD hints и визуальные состояния досок.
 - Не использовать tutorial wall, модальные обучения или длинные тексты поверх поля.
-- Все hints локализовать через `assets/i18n/ui.csv`; RU-строки держать короткими для 640×360.
+- Все hints локализовать через `assets/i18n/ui.csv`; RU-строки держать короткими для 960×540.
 - Onboarding через действие: первый ход подсвечивает доступные доски, следующий hint объясняет forced board, неправильный клик пульсирует активную доску, первый ability targeting показывает ghost target state.
 - Match flow должен быть понятным без отдельного tutorial: из партии можно вернуться в меню, после win/draw HUD показывает короткий итог и следующий шаг.
 - Ability clarity важнее длинного текста: `Freeze` = “block one board for opponent's next move”, `Spear` = “choose board; after your move opponent goes there”.
 - Игровой UI — versus layout: `PLAYER1/X` слева, `PLAYER2/O` справа, доска в центре, подсказки и actions снизу.
 - Текущий ход показывается подсветкой боковой player panel; верхнюю техническую строку с turn/board/fighter не возвращать.
+- `PlayerPanel` показывает крупный portrait/sprite, имя и одну кнопку способности. Не дублировать ability в нижнем HUD, не возвращать отдельные строки `Ready/Used`, `Use {ability}` и `X/O` внутри боковой панели.
 - `PlayerPanel` должен оставаться готовым к замене placeholder-портрета на будущий `TextureRect`/bitmap-арт котика.
-- Портреты персонажей подключаются через `CharacterData.sprite_refs["portrait"]`; при отсутствии ресурса UI показывает fallback-символ X/O.
+- Портреты персонажей подключаются через `CharacterData.sprite_refs["portrait"]`; при отсутствии ресурса UI показывает fallback внутри portrait area.
 - Короткие реакции на ход/ability/AI-turn/result должны оставаться UI-only и не попадать в `BoardLogic`.
-- `Menu` и `Restart` — вторичные нижние действия; ability control должен оставаться главным действием игрока.
+- `Menu` и `Restart` — вторичные нижние действия; ability control должен оставаться главным действием игрока в активной панели персонажа.
 
 ### Animated Juice и Fractality
 - Character-specific marks: `X/O` рисуются через UI-only `MarkView` как символы персонажей, а не универсальные текстовые буквы.
@@ -176,7 +177,7 @@ node tools/web_smoke/web_smoke.mjs
 ### Графика
 - Использовать доступный `imagegen` skill для концептов, портретов, мокапов и pixel-art references.
 - Планировать графику по `assets/ASSET_MAP.md`: common UI/effects, per-character states, marks, finishers и draw scene.
-- Сгенерированные изображения не считать финальными автоматически: перед коммитом проверить читаемость в 640×360, стилистическую цельность и лицензионный статус.
+- Сгенерированные изображения не считать финальными автоматически: перед коммитом проверить читаемость в 960×540, стилистическую цельность и лицензионный статус.
 - Для публичных ассетов хранить заметку об источнике/лицензии рядом с ассетом или в отдельном manifest-файле, когда появится первый набор ассетов.
 - MVP-портреты можно хранить в `assets/sprites/portraits/` как imported PNG вместе с `.import` и записью в `promo/assets/source_notes.md`.
 

@@ -33,6 +33,10 @@ func get_move(board: BoardLogic, difficulty: Difficulty) -> Vector2i:
 	if difficulty == Difficulty.EASY and randf() < EASY_RANDOM_CHANCE:
 		return moves[randi() % moves.size()]
 
+	if _is_empty_opening(board):
+		var center := Vector2i(4, 4)
+		return center if moves.has(center) else moves[0]
+
 	var depth: int = DEPTH_BY_DIFFICULTY[difficulty]
 	var ai_player: int = board.current_player
 
@@ -150,3 +154,16 @@ func _count_potential_lines(cells: Array, player: int) -> int:
 		if has_player and not blocked:
 			count += 1
 	return count
+
+
+func _is_empty_opening(board: BoardLogic) -> bool:
+	if board.active_board != BoardLogic.FREE_CHOICE:
+		return false
+	for winner: int in board.board_winners:
+		if winner != BoardLogic.EMPTY:
+			return false
+	for small_board: Array in board.small_boards:
+		for cell: int in small_board:
+			if cell != BoardLogic.EMPTY:
+				return false
+	return true

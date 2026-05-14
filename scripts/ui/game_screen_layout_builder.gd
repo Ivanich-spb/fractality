@@ -16,18 +16,18 @@ static func build(owner: Control) -> Dictionary:
 
 	var root_margin := MarginContainer.new()
 	root_margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	root_margin.add_theme_constant_override("margin_left", 12)
-	root_margin.add_theme_constant_override("margin_top", 6)
-	root_margin.add_theme_constant_override("margin_right", 12)
-	root_margin.add_theme_constant_override("margin_bottom", 6)
+	root_margin.add_theme_constant_override("margin_left", 14)
+	root_margin.add_theme_constant_override("margin_top", 10)
+	root_margin.add_theme_constant_override("margin_right", 14)
+	root_margin.add_theme_constant_override("margin_bottom", 10)
 	owner.add_child(root_margin)
 
 	var layout := VBoxContainer.new()
-	layout.add_theme_constant_override("separation", 4)
+	layout.add_theme_constant_override("separation", 8)
 	root_margin.add_child(layout)
 
 	var versus_row := HBoxContainer.new()
-	versus_row.add_theme_constant_override("separation", 8)
+	versus_row.add_theme_constant_override("separation", 16)
 	versus_row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	layout.add_child(versus_row)
 

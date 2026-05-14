@@ -13,8 +13,6 @@ const PLAYER2 := 2
 const FREE_CHOICE := -1
 
 var _status_label: Label
-var _ability_button: Button
-var _ability_status_label: Label
 var _language_select: OptionButton
 var _menu_button: Button
 var _restart_button: Button
@@ -56,23 +54,6 @@ func update_ability(character, can_use: bool, targeting: bool) -> void:
 	_last_can_use_ability = can_use
 	_last_targeting = targeting
 
-	var ability_label := tr("UI_ABILITY")
-	var ability_tooltip := ""
-	if character != null:
-		ability_label = _use_ability_label(character.ability_id)
-		ability_tooltip = _ability_tooltip(character.ability_id)
-
-	_ability_button.text = ability_label
-	_ability_button.tooltip_text = ability_tooltip
-	_ability_button.disabled = not can_use or targeting
-
-	if targeting:
-		_ability_status_label.text = tr("UI_CHOOSE_BOARD")
-	elif can_use:
-		_ability_status_label.text = tr("UI_ABILITY_READY")
-	else:
-		_ability_status_label.text = tr("UI_ABILITY_USED")
-
 
 func show_ability_result(ability_id: String, target_board_idx: int) -> void:
 	_ensure_layout()
@@ -81,7 +62,7 @@ func show_ability_result(ability_id: String, target_board_idx: int) -> void:
 	var key := "UI_ABILITY_RESULT"
 	if ability_id == "redirect_target_board":
 		key = "UI_ABILITY_SPEAR_RESULT"
-	_ability_status_label.text = _format_translation(key, {
+	show_hint(key, {
 		"ability": _ability_label(ability_id),
 		"board": str(target_board_idx + 1),
 	})
@@ -116,8 +97,6 @@ func show_hint(key: String, values: Dictionary = {}) -> void:
 
 
 func refresh_texts() -> void:
-	_ability_button.text = tr("UI_ABILITY") if _last_character == null else _use_ability_label(_last_character.ability_id)
-	_ability_button.tooltip_text = "" if _last_character == null else _ability_tooltip(_last_character.ability_id)
 	_menu_button.text = tr("UI_MENU")
 	_restart_button.text = tr("UI_RESTART")
 	_language_select.set_item_text(0, tr("LANG_EN"))
@@ -179,17 +158,19 @@ func get_status_text() -> String:
 
 func get_ability_status_text() -> String:
 	_ensure_layout()
-	return _ability_status_label.text
+	return _status_label.text
 
 
 func get_ability_button_text() -> String:
-	_ensure_layout()
-	return _ability_button.text
+	return ""
 
 
 func get_ability_tooltip_text() -> String:
-	_ensure_layout()
-	return _ability_button.tooltip_text
+	return ""
+
+
+func has_ability_button_for_test() -> bool:
+	return false
 
 
 func has_bottom_action_bar() -> bool:
@@ -201,7 +182,7 @@ func request_menu_for_test() -> void:
 
 
 func request_ability_for_test() -> void:
-	_on_ability_pressed()
+	pass
 
 
 func _ensure_layout() -> void:
@@ -222,44 +203,21 @@ func _ensure_layout() -> void:
 	margin.add_theme_constant_override("margin_bottom", 5)
 	add_child(margin)
 
-	var stack := VBoxContainer.new()
-	stack.add_theme_constant_override("separation", 4)
-	margin.add_child(stack)
-
-	var status_row := HBoxContainer.new()
-	status_row.add_theme_constant_override("separation", 6)
-	stack.add_child(status_row)
+	_action_bar = HBoxContainer.new()
+	_action_bar.name = "BottomActionBar"
+	_action_bar.add_theme_constant_override("separation", 8)
+	margin.add_child(_action_bar)
 
 	_status_label = _make_label(tr("UI_HINT_PLACE_MARK"))
 	_status_label.name = "MatchStatus"
+	_status_label.add_theme_font_size_override("font_size", 13)
 	_status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	status_row.add_child(_status_label)
-
-	_ability_status_label = _make_label(tr("UI_ABILITY_READY"))
-	_ability_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	status_row.add_child(_ability_status_label)
-
-	_action_bar = HBoxContainer.new()
-	_action_bar.name = "BottomActionBar"
-	_action_bar.add_theme_constant_override("separation", 6)
-	stack.add_child(_action_bar)
-
-	_ability_button = Button.new()
-	_ability_button.text = tr("UI_ABILITY")
-	_ability_button.focus_mode = Control.FOCUS_NONE
-	_ability_button.custom_minimum_size = Vector2(104, 24)
-	_ability_button.add_theme_font_size_override("font_size", 11)
-	_ability_button.pressed.connect(_on_ability_pressed)
-	_action_bar.add_child(_ability_button)
-
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_action_bar.add_child(spacer)
+	_action_bar.add_child(_status_label)
 
 	_language_select = OptionButton.new()
 	_language_select.focus_mode = Control.FOCUS_NONE
-	_language_select.custom_minimum_size = Vector2(48, 24)
-	_language_select.add_theme_font_size_override("font_size", 10)
+	_language_select.custom_minimum_size = Vector2(58, 30)
+	_language_select.add_theme_font_size_override("font_size", 12)
 	_language_select.add_item(tr("LANG_EN"))
 	_language_select.set_item_metadata(0, "en")
 	_language_select.add_item(tr("LANG_RU"))
@@ -270,16 +228,16 @@ func _ensure_layout() -> void:
 	_menu_button = Button.new()
 	_menu_button.text = tr("UI_MENU")
 	_menu_button.focus_mode = Control.FOCUS_NONE
-	_menu_button.custom_minimum_size = Vector2(44, 24)
-	_menu_button.add_theme_font_size_override("font_size", 10)
+	_menu_button.custom_minimum_size = Vector2(62, 30)
+	_menu_button.add_theme_font_size_override("font_size", 12)
 	_menu_button.pressed.connect(_on_menu_pressed)
 	_action_bar.add_child(_menu_button)
 
 	_restart_button = Button.new()
 	_restart_button.text = tr("UI_RESTART")
 	_restart_button.focus_mode = Control.FOCUS_NONE
-	_restart_button.custom_minimum_size = Vector2(56, 24)
-	_restart_button.add_theme_font_size_override("font_size", 10)
+	_restart_button.custom_minimum_size = Vector2(76, 30)
+	_restart_button.add_theme_font_size_override("font_size", 12)
 	_restart_button.pressed.connect(_on_restart_pressed)
 	_action_bar.add_child(_restart_button)
 
@@ -298,10 +256,6 @@ func _on_restart_pressed() -> void:
 
 func _on_menu_pressed() -> void:
 	menu_requested.emit()
-
-
-func _on_ability_pressed() -> void:
-	ability_requested.emit()
 
 
 func _on_language_item_selected(index: int) -> void:
@@ -326,22 +280,6 @@ func _ability_label(ability_id: String) -> String:
 			return tr("ABILITY_FREEZE")
 		_:
 			return tr("UI_ABILITY")
-
-
-func _use_ability_label(ability_id: String) -> String:
-	return _format_translation("UI_USE_ABILITY", {
-		"ability": _ability_label(ability_id),
-	})
-
-
-func _ability_tooltip(ability_id: String) -> String:
-	match ability_id:
-		"redirect_target_board":
-			return tr("UI_ABILITY_SPEAR_TOOLTIP")
-		"freeze_board":
-			return tr("UI_ABILITY_FREEZE_TOOLTIP")
-		_:
-			return ""
 
 
 func _format_translation(key: String, values: Dictionary) -> String:

@@ -8,7 +8,7 @@
 
 Статус: done.
 
-- Godot-проект создан и настроен под 640×360, GL Compatibility, pixel art.
+- Godot-проект создан и настроен под 960×540, GL Compatibility, pixel art.
 - `BoardLogic`, `GameState` и `AIPlayer` покрыты GUT-тестами.
 - `addons/gut/` vendored в git.
 - `Godot.app/`, `.godot/`, экспортные сборки и системные файлы исключены из git.
@@ -100,8 +100,10 @@
 - Добавить автоматический Web smoke script на Node/Playwright с export, локальным HTTP server, canvas check и desktop/mobile screenshots. Статус: done.
 - Закрыть MVP stabilization gate: GUT, Web export и Web smoke проходят; `tools/` исключён из Godot resource scan через `.gdignore`. Статус: done.
 - Начать production pixel/audio asset pass: заменить code-driven placeholders на первые настоящие sprite/audio loops по `assets/ASSET_MAP.md`. Статус: current.
+- Подключить первые animated player panel strips и sprite marks для обычных клеток/закрытых досок. Статус: done для MVP placeholders.
+- Провести readability pass: viewport 960×540, более крупные доски/персонажи, ability только в `PlayerPanel`, без дублирующих `Use Spear`, `Ready` и `X/O` в боковых рамках. Статус: done.
 - Все эффекты должны быть оригинальными, кошачьими и аркадными; без копирования фраз, поз, логотипов и сцен известных файтингов.
 
 ## Текущий следующий шаг
 
-Начать production pixel/audio asset pass: подготовить первые sprite-sheet состояния и ElevenLabs `.ogg` SFX для уже существующих событий, не меняя правила игры.
+Продолжить production asset pass: заменить finisher/draw placeholders на более выразительные sprite strips или перейти к ElevenLabs `.ogg` SFX для уже существующих событий, не меняя правила игры. Текущие player/mark sprites остаются MVP placeholders, не финальным маркетинговым артом.

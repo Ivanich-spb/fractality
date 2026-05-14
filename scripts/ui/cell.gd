@@ -23,7 +23,7 @@ var _fractality_marked: bool = false
 
 func _ready() -> void:
 	focus_mode = Control.FOCUS_NONE
-	custom_minimum_size = Vector2(26, 26)
+	custom_minimum_size = Vector2(38, 38)
 	_ensure_mark_view()
 	if not pressed.is_connected(_on_pressed):
 		pressed.connect(_on_pressed)
@@ -116,6 +116,16 @@ func get_mark_style_for_test() -> String:
 	return _mark_view.get_mark_style() if _mark_view.visible else ""
 
 
+func has_sprite_mark_for_test() -> bool:
+	_ensure_mark_view()
+	return _mark_view.has_sprite_mark() if _mark_view.visible else false
+
+
+func get_mark_sprite_path_for_test() -> String:
+	_ensure_mark_view()
+	return _mark_view.get_sprite_path_for_test() if _mark_view.visible else ""
+
+
 func try_select() -> bool:
 	if _fractality_mode:
 		cell_selected.emit(board_idx, cell_idx)
@@ -167,7 +177,7 @@ func _refresh_visual() -> void:
 	add_theme_stylebox_override("disabled", disabled_style)
 	add_theme_color_override("font_color", Color("#f7f1de"))
 	add_theme_color_override("font_disabled_color", _owner_color())
-	add_theme_font_size_override("font_size", 16)
+	add_theme_font_size_override("font_size", 22)
 
 
 func _owner_color() -> Color:

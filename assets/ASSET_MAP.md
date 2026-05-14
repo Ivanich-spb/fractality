@@ -158,7 +158,8 @@ assets/audio/draw_scene/
 |---|---|
 | `scorpion.sprite_refs["portrait"]` | готов MVP placeholder |
 | `sub_zero.sprite_refs["portrait"]` | готов MVP placeholder |
-| `mark_*` | временно code-driven через `MarkView` |
+| `idle` / `active_turn` / `ability_start` / `win_plain` / `lose_plain` | MVP 4-frame sprite strips подключены к `PlayerPanel` |
+| `mark_cell` / `mark_board_claim` | MVP 4-frame sprite strips подключены к `MarkView`; code-driven fallback сохранён |
 | `finisher_*` | MVP pixel-art placeholders подключены к `FinisherScene` |
 | audio | `AudioManager` foundation и ElevenLabs wrapper готовы, реальные `.ogg` planned |
 | draw scene | MVP pixel-art placeholders подключены к `DrawScene` |
@@ -166,6 +167,8 @@ assets/audio/draw_scene/
 ## Правила добавления
 
 - Не коммитить generated/public asset без source/license note.
+- Sprite source notes ведутся в `assets/sprites/source_notes.md`.
+- Текущие player/mark strips — runtime MVP placeholders для проверки flow и масштаба UI; не считать их финальным публичным art pass.
 - Audio source notes ведутся в `assets/audio/source_notes.md`; ElevenLabs manifest живёт в `tools/elevenlabs_audio/fractality_audio_manifest.json`.
 - API keys, `.env`, raw MP3 и `tools/elevenlabs_audio/out/` не коммитить.
 - Для нового персонажа сначала заполнить все обязательные ключи пустыми строками, затем заменять placeholders реальными файлами.

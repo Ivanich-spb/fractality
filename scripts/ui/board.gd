@@ -165,6 +165,16 @@ func get_winner_overlay_style() -> String:
 	return _winner_overlay.get_mark_style() if _winner_overlay.visible else ""
 
 
+func has_winner_sprite_mark() -> bool:
+	_ensure_layout()
+	return _winner_overlay.has_sprite_mark() if _winner_overlay.visible else false
+
+
+func get_winner_sprite_path_for_test() -> String:
+	_ensure_layout()
+	return _winner_overlay.get_sprite_path_for_test() if _winner_overlay.visible else ""
+
+
 func get_cell(cell_idx: int) -> Button:
 	_ensure_layout()
 	return cells[cell_idx]
@@ -174,13 +184,13 @@ func _ensure_layout() -> void:
 	if _grid != null:
 		return
 
-	custom_minimum_size = Vector2(92, 92)
+	custom_minimum_size = Vector2(130, 130)
 
 	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 4)
-	margin.add_theme_constant_override("margin_top", 4)
-	margin.add_theme_constant_override("margin_right", 4)
-	margin.add_theme_constant_override("margin_bottom", 4)
+	margin.add_theme_constant_override("margin_left", 5)
+	margin.add_theme_constant_override("margin_top", 5)
+	margin.add_theme_constant_override("margin_right", 5)
+	margin.add_theme_constant_override("margin_bottom", 5)
 	add_child(margin)
 
 	_winner_overlay = MarkViewScript.new()
@@ -200,8 +210,8 @@ func _ensure_layout() -> void:
 
 	_grid = GridContainer.new()
 	_grid.columns = 3
-	_grid.add_theme_constant_override("h_separation", 2)
-	_grid.add_theme_constant_override("v_separation", 2)
+	_grid.add_theme_constant_override("h_separation", 3)
+	_grid.add_theme_constant_override("v_separation", 3)
 	margin.add_child(_grid)
 
 	for i: int in 9:
