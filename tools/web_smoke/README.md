@@ -12,7 +12,8 @@
 Запуск:
 
 ```sh
-npm install --save-dev playwright
+npm install
+npx playwright install chromium
 node tools/web_smoke/web_smoke.mjs
 ```
 

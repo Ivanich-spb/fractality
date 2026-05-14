@@ -82,7 +82,7 @@
 
 ## Phase 6 — Killer Juice: Animated Identity и Fractality
 
-Статус: current — technical/UX stabilization: simpler Freeze, modular `GameScreen`, action onboarding, Web smoke.
+Статус: current — production pixel/audio asset pass.
 
 Цель: превратить понятный MVP в запоминающуюся аркадную игру с анимированным пиксель-артом и фирменными payoff-моментами.
 
@@ -94,12 +94,14 @@
 - При ничьей показывать comic relief `DrawScene`: сверху появляется дискошар/placeholder, локализованная надпись `Draw`, оба котика пьют молочко из мисочек. Статус: current с pixel-art placeholders.
 - Добавить `AudioManager` foundation: UI/character/finisher/draw audio keys безопасно вызываются даже при пустых refs. Статус: done.
 - Добавить локальную ElevenLabs API-обвязку: manifest, dry-run, безопасный env key flow, `.ogg` targets и source notes. Статус: done для wrapper/manifest.
-- Упростить `Freeze` до понятного правила: одна доска заблокирована только для следующего хода соперника. Статус: current.
-- Разделить `GameScreen` на контроллеры и helpers, удерживая экран как coordinator-layer до 300-500 строк. Статус: current.
-- Добавить first-match onboarding через действие: доступные доски, forced board, active-board attention flash и ghost ability targeting. Статус: current.
-- Добавить автоматический Web smoke script на Node/Playwright с export, локальным HTTP server, canvas check и desktop/mobile screenshots. Статус: current.
+- Упростить `Freeze` до понятного правила: одна доска заблокирована только для следующего хода соперника. Статус: done.
+- Разделить `GameScreen` на контроллеры и helpers, удерживая экран как coordinator-layer до 300-500 строк. Статус: done.
+- Добавить first-match onboarding через действие: доступные доски, forced board, active-board attention flash и ghost ability targeting. Статус: done.
+- Добавить автоматический Web smoke script на Node/Playwright с export, локальным HTTP server, canvas check и desktop/mobile screenshots. Статус: done.
+- Закрыть MVP stabilization gate: GUT, Web export и Web smoke проходят; `tools/` исключён из Godot resource scan через `.gdignore`. Статус: done.
+- Начать production pixel/audio asset pass: заменить code-driven placeholders на первые настоящие sprite/audio loops по `assets/ASSET_MAP.md`. Статус: current.
 - Все эффекты должны быть оригинальными, кошачьими и аркадными; без копирования фраз, поз, логотипов и сцен известных файтингов.
 
 ## Текущий следующий шаг
 
-Закрыть stabilization pass: GUT, Web export, `tools/web_smoke` smoke check при доступном Playwright; затем перейти к production pixel/audio asset pass.
+Начать production pixel/audio asset pass: подготовить первые sprite-sheet состояния и ElevenLabs `.ogg` SFX для уже существующих событий, не меняя правила игры.
