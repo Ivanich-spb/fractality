@@ -224,6 +224,21 @@ func test_player_panel_ability_button_emits_request() -> void:
 	assert_signal_emitted(panel, "ability_requested")
 
 
+func test_player_panel_clear_finisher_keeps_container_position() -> void:
+	var panel: PanelContainer = PlayerPanel.new()
+	_track_child(panel)
+	panel.set_character(ScorpionCharacter, "X")
+	panel.position = Vector2(120.0, 32.0)
+
+	panel.set_finisher_state("loser", "spear")
+	panel.clear_finisher_state()
+
+	assert_eq(panel.position, Vector2(120.0, 32.0),
+		"PlayerPanel не должен вручную сбрасывать position внутри HBoxContainer")
+	assert_eq(panel.rotation, 0.0)
+	assert_eq(panel.scale, Vector2.ONE)
+
+
 func test_player_panel_shows_finisher_victim_state() -> void:
 	var panel: PanelContainer = PlayerPanel.new()
 	_track_child(panel)
@@ -645,6 +660,24 @@ func test_game_screen_ability_targeting_marks_all_available_boards() -> void:
 	assert_eq(screen.meta_board.get_board(4).get_access_state(), "targetable")
 	assert_eq(screen.hud.get_status_text(),
 		"Spear: choose board. After your move opponent goes there")
+
+
+func test_game_screen_ability_targeting_keeps_player_panels_in_layout() -> void:
+	var screen: Control = GameScreen.new()
+	_track_child(screen)
+	await wait_process_frames(2)
+	var left_position: Vector2 = screen.player1_panel.position
+	var right_position: Vector2 = screen.player2_panel.position
+
+	screen.player1_panel.request_ability_for_test()
+	await wait_process_frames(1)
+
+	assert_true(screen.is_ability_targeting())
+	assert_eq(screen.player1_panel.position, left_position,
+		"Ability targeting не должен сдвигать левую player panel")
+	assert_eq(screen.player2_panel.position, right_position,
+		"Ability targeting не должен класть правую panel поверх левой")
+
 
 func test_game_screen_marks_forced_unavailable_boards_as_dimmed() -> void:
 	var screen: Control = GameScreen.new()

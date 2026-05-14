@@ -29,6 +29,7 @@ var _last_is_winner: bool = false
 var _finisher_role: String = ""
 var _finisher_kind: String = ""
 var _accent_color: Color = Color("#f7f1de")
+var _motion_tween: Tween = null
 
 
 func _ready() -> void:
@@ -104,10 +105,11 @@ func set_finisher_state(role: String, kind: String) -> void:
 
 func clear_finisher_state() -> void:
 	_ensure_layout()
+	_kill_motion_tween()
 	_finisher_role = ""
 	_finisher_kind = ""
 	rotation = 0.0
-	position = Vector2.ZERO
+	scale = Vector2.ONE
 	_refresh_texts()
 	_refresh_style()
 
@@ -116,6 +118,7 @@ func play_turn_pulse() -> void:
 	_ensure_layout()
 	if not is_inside_tree():
 		return
+	pivot_offset = size * 0.5
 	var tween := create_tween()
 	tween.tween_property(self, "scale", Vector2(1.04, 1.04), 0.08)
 	tween.tween_property(self, "scale", Vector2.ONE, 0.12)
@@ -399,19 +402,30 @@ func _set_portrait_texture(path: String) -> void:
 
 
 func _play_finisher_motion() -> void:
+	_kill_motion_tween()
 	if not is_inside_tree():
 		return
+	pivot_offset = size * 0.5
 	if _finisher_role == "winner" and _finisher_kind != "plain":
-		var tween := create_tween()
-		tween.tween_property(self, "scale", Vector2(1.06, 1.06), 0.12)
-		tween.tween_property(self, "scale", Vector2.ONE, 0.18)
+		_motion_tween = create_tween()
+		_motion_tween.tween_property(self, "scale", Vector2(1.06, 1.06), 0.12)
+		_motion_tween.tween_property(self, "scale", Vector2.ONE, 0.18)
 	elif _finisher_role == "loser" and _finisher_kind == "freeze":
-		var tween := create_tween()
-		tween.tween_property(self, "rotation", deg_to_rad(-5.0), 0.10)
-		tween.tween_property(self, "rotation", deg_to_rad(7.0), 0.12)
-		tween.tween_property(self, "rotation", deg_to_rad(-9.0), 0.12)
+		_motion_tween = create_tween()
+		_motion_tween.tween_property(self, "rotation", deg_to_rad(-5.0), 0.10)
+		_motion_tween.tween_property(self, "rotation", deg_to_rad(7.0), 0.12)
+		_motion_tween.tween_property(self, "rotation", deg_to_rad(-9.0), 0.12)
 	elif _finisher_role == "loser" and _finisher_kind == "spear":
-		var tween := create_tween()
-		tween.tween_property(self, "position:x", position.x - 5.0, 0.08)
-		tween.tween_property(self, "position:x", position.x + 3.0, 0.10)
-		tween.tween_property(self, "position:x", 0.0, 0.10)
+		_motion_tween = create_tween()
+		_motion_tween.tween_property(self, "rotation", deg_to_rad(-3.0), 0.08)
+		_motion_tween.parallel().tween_property(self, "scale", Vector2(1.03, 1.03), 0.08)
+		_motion_tween.tween_property(self, "rotation", deg_to_rad(2.5), 0.10)
+		_motion_tween.parallel().tween_property(self, "scale", Vector2(0.98, 0.98), 0.10)
+		_motion_tween.tween_property(self, "rotation", 0.0, 0.10)
+		_motion_tween.parallel().tween_property(self, "scale", Vector2.ONE, 0.10)
+
+
+func _kill_motion_tween() -> void:
+	if _motion_tween != null and is_instance_valid(_motion_tween):
+		_motion_tween.kill()
+	_motion_tween = null
