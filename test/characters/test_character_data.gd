@@ -11,14 +11,14 @@ const PLAYER2 := 2
 func test_character_data_stores_core_fields() -> void:
 	var character = CharacterData.new()
 	character.internal_id = "scorpion"
-	character.display_name = "Scorpion"
+	character.display_name = "Scorched Paw"
 	character.player = PLAYER1
 	character.faction = "X"
 	character.color = Color("#FF4500")
 	character.ability_id = "redirect_target_board"
 
 	assert_eq(character.internal_id, "scorpion")
-	assert_eq(character.display_name, "Scorpion")
+	assert_eq(character.display_name, "Scorched Paw")
 	assert_eq(character.player, PLAYER1)
 	assert_eq(character.faction, "X")
 	assert_eq(character.color, Color("#FF4500"))
@@ -36,8 +36,11 @@ func test_character_data_declares_asset_contract_keys() -> void:
 func test_vertical_slice_resources_define_expected_characters() -> void:
 	var scorpion = load("res://resources/characters/scorpion.tres")
 	var sub_zero = load("res://resources/characters/sub_zero.tres")
+	var raiden = load("res://resources/characters/raiden.tres")
+	var shang_tsung = load("res://resources/characters/shang_tsung.tres")
 
 	assert_eq(scorpion.internal_id, "scorpion")
+	assert_eq(scorpion.display_name, "Scorched Paw")
 	assert_eq(scorpion.player, PLAYER1)
 	assert_eq(scorpion.ability_id, "redirect_target_board")
 	assert_true(scorpion.color.is_equal_approx(Color("#FF4500")))
@@ -50,8 +53,15 @@ func test_vertical_slice_resources_define_expected_characters() -> void:
 		"res://assets/sprites/marks/scorpion/mark_cell.png")
 	assert_eq(scorpion.audio_refs["finisher_impact"],
 		"res://assets/audio/finishers/scorpion/impact.ogg")
+	assert_eq(scorpion.audio_refs["mark_place"],
+		"res://assets/audio/characters/scorpion/mark_place.ogg")
+	assert_eq(scorpion.audio_refs["voice_fractality"],
+		"res://assets/audio/announcer/scorpion_wins_fractality.ogg")
+	assert_eq(scorpion.audio_refs["voice_win_plain"],
+		"res://assets/audio/announcer/scorpion_wins_plain.ogg")
 
 	assert_eq(sub_zero.internal_id, "sub_zero")
+	assert_eq(sub_zero.display_name, "Sub-Furro")
 	assert_eq(sub_zero.player, PLAYER2)
 	assert_eq(sub_zero.ability_id, "freeze_board")
 	assert_true(sub_zero.color.is_equal_approx(Color("#00BFFF")))
@@ -64,6 +74,34 @@ func test_vertical_slice_resources_define_expected_characters() -> void:
 		"res://assets/sprites/marks/sub_zero/mark_cell.png")
 	assert_eq(sub_zero.audio_refs["finisher_impact"],
 		"res://assets/audio/finishers/sub_zero/impact.ogg")
+	assert_eq(sub_zero.audio_refs["mark_place"],
+		"res://assets/audio/characters/sub_zero/mark_place.ogg")
+	assert_eq(sub_zero.audio_refs["voice_fractality"],
+		"res://assets/audio/announcer/sub_zero_wins_fractality.ogg")
+	assert_eq(sub_zero.audio_refs["voice_win_plain"],
+		"res://assets/audio/announcer/sub_zero_wins_plain.ogg")
+
+	assert_eq(raiden.internal_id, "raiden")
+	assert_eq(raiden.display_name, "Raithunder")
+	assert_eq(raiden.player, PLAYER1)
+	assert_eq(raiden.ability_id, "clear_horizontal_line")
+	assert_true(raiden.color.is_equal_approx(Color("#00FFFF")))
+	_assert_character_has_asset_ref_keys(raiden)
+	assert_eq(raiden.sprite_refs["idle"],
+		"res://assets/sprites/characters/raiden/idle.png")
+	assert_eq(raiden.sprite_refs["mark_cell"],
+		"res://assets/sprites/marks/raiden/mark_cell.png")
+
+	assert_eq(shang_tsung.internal_id, "shang_tsung")
+	assert_eq(shang_tsung.display_name, "Shawmancer")
+	assert_eq(shang_tsung.player, PLAYER2)
+	assert_eq(shang_tsung.ability_id, "erase_symbol")
+	assert_true(shang_tsung.color.is_equal_approx(Color("#00FF80")))
+	_assert_character_has_asset_ref_keys(shang_tsung)
+	assert_eq(shang_tsung.sprite_refs["idle"],
+		"res://assets/sprites/characters/shang_tsung/idle.png")
+	assert_eq(shang_tsung.sprite_refs["mark_cell"],
+		"res://assets/sprites/marks/shang_tsung/mark_cell.png")
 
 
 func _assert_character_has_asset_ref_keys(character) -> void:

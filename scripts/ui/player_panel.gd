@@ -378,6 +378,10 @@ func _ability_label_for(ability_id: String) -> String:
 			return tr("ABILITY_SPEAR")
 		"freeze_board":
 			return tr("ABILITY_FREEZE")
+		"clear_horizontal_line":
+			return tr("ABILITY_LIGHTNING")
+		"erase_symbol":
+			return tr("ABILITY_SOUL_ERASE")
 		_:
 			return tr("UI_ABILITY")
 
@@ -388,6 +392,10 @@ func _ability_tooltip(ability_id: String) -> String:
 			return tr("UI_ABILITY_SPEAR_TOOLTIP")
 		"freeze_board":
 			return tr("UI_ABILITY_FREEZE_TOOLTIP")
+		"clear_horizontal_line":
+			return tr("UI_ABILITY_LIGHTNING_TOOLTIP")
+		"erase_symbol":
+			return tr("UI_ABILITY_SOUL_TOOLTIP")
 		_:
 			return ""
 

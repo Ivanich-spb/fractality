@@ -83,11 +83,15 @@ func _use_ai_ability_if_ready(game_state: Node, planned_move: Vector2i) -> void:
 	if not game_state.can_current_player_use_ability():
 		return
 
-	var target_board_idx := _choose_ai_freeze_target(game_state, planned_move)
-	if target_board_idx == -1:
-		return
-
-	game_state.use_ability(target_board_idx)
+	var ability_id: String = game_state.ability_system.get_ability_id(BoardLogic.PLAYER2)
+	if ability_id == AbilitySystem.ABILITY_FREEZE_BOARD:
+		var target_board_idx := _choose_ai_freeze_target(game_state, planned_move)
+		if target_board_idx != -1:
+			game_state.use_ability(target_board_idx)
+	elif ability_id == AbilitySystem.ABILITY_ERASE_SYMBOL:
+		var target := _choose_ai_erase_target(game_state)
+		if target != AIPlayer.INVALID_MOVE:
+			game_state.use_ability(target.x, target.y)
 
 
 func _choose_ai_freeze_target(game_state: Node, planned_move: Vector2i) -> int:
@@ -107,6 +111,24 @@ func _first_player_threat_board(game_state: Node, excluded_board_idx: int = -1) 
 				and _board_has_immediate_threat(game_state, board_idx, BoardLogic.PLAYER1):
 			return board_idx
 	return -1
+
+
+func _choose_ai_erase_target(game_state: Node) -> Vector2i:
+	for board_idx: int in 9:
+		if not _is_open_board(game_state, board_idx):
+			continue
+		var cells: Array = game_state.board.small_boards[board_idx]
+		for line: Array in BoardLogic.WIN_LINES:
+			var player_cells: Array[int] = []
+			var empty_count := 0
+			for cell_idx: int in line:
+				if cells[cell_idx] == BoardLogic.PLAYER1:
+					player_cells.append(cell_idx)
+				elif cells[cell_idx] == BoardLogic.EMPTY:
+					empty_count += 1
+			if player_cells.size() == 2 and empty_count == 1:
+				return Vector2i(board_idx, player_cells[0])
+	return AIPlayer.INVALID_MOVE
 
 
 func _can_ai_freeze_target(game_state: Node, target_board_idx: int,

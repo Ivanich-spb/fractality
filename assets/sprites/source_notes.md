@@ -30,7 +30,48 @@ Generated runtime assets:
 - `assets/sprites/marks/scorpion/mark_board_claim.png`
 - `assets/sprites/marks/sub_zero/mark_cell.png`
 - `assets/sprites/marks/sub_zero/mark_board_claim.png`
+- `assets/sprites/characters/raiden/idle.png`
+- `assets/sprites/characters/raiden/active_turn.png`
+- `assets/sprites/characters/raiden/ability_start.png`
+- `assets/sprites/characters/raiden/win_plain.png`
+- `assets/sprites/characters/raiden/lose_plain.png`
+- `assets/sprites/characters/shang_tsung/idle.png`
+- `assets/sprites/characters/shang_tsung/active_turn.png`
+- `assets/sprites/characters/shang_tsung/ability_start.png`
+- `assets/sprites/characters/shang_tsung/win_plain.png`
+- `assets/sprites/characters/shang_tsung/lose_plain.png`
+- `assets/sprites/marks/raiden/mark_cell.png`
+- `assets/sprites/marks/raiden/mark_board_claim.png`
+- `assets/sprites/marks/shang_tsung/mark_cell.png`
+- `assets/sprites/marks/shang_tsung/mark_board_claim.png`
+
+2026-05-17 roster extension note:
+- `raiden` / `shang_tsung` strips were assembled as deterministic local pixel placeholders without a new imagegen pass.
+- Visual intent: cyan lightning X cat (`Raithunder`) and green/purple soul O cat (`Shawmancer`).
+- These are implementation placeholders for character select and ability flow, not final production art.
 
 Public-use note:
 - These are placeholder-quality original assets suitable for MVP testing.
 - Before public release, review against the final visual identity pass and replace any asset that feels too close to a known fighting-game silhouette.
+
+## Startup splash branding — 2026-05-16
+
+Status: MVP runtime branding placeholders for internal testing and restricted itch.io drafts.
+
+Source workflow:
+- Tool: built-in `imagegen`.
+- Source outputs kept outside repo:
+  - `/Users/ivanich/.codex/generated_images/019dfa93-cd0d-7181-958f-7b600f3d56f5/ig_016f0c5a7884c8ea016a0795d4e80c8191a32812cc3d367de3.png`
+  - `/Users/ivanich/.codex/generated_images/019dfa93-cd0d-7181-958f-7b600f3d56f5/ig_016f0c5a7884c8ea016a079622331c81919fc054532dca24bf.png`
+
+Reference prompt summary:
+- Original circular feline arcade-fighter emblem with a cat silhouette in a ring.
+- Original `FRACTALITY` wordmark with 1990s arcade-fighter energy.
+- Avoid direct copies of the Mortal Kombat dragon, official logos, type treatment, known silhouettes, and watermarks.
+
+Runtime assets:
+- `assets/sprites/branding/fractality_cat_emblem.png`
+- `assets/sprites/branding/fractality_wordmark.png`
+
+Public-use note:
+- These are MVP branding placeholders. Before public release, run a tighter logo pass and review similarity risk against known fighting-game marks.

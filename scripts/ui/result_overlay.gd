@@ -48,7 +48,7 @@ func refresh_texts() -> void:
 			"name": _character_display_name(character),
 		})
 	else:
-		_title_label.text = tr("UI_DRAW_SCENE_TITLE")
+		_title_label.text = tr("UI_RESULT_CONTINUE")
 
 
 func is_showing() -> bool:

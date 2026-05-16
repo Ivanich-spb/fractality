@@ -4,6 +4,7 @@ extends GutTest
 ## GameState оборачивает BoardLogic, управляет режимами игры и эмитит сигналы
 
 var GameState = load("res://scripts/core/game_state.gd")
+var CharacterData = load("res://scripts/characters/character_data.gd")
 var state: Node
 
 const EMPTY   := 0
@@ -37,6 +38,18 @@ func test_start_game_resets_board() -> void:
 	state.make_move(0, 0)
 	state.start_game()
 	assert_eq(state.current_player, PLAYER1, "После повторного start_game ход снова у P1")
+
+
+func test_start_game_accepts_selected_characters() -> void:
+	var raithunder = _make_character(PLAYER1, "raiden", "Raithunder", "clear_horizontal_line")
+	var shawmancer = _make_character(PLAYER2, "shang_tsung", "Shawmancer", "erase_symbol")
+
+	state.start_game(GameState.Mode.PVE, raithunder, shawmancer)
+
+	assert_eq(state.get_character_for_player(PLAYER1).display_name, "Raithunder")
+	assert_eq(state.get_character_for_player(PLAYER2).display_name, "Shawmancer")
+	assert_eq(state.ability_system.get_ability_id(PLAYER1), "clear_horizontal_line")
+	assert_eq(state.ability_system.get_ability_id(PLAYER2), "erase_symbol")
 
 
 # --- Ходы и переключение хода ---
@@ -245,6 +258,18 @@ func test_signal_ability_used_emitted() -> void:
 		[PLAYER1, "redirect_target_board", 4])
 
 
+func test_signal_ability_resolved_emitted_with_affected_cells() -> void:
+	var raithunder = _make_character(PLAYER1, "raiden", "Raithunder", "clear_horizontal_line")
+	state.start_game(GameState.Mode.PVP, raithunder, null)
+	state.board.small_boards[3][3] = PLAYER1
+	watch_signals(state)
+
+	assert_true(state.use_ability(4, 4))
+
+	assert_signal_emitted_with_parameters(state, "ability_resolved",
+		[PLAYER1, "clear_horizontal_line", 4, 4, [Vector2i(3, 3)]])
+
+
 # --- Вспомогательные ---
 
 ## Игрок 1 выигрывает малую доску 0: ходы по строке 0-1-2
@@ -287,3 +312,13 @@ func _prepare_final_draw_move(s: Node) -> void:
 
 	s.board.active_board = 8
 	s.board.current_player = PLAYER1
+
+
+func _make_character(player: int, internal_id: String, display_name: String,
+		ability_id: String):
+	var character = CharacterData.new()
+	character.player = player
+	character.internal_id = internal_id
+	character.display_name = display_name
+	character.ability_id = ability_id
+	return character

@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="CharacterData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/characters/character_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+internal_id = "shang_tsung"
+display_name = "Shawmancer"
+player = 2
+faction = "O"
+color = Color(0, 1, 0.501961, 1)
+symbol_style = "soul_orb"
+ability_id = "erase_symbol"
+fractality_pattern = Array[Vector2i]([Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 1)])
+audio_refs = {
+"ability_hit": "",
+"ability_start": "",
+"finisher_announcer": "",
+"finisher_impact": "",
+"finisher_setup": "",
+"finisher_victim_meow": "",
+"mark_place": "",
+"voice_draw": "",
+"voice_fractality": "",
+"voice_hurt": "",
+"voice_lose": "",
+"voice_win_plain": ""
+}
+sprite_refs = {
+"ability_start": "res://assets/sprites/characters/shang_tsung/ability_start.png",
+"ability_success": "",
+"active_turn": "res://assets/sprites/characters/shang_tsung/active_turn.png",
+"draw": "",
+"finisher_aftermath": "",
+"finisher_impact": "",
+"finisher_setup": "",
+"finisher_victim_loop": "",
+"hurt": "",
+"idle": "res://assets/sprites/characters/shang_tsung/idle.png",
+"lose_fractality_victim": "",
+"lose_plain": "res://assets/sprites/characters/shang_tsung/lose_plain.png",
+"mark_board_claim": "res://assets/sprites/marks/shang_tsung/mark_board_claim.png",
+"mark_cell": "res://assets/sprites/marks/shang_tsung/mark_cell.png",
+"mark_cell_pop": "",
+"mark_fractality_trace": "",
+"place_mark": "",
+"portrait": "",
+"status_burned": "",
+"status_frozen": "",
+"status_pulled": "",
+"thinking": "",
+"win_fractality": "",
+"win_plain": "res://assets/sprites/characters/shang_tsung/win_plain.png"
+}

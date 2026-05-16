@@ -8,7 +8,7 @@ signal finished()
 
 const PAYOFF_FREEZE := "freeze"
 const PAYOFF_SPEAR := "spear"
-const DEFAULT_DURATION := 0.9
+const DEFAULT_DURATION := 1.2
 
 var _title_label: Label
 var _status_label: Label
@@ -207,7 +207,6 @@ func _on_timer_timeout() -> void:
 	if not _playing:
 		return
 	_playing = false
-	visible = false
 	finished.emit()
 
 

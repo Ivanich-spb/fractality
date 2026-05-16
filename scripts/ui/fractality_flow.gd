@@ -8,7 +8,7 @@ signal finished(success: bool, reason_key: String)
 
 const CONTROL_HUMAN := "human"
 const CONTROL_AI_AUTO := "ai_auto"
-const TIME_LIMIT := 5.0
+const TIME_LIMIT := 10.0
 const TARGET_COUNT := 8
 
 var ai_click_delay: float = 0.3

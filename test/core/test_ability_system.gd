@@ -71,6 +71,64 @@ func test_redirect_overrides_active_board_after_users_next_move() -> void:
 	assert_false(abilities.has_pending_redirect(PLAYER1), "Pending redirect расходуется")
 
 
+func test_lightning_line_clears_global_horizontal_row() -> void:
+	abilities.setup_characters(_make_character(PLAYER1, "clear_horizontal_line"),
+		_make_character(PLAYER2, "freeze_board"))
+	board.small_boards[3][3] = PLAYER1
+	board.small_boards[3][4] = PLAYER2
+	board.small_boards[4][5] = PLAYER1
+	board.small_boards[5][3] = PLAYER2
+	board.small_boards[0][3] = PLAYER1
+	board.board_winners[5] = PLAYER2
+
+	assert_true(abilities.use_ability(PLAYER1, 4, board, 4))
+
+	assert_eq(board.small_boards[3][3], BoardLogic.EMPTY)
+	assert_eq(board.small_boards[3][4], BoardLogic.EMPTY)
+	assert_eq(board.small_boards[4][5], BoardLogic.EMPTY)
+	assert_eq(board.small_boards[5][3], PLAYER2,
+		"Закрытые малые доски не очищаются")
+	assert_eq(board.small_boards[0][3], PLAYER1,
+		"Другие глобальные ряды не очищаются")
+	assert_eq(abilities.get_last_affected_cells().size(), 3)
+	assert_false(abilities.can_use_ability(PLAYER1))
+
+
+func test_lightning_line_does_not_spend_on_empty_row() -> void:
+	abilities.setup_characters(_make_character(PLAYER1, "clear_horizontal_line"),
+		_make_character(PLAYER2, "freeze_board"))
+
+	assert_false(abilities.use_ability(PLAYER1, 4, board, 4))
+	assert_true(abilities.can_use_ability(PLAYER1),
+		"Пустая цель не тратит одноразовую способность")
+
+
+func test_soul_erase_removes_any_occupied_open_cell() -> void:
+	abilities.setup_characters(_make_character(PLAYER1, "redirect_target_board"),
+		_make_character(PLAYER2, "erase_symbol"))
+	board.small_boards[4][7] = PLAYER1
+
+	assert_true(abilities.use_ability(PLAYER2, 4, board, 7))
+
+	assert_eq(board.small_boards[4][7], BoardLogic.EMPTY)
+	assert_eq(abilities.get_last_affected_cells(), [Vector2i(4, 7)])
+	assert_false(abilities.can_use_ability(PLAYER2))
+
+
+func test_soul_erase_rejects_empty_or_closed_cell_without_spending() -> void:
+	abilities.setup_characters(_make_character(PLAYER1, "redirect_target_board"),
+		_make_character(PLAYER2, "erase_symbol"))
+
+	assert_false(abilities.use_ability(PLAYER2, 4, board, 7))
+	assert_true(abilities.can_use_ability(PLAYER2))
+
+	board.small_boards[4][7] = PLAYER1
+	board.board_winners[4] = PLAYER1
+
+	assert_false(abilities.use_ability(PLAYER2, 4, board, 7))
+	assert_true(abilities.can_use_ability(PLAYER2))
+
+
 func test_reset_clears_usage_redirects_and_freezes() -> void:
 	abilities.use_ability(PLAYER1, 4, board)
 	abilities.use_ability(PLAYER2, 3, board)

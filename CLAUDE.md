@@ -10,7 +10,7 @@ Fractality — 2D pixel art игра для itch.io (HTML5).
 
 ## Creative/IP Direction
 
-Текущий ростер внизу документа — reference-архетипы для механик и вайба, не финальные публичные имена.
+Текущий публичный ростер уже отделён от archetype-id: `Scorched Paw`, `Sub-Furro`, `Raithunder`, `Shawmancer`. Технические `internal_id` остаются `scorpion`, `sub_zero`, `raiden`, `shang_tsung`.
 Имена пока не менять без явного запроса.
 
 Новая творческая траектория: кото-бойцы как аркадный fighting-game homage. Игра может сохранять узнаваемость через цвет, суперспособность, боевой архетип и отдельные костюмные мотивы, но публичная айдентика должна быть оригинальной: собственные кошачьи персонажи, собственные силуэты, звуки, фразы и лор.
@@ -145,8 +145,8 @@ node tools/web_smoke/web_smoke.mjs
 - Character-specific marks: `X/O` рисуются через UI-only `MarkView` как символы персонажей, а не универсальные текстовые буквы.
 - Закрытие малой доски даёт крупный overlay победителя: огненный/крюковой `X`, ледяной `O` и будущие варианты под ростер.
 - Fractality после победы — отдельное post-win состояние: 5 секунд на ввод подсвеченной комбинации малых досок, затем `FinisherScene` запускает character-specific payoff над проигравшим.
-- Успех Fractality должен ощущаться как аркадный finisher: например, Sub-Zero замораживает каток под проигравшим котиком, тот поскальзывается/падает/мяукает, HUD говорит `Sub-Zero wins. Fractality! Meow`. Текущий MVP использует pixel-art placeholder sprites, затем их можно заменить production sprite/audio ассетами по `assets/ASSET_MAP.md`.
-- Ошибка или таймаут не запускают спец-расправу: только plain win вроде `Sub-Zero wins`, а проигравший котик грустит/умывает лапку.
+- Успех Fractality должен ощущаться как аркадный finisher: например, Sub-Furro замораживает каток под проигравшим котиком, тот поскальзывается/падает/мяукает, HUD говорит `Sub-Furro wins. Fractality! Meow`. Текущий MVP использует pixel-art placeholder sprites, затем их можно заменить production sprite/audio ассетами по `assets/ASSET_MAP.md`.
+- Ошибка или таймаут не запускают спец-расправу: только plain win вроде `Sub-Furro wins`, а проигравший котик грустит/умывает лапку.
 - `CharacterData.fractality_pattern` трактуется как координаты мета-доски 3×3; успех/провал Fractality не меняет победителя партии.
 - Ничья — отдельный comic relief payoff через `DrawScene`: дискошар/placeholder, локализованная надпись draw/ничья и оба котика пьют молочко.
 - Эти эффекты должны быть визуальным слоем поверх существующей логики; `BoardLogic` не знает про анимации, таймеры, дискошар или финальные сценки.
@@ -170,7 +170,7 @@ node tools/web_smoke/web_smoke.mjs
 - Сложность AI выбирается в `MainMenu`: `Easy`, `Medium`, `Hard`, `Extra Hard`, default `Medium`.
 - В первом PVE-срезе AI может один раз использовать `Freeze` простой эвристикой перед обычным ходом; затем ход всё равно проходит через `GameState.make_move`.
 - Если способность освобождает active board из-за блокировки, `GameState` отдаёт UI-safe сигнал причины; `BoardLogic` остаётся без знания о способностях.
-- Character select и полноценный поиск с учётом способностей не подключать без отдельного запроса.
+- Character select уже подключён в `MainMenu`; полноценный AI-поиск с учётом всех способностей не подключать без отдельного запроса.
 
 ## Asset Pipeline
 
@@ -219,7 +219,7 @@ test(core): add failing tests for board win detection
 feat(core): implement board win detection
 refactor(core): extract win lines into constant
 feat(ai): implement minimax with alpha-beta pruning
-feat(characters): add Sub-Zero character resource
+feat(characters): add Sub-Furro character resource
 ```
 
 ## Правила для Claude
@@ -235,15 +235,15 @@ feat(characters): add Sub-Zero character resource
 **Фракция O (Нолики):**
 | Персонаж | Цвет | Способность |
 |---|---|---|
-| Sub-Zero | #00BFFF | Freeze: заморозить доску на 1 ход |
+| Sub-Furro (`sub_zero`) | #00BFFF | Freeze: заблокировать одну доску для следующего хода соперника |
+| Shawmancer (`shang_tsung`) | #00FF80 | Soul Erase: удалить один любой символ на открытой доске |
 | Reptile | #39FF14 | Poison: блокировать клетку на 2 хода |
 | Kitana | #DA70D6 | Fan: переставить 2 свои фигуры в доске |
-| Ermac | #8B00FF | Telekinesis: сыграть 2 хода подряд |
 
 **Фракция X (Крестики):**
 | Персонаж | Цвет | Способность |
 |---|---|---|
-| Scorpion | #FF4500 | Spear: перенаправить врага на другую доску |
-| Raiden | #00FFFF | Lightning: сыграть на любой доске |
+| Scorched Paw (`scorpion`) | #FF4500 | Spear: перенаправить врага на другую доску |
+| Raithunder (`raiden`) | #00FFFF | Lightning Line: очистить один глобальный горизонтальный ряд |
 | Liu Kang | #FF6600 | Dragon: продублировать фигуру в симметричную клетку |
-| Shang Tsung | #00FF80 | Soul Steal: скопировать способность врага |
+| Night Paw | #8B00FF | Shadow Step: будущий мобильный/теневой архетип |

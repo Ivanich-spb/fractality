@@ -3,6 +3,14 @@
     "output_format": "mp3_44100_128",
     "sound_model_id": "eleven_text_to_sound_v2",
     "music_model_id": "music_v1",
+    "tts_model_id": "eleven_multilingual_v2",
+    "announcer_voice_id": "pNInz6obpgDQGcFmaJgB",
+    "announcer_voice_settings": {
+      "stability": 0.35,
+      "similarity_boost": 0.85,
+      "style": 0.85,
+      "use_speaker_boost": true
+    },
     "prompt_influence": 0.35,
     "license_status": "ElevenLabs Starter commercial license, verify dashboard terms before public release"
   },
@@ -13,7 +21,7 @@
       "target_path": "assets/audio/ui/click.ogg",
       "ref_scope": "ui",
       "ref_key": "click",
-      "duration_seconds": 0.35,
+      "duration_seconds": 0.5,
       "loop": false,
       "prompt": "Short crisp arcade UI click, playful feline game feel, tiny wooden tap with soft meow-like chirp, one-shot, no music, no speech."
     },
@@ -23,7 +31,7 @@
       "target_path": "assets/audio/ui/invalid.ogg",
       "ref_scope": "ui",
       "ref_key": "invalid",
-      "duration_seconds": 0.45,
+      "duration_seconds": 0.5,
       "loop": false,
       "prompt": "Short invalid move UI sound for a cute arcade cat tactics game, soft buzzy thunk plus tiny disappointed meow, one-shot, not harsh."
     },
@@ -69,6 +77,17 @@
       "prompt": "Warm ember hook pull impact for an original cat arcade fighter, fiery whoosh, rope snap, soft smoke puff, tiny surprised cat yelp, one-shot."
     },
     {
+      "id": "scorpion_mark_place",
+      "kind": "sfx",
+      "target_path": "assets/audio/characters/scorpion/mark_place.ogg",
+      "ref_scope": "character",
+      "character_id": "scorpion",
+      "ref_key": "mark_place",
+      "duration_seconds": 0.5,
+      "loop": false,
+      "prompt": "Short ember X placement sound for an original cat tactics arcade game, warm spark stamp and tiny flame puff, clean rounded tail, one-shot, no menu click, no speech."
+    },
+    {
       "id": "scorpion_finisher_victim_meow",
       "kind": "sfx",
       "target_path": "assets/audio/finishers/scorpion/victim_meow.ogg",
@@ -89,6 +108,17 @@
       "duration_seconds": 1.3,
       "loop": false,
       "prompt": "Icy floor flash and comic slip for an original frost cat arcade fighter, frost crackle, quick skid, soft fall thump, tiny cold meow, one-shot."
+    },
+    {
+      "id": "sub_zero_mark_place",
+      "kind": "sfx",
+      "target_path": "assets/audio/characters/sub_zero/mark_place.ogg",
+      "ref_scope": "character",
+      "character_id": "sub_zero",
+      "ref_key": "mark_place",
+      "duration_seconds": 0.5,
+      "loop": false,
+      "prompt": "Short icy O placement sound for an original cat tactics arcade game, frost crystal pop and soft snow sparkle, clean rounded tail, one-shot, no menu click, no speech."
     },
     {
       "id": "sub_zero_finisher_victim_meow",
@@ -120,6 +150,65 @@
       "duration_seconds": 4.0,
       "loop": true,
       "prompt": "Quiet seamless loop of two cats sipping milk and purring softly, cozy comic ambience, no speech, no music."
+    },
+    {
+      "id": "music_splash_intro",
+      "kind": "music",
+      "target_path": "assets/audio/music/splash_intro.ogg",
+      "ref_scope": "music",
+      "ref_key": "splash_intro",
+      "music_length_ms": 10000,
+      "force_instrumental": false,
+      "prompt": "Original short 1990s arcade fighting game techno intro for a feline tactics fighter. 142 BPM, heavy industrial kick and snare, sharp syncopated percussion, dark minor-key synth brass stabs, arcade rave energy, dramatic rising tension, playful cat identity. Include a short staccato vocal chant using only the syllables \"meow meow meow meow\" in call-and-response near the final third. Clean ending with space for a spoken announcer. No copyrighted melodies, no samples, no artist names, no Mortal Kombat title reference, no exact Techno Syndrome rhythm."
+    },
+    {
+      "id": "announcer_fractality_title",
+      "kind": "tts",
+      "target_path": "assets/audio/announcer/fractality_title.ogg",
+      "ref_scope": "announcer",
+      "ref_key": "fractality_title",
+      "text": "Fractality!",
+      "prompt": "Low dark theatrical arcade announcer, original voice, dramatic but clean pronunciation, says: \"Fractality!\""
+    },
+    {
+      "id": "announcer_scorpion_wins_plain",
+      "kind": "tts",
+      "target_path": "assets/audio/announcer/scorpion_wins_plain.ogg",
+      "ref_scope": "character",
+      "character_id": "scorpion",
+      "ref_key": "voice_win_plain",
+      "text": "Scorpion wins!",
+      "prompt": "Low dark theatrical arcade announcer, original voice, says: \"Scorpion wins!\""
+    },
+    {
+      "id": "announcer_scorpion_wins_fractality",
+      "kind": "tts",
+      "target_path": "assets/audio/announcer/scorpion_wins_fractality.ogg",
+      "ref_scope": "character",
+      "character_id": "scorpion",
+      "ref_key": "voice_fractality",
+      "text": "Scorpion wins! Fractality!",
+      "prompt": "Low dark theatrical arcade announcer, original voice, heightened finisher energy, says: \"Scorpion wins! Fractality!\""
+    },
+    {
+      "id": "announcer_sub_zero_wins_plain",
+      "kind": "tts",
+      "target_path": "assets/audio/announcer/sub_zero_wins_plain.ogg",
+      "ref_scope": "character",
+      "character_id": "sub_zero",
+      "ref_key": "voice_win_plain",
+      "text": "Sub-Zero wins!",
+      "prompt": "Low dark theatrical arcade announcer, original voice, says: \"Sub-Zero wins!\""
+    },
+    {
+      "id": "announcer_sub_zero_wins_fractality",
+      "kind": "tts",
+      "target_path": "assets/audio/announcer/sub_zero_wins_fractality.ogg",
+      "ref_scope": "character",
+      "character_id": "sub_zero",
+      "ref_key": "voice_fractality",
+      "text": "Sub-Zero wins! Fractality!",
+      "prompt": "Low dark theatrical arcade announcer, original voice, heightened finisher energy, says: \"Sub-Zero wins! Fractality!\""
     },
     {
       "id": "music_menu_loop",

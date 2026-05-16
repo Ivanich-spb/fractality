@@ -7,6 +7,7 @@ var Cell = load("res://scripts/ui/cell.gd")
 var Board = load("res://scripts/ui/board.gd")
 var GameScreen = load("res://scripts/ui/game_screen.gd")
 var MainMenu = load("res://scripts/ui/main_menu.gd")
+var StartupSplash = load("res://scripts/ui/startup_splash.gd")
 var PlayerPanel = load("res://scripts/ui/player_panel.gd")
 var FinisherScene = load("res://scripts/ui/finisher_scene.gd")
 var DrawScene = load("res://scripts/ui/draw_scene.gd")
@@ -16,6 +17,8 @@ var CharacterData = load("res://scripts/characters/character_data.gd")
 var LocalizationManagerScript = load("res://scripts/core/localization_manager.gd")
 var ScorpionCharacter = load("res://resources/characters/scorpion.tres")
 var SubZeroCharacter = load("res://resources/characters/sub_zero.tres")
+var RaidenCharacter = load("res://resources/characters/raiden.tres")
+var ShangTsungCharacter = load("res://resources/characters/shang_tsung.tres")
 
 const PLAYER1 := 1
 const PLAYER2 := 2
@@ -184,7 +187,7 @@ func test_player_panel_shows_character_color_and_active_state() -> void:
 	panel.set_character(ScorpionCharacter, "X")
 	panel.set_active(true)
 
-	assert_eq(panel.get_character_text(), "Scorpion")
+	assert_eq(panel.get_character_text(), "Scorched Paw")
 	assert_eq(panel.get_symbol_text(), "X")
 	assert_false(panel.is_symbol_visible_for_test(), "Символ X/O не занимает место в панели")
 	assert_false(panel.is_role_label_visible_for_test(), "Role label скрыт в компактной панели")
@@ -228,6 +231,22 @@ func test_player_panel_switches_animated_sprite_by_state() -> void:
 	assert_eq(panel.get_sprite_state_key_for_test(), "lose_plain")
 	assert_eq(panel.get_active_sprite_path_for_test(),
 		"res://assets/sprites/characters/sub_zero/lose_plain.png")
+
+
+func test_player_panel_uses_new_roster_sprite_and_ability_labels() -> void:
+	var panel: PanelContainer = PlayerPanel.new()
+	_track_child(panel)
+
+	panel.set_character(RaidenCharacter, "X")
+	panel.set_ability_interactive(true)
+	panel.set_ability_state(true, false)
+
+	assert_eq(panel.get_character_text(), "Raithunder")
+	assert_eq(panel.get_ability_button_text(), "Lightning")
+	assert_eq(panel.get_ability_tooltip_text(),
+		"Clear one horizontal row across the whole field.")
+	assert_eq(panel.get_active_sprite_path_for_test(),
+		"res://assets/sprites/characters/raiden/idle.png")
 
 
 func test_player_panel_falls_back_to_symbol_without_portrait() -> void:
@@ -469,6 +488,27 @@ func test_main_menu_returns_from_pvp_and_starts_pve() -> void:
 		"Новая PVE-партия получает сохранённую сложность")
 
 
+func test_main_menu_character_selectors_pass_selected_roster_to_game_screen() -> void:
+	var menu: Control = MainMenu.new()
+	_track_child(menu)
+	await wait_process_frames(1)
+
+	assert_eq(menu.get_selected_player1_character_id_for_test(), "scorpion")
+	assert_eq(menu.get_selected_player2_character_id_for_test(), "sub_zero")
+
+	menu.select_next_player1_character_for_test()
+	menu.select_next_player2_character_for_test()
+	var screen = menu.start_pve_for_test()
+	await wait_process_frames(2)
+
+	assert_eq(menu.get_selected_player1_character_id_for_test(), "raiden")
+	assert_eq(menu.get_selected_player2_character_id_for_test(), "shang_tsung")
+	assert_eq(screen.game_state.get_character_for_player(PLAYER1).display_name, "Raithunder")
+	assert_eq(screen.game_state.get_character_for_player(PLAYER2).display_name, "Shawmancer")
+	assert_eq(screen.player1_panel.get_ability_button_text(), "Lightning")
+	assert_eq(screen.player2_panel.get_ability_button_text(), "Soul Erase")
+
+
 func test_game_screen_pve_restart_keeps_pve_mode() -> void:
 	var screen: Control = GameScreen.new()
 	screen.initial_mode = GameState.Mode.PVE
@@ -548,15 +588,15 @@ func test_game_screen_pve_ai_uses_freeze_on_tactical_threat() -> void:
 		"Freeze блокирует только следующий ход соперника")
 	assert_eq(screen.meta_board.get_board(frozen[0]).get_last_feedback_kind(), "freeze")
 	assert_eq(screen.meta_board.get_board(frozen[0]).get_access_state(), "frozen")
-	assert_eq(screen.hud.get_status_text(), "Sub-Zero froze board 2. Choose any other board")
-	assert_eq(screen.get_center_banner_text_for_test(), "Sub-Zero froze board 2 for your next move")
+	assert_eq(screen.hud.get_status_text(), "Sub-Furro froze board 2. Choose any other board")
+	assert_eq(screen.get_center_banner_text_for_test(), "Sub-Furro froze board 2 for your next move")
 	assert_true(screen.is_center_banner_visible_for_test(),
 		"Freeze показывает заметный центральный banner")
 
 	screen.hud.select_language("ru")
 	await wait_process_frames(1)
 
-	assert_eq(screen.get_center_banner_text_for_test(), "Sub-Zero заморозил доску 2 на твой ход",
+	assert_eq(screen.get_center_banner_text_for_test(), "Sub-Furro заморозил доску 2 на твой ход",
 		"Центральный Freeze banner локализуется без restart")
 
 
@@ -578,6 +618,26 @@ func test_game_screen_pve_ai_does_not_use_freeze_twice() -> void:
 		"Без угрозы AI всё ещё не тратит Freeze")
 	assert_false(screen.game_state.ability_system.used_abilities.get(PLAYER2, false),
 		"AI не помечает Freeze used без тактического использования")
+
+
+func test_game_screen_pve_shawmancer_erases_player_threat() -> void:
+	var screen: Control = GameScreen.new()
+	screen.initial_mode = GameState.Mode.PVE
+	screen.initial_player2_character = ShangTsungCharacter
+	var fake_ai := FakeAIPlayer.new()
+	screen._ai_player = fake_ai
+	_track_child(screen)
+	await wait_process_frames(2)
+	screen.game_state.board.small_boards[1][0] = PLAYER1
+	screen.game_state.board.small_boards[1][1] = PLAYER1
+
+	screen.handle_cell_selected(0, 0)
+	await wait_seconds(0.55)
+
+	assert_eq(screen.game_state.board.small_boards[1][0], 0,
+		"Shawmancer стирает один символ из немедленной угрозы игрока")
+	assert_false(screen.game_state.ability_system.can_use_ability(PLAYER2),
+		"AI тратит Soul Erase только после применения")
 
 
 func test_game_screen_restart_resets_match() -> void:
@@ -695,6 +755,7 @@ func test_game_screen_ability_mode_targets_board_without_making_move() -> void:
 
 	screen.player1_panel.request_ability_for_test()
 	assert_true(screen.is_ability_targeting(), "Кнопка ability в панели включает targeting")
+	assert_eq(_audio_manager().last_key, "click", "Ability button запрашивает UI click sound")
 	var accepted: bool = screen.handle_cell_selected(4, 7)
 
 	assert_true(accepted, "Клик в ability mode применяет способность")
@@ -706,6 +767,44 @@ func test_game_screen_ability_mode_targets_board_without_making_move() -> void:
 	assert_eq(screen.hud.get_status_text(), "Spear set board 5")
 	assert_eq(screen.hud.get_ability_status_text(), "Spear set board 5")
 	assert_eq(screen.meta_board.get_board(4).get_last_feedback_kind(), "spear")
+
+
+func test_game_screen_lightning_ability_clears_selected_global_row() -> void:
+	var screen: Control = GameScreen.new()
+	screen.initial_player1_character = RaidenCharacter
+	_track_child(screen)
+	await wait_process_frames(1)
+	screen.game_state.board.small_boards[3][3] = PLAYER1
+	screen.game_state.board.small_boards[4][4] = PLAYER2
+	screen.game_state.board.small_boards[5][5] = PLAYER1
+	screen.refresh_for_test()
+
+	screen.player1_panel.request_ability_for_test()
+	assert_eq(screen.hud.get_status_text(), "Lightning: choose a cell in the row to clear")
+	var accepted: bool = screen.handle_cell_selected(4, 4)
+
+	assert_true(accepted)
+	assert_eq(screen.game_state.board.small_boards[3][3], 0)
+	assert_eq(screen.game_state.board.small_boards[4][4], 0)
+	assert_eq(screen.game_state.board.small_boards[5][5], 0)
+	assert_eq(screen.hud.get_status_text(), "Lightning: row cleared")
+
+
+func test_game_screen_soul_erase_targets_occupied_cell() -> void:
+	var screen: Control = GameScreen.new()
+	screen.initial_player2_character = ShangTsungCharacter
+	_track_child(screen)
+	await wait_process_frames(1)
+	screen.handle_cell_selected(0, 0)
+
+	screen.player2_panel.request_ability_for_test()
+	assert_eq(screen.hud.get_status_text(), "Soul Erase: choose any occupied mark")
+	var accepted: bool = screen.handle_cell_selected(0, 0)
+
+	assert_true(accepted)
+	assert_eq(screen.game_state.board.small_boards[0][0], 0)
+	assert_eq(screen.hud.get_status_text(), "Soul Erase: mark erased")
+
 
 func test_game_screen_ability_targeting_marks_all_available_boards() -> void:
 	var screen: Control = GameScreen.new()
@@ -819,7 +918,7 @@ func test_game_screen_result_hint_and_locale_switch() -> void:
 
 	assert_false(screen.is_ability_targeting(), "Победа выключает ability targeting")
 	assert_true(screen.is_fractality_active(), "Победа запускает Fractality перед result")
-	assert_eq(screen.hud.get_status_text(), "Finish the pattern: 5.0s")
+	assert_eq(screen.hud.get_status_text(), "Finish the pattern: 10.0s")
 	assert_eq(_audio_manager().last_key, "fractality_prompt",
 		"Старт Fractality запрашивает prompt sound")
 	assert_true(screen.player1_panel.is_result_winner(), "Победитель подсвечен в боковой панели")
@@ -834,6 +933,7 @@ func test_game_screen_result_hint_and_locale_switch() -> void:
 
 func test_game_screen_fractality_success_clicks_all_random_targets() -> void:
 	var screen: Control = GameScreen.new()
+	screen.finisher_result_delay = 0.01
 	_track_child(screen)
 	await wait_process_frames(1)
 
@@ -850,7 +950,7 @@ func test_game_screen_fractality_success_clicks_all_random_targets() -> void:
 	assert_true(screen.is_finisher_playing(), "Успех Fractality запускает payoff-сценку")
 	assert_true(screen.finisher_scene.is_playing(), "FinisherScene видима до финального result")
 	assert_eq(screen.finisher_scene.get_payoff_kind(), "spear")
-	assert_eq(screen.hud.get_status_text(), "Scorpion finisher")
+	assert_eq(screen.hud.get_status_text(), "Scorched Paw finisher")
 	assert_eq(_audio_manager().last_key, "finisher_victim_meow",
 		"Success Fractality запрашивает finisher/victim audio keys")
 	assert_true(screen.player2_panel.is_fractality_victim(),
@@ -859,8 +959,12 @@ func test_game_screen_fractality_success_clicks_all_random_targets() -> void:
 
 	screen.finish_finisher_for_test()
 
-	assert_false(screen.is_finisher_playing(), "FinisherScene завершает payoff state")
-	assert_eq(screen.hud.get_status_text(), "Scorpion wins. Fractality! Meow")
+	assert_true(screen.is_finisher_playing(), "FinisherScene остаётся видимой на короткий просмотр")
+	assert_false(screen.is_result_overlay_visible_for_test(), "Result overlay не появляется сразу поверх payoff")
+	await wait_seconds(0.05)
+
+	assert_false(screen.is_finisher_playing(), "После viewing delay payoff state завершён")
+	assert_eq(screen.hud.get_status_text(), "Scorched Paw wins! Fractality!")
 	assert_true(screen.is_result_overlay_visible_for_test(),
 		"После finisher виден крупный result overlay с Restart/Menu")
 
@@ -880,11 +984,11 @@ func test_game_screen_fractality_wrong_cell_keeps_match_winner() -> void:
 	assert_false(screen.is_finisher_playing(), "Ошибка не запускает payoff-сценку")
 	assert_false(screen.finisher_scene.is_playing(), "FinisherScene остаётся скрыта при ошибке")
 	assert_eq(screen.game_state.game_won_by, PLAYER1, "Ошибка не меняет итог партии")
-	assert_eq(screen.hud.get_status_text(), "Scorpion wins")
+	assert_eq(screen.hud.get_status_text(), "Scorched Paw wins!")
 	assert_true(screen.is_result_overlay_visible_for_test(),
 		"После ошибки Fractality виден крупный result overlay")
-	assert_eq(_audio_manager().last_key, "fractality_fail",
-		"Ошибка Fractality запрашивает fail sound")
+	assert_eq(_audio_manager().last_key, "voice_win_plain",
+		"Ошибка Fractality запрашивает plain win voice")
 	assert_false(screen.player2_panel.is_fractality_victim(),
 		"Ошибка даёт обычную грустную реакцию, не finisher")
 	assert_eq(screen.player2_panel.get_finisher_state_text(), "Sad wash")
@@ -901,7 +1005,7 @@ func test_game_screen_fractality_timeout_finishes_match() -> void:
 	assert_false(screen.is_fractality_active(), "Timeout завершает Fractality")
 	assert_false(screen.is_finisher_playing(), "Timeout не запускает payoff-сценку")
 	assert_eq(screen.game_state.game_won_by, PLAYER1, "Timeout не меняет победителя")
-	assert_eq(screen.hud.get_status_text(), "Scorpion wins")
+	assert_eq(screen.hud.get_status_text(), "Scorched Paw wins!")
 	assert_true(screen.is_result_overlay_visible_for_test(),
 		"После timeout виден крупный result overlay")
 	assert_eq(screen.player2_panel.get_finisher_state_text(), "Sad wash")
@@ -949,6 +1053,7 @@ func test_game_screen_pve_ai_win_auto_runs_fractality_success() -> void:
 	var screen: Control = GameScreen.new()
 	screen.initial_mode = GameState.Mode.PVE
 	screen.ai_fractality_click_delay = 0.01
+	screen.finisher_result_delay = 0.01
 	_track_child(screen)
 	await wait_process_frames(1)
 	screen.set_ai_fractality_forced_result_for_test(true)
@@ -961,7 +1066,7 @@ func test_game_screen_pve_ai_win_auto_runs_fractality_success() -> void:
 	assert_eq(targets.size(), 8, "AI Fractality тоже создаёт random challenge")
 	assert_false(screen.handle_fractality_cell_selected(targets[0].x, targets[0].y),
 		"Ручной ввод игрока игнорируется во время AI auto Fractality")
-	assert_eq(screen.hud.get_status_text(), "AI performs Fractality: 5.0s")
+	assert_eq(screen.hud.get_status_text(), "AI performs Fractality: 10.0s")
 
 	await wait_seconds(0.25)
 
@@ -969,8 +1074,9 @@ func test_game_screen_pve_ai_win_auto_runs_fractality_success() -> void:
 	assert_eq(screen.finisher_scene.get_payoff_kind(), "freeze",
 		"Sub-Zero Fractality выбирает ледяной payoff")
 	screen.finish_finisher_for_test()
+	await wait_seconds(0.05)
 
-	assert_eq(screen.hud.get_status_text(), "Sub-Zero wins. Fractality! Meow")
+	assert_eq(screen.hud.get_status_text(), "Sub-Furro wins! Fractality!")
 	assert_true(screen.player1_panel.is_fractality_victim(),
 		"Sub-Zero Fractality применяет freeze payoff к проигравшему")
 	assert_eq(screen.player1_panel.get_finisher_state_text(), "Frozen slip")
@@ -996,11 +1102,12 @@ func test_game_screen_pve_ai_win_auto_fractality_fail_shows_plain_win() -> void:
 	assert_false(screen.is_fractality_active(), "AI fail завершает Fractality")
 	assert_false(screen.is_finisher_playing(), "AI fail не запускает payoff")
 	assert_true(screen.is_result_overlay_visible_for_test(), "AI fail показывает result overlay")
-	assert_eq(screen.hud.get_status_text(), "Sub-Zero wins")
+	assert_eq(screen.hud.get_status_text(), "Sub-Furro wins!")
 
 
 func test_game_screen_draw_starts_draw_scene_without_fractality() -> void:
 	var screen: Control = GameScreen.new()
+	screen.draw_result_delay = 0.01
 	_track_child(screen)
 	await wait_process_frames(1)
 
@@ -1009,10 +1116,19 @@ func test_game_screen_draw_starts_draw_scene_without_fractality() -> void:
 	assert_false(screen.is_fractality_active(), "Ничья не запускает Fractality pattern")
 	assert_false(screen.is_finisher_playing(), "Ничья не запускает finisher")
 	assert_true(screen.draw_scene.is_showing(), "Ничья запускает comic relief сценку")
-	assert_true(screen.is_result_overlay_visible_for_test(), "Ничья показывает Restart/Menu overlay")
+	assert_false(screen.is_result_overlay_visible_for_test(), "Ничья не перекрывает draw scene сразу")
 	assert_eq(screen.draw_scene.get_title_text(), "Draw!")
-	assert_eq(screen.hud.get_status_text(), "Draw - Restart/Menu")
+	assert_eq(screen.hud.get_status_text(), "Milk break")
 	assert_eq(_audio_manager().last_key, "milk_sip_loop", "DrawScene запрашивает draw audio keys")
+	assert_true(_audio_manager().has_loop_for_test("draw", "milk_sip_loop"),
+		"Milk sip loop остаётся активным до restart/menu")
+	await wait_seconds(0.05)
+	assert_true(screen.is_result_overlay_visible_for_test(), "После паузы ничья показывает Restart/Menu overlay")
+
+	screen.restart_game()
+
+	assert_false(_audio_manager().has_loop_for_test("draw", "milk_sip_loop"),
+		"Restart останавливает draw loop")
 
 
 func test_game_screen_locale_switch_updates_finisher_and_draw_text() -> void:
@@ -1026,7 +1142,7 @@ func test_game_screen_locale_switch_updates_finisher_and_draw_text() -> void:
 	screen.hud.select_language("ru")
 	await wait_process_frames(1)
 
-	assert_eq(screen.hud.get_status_text(), "Scorpion: финишер")
+	assert_eq(screen.hud.get_status_text(), "Scorched Paw: финишер")
 	assert_eq(screen.finisher_scene.get_status_text(), "Рывок гарпуном!")
 
 	screen.finish_finisher_for_test()
@@ -1037,6 +1153,57 @@ func test_game_screen_locale_switch_updates_finisher_and_draw_text() -> void:
 
 	assert_eq(screen.draw_scene.get_title_text(), "Ничья!")
 	assert_eq(screen.draw_scene.get_status_text(), "Молочный перерыв")
+
+
+func test_project_starts_with_startup_splash() -> void:
+	assert_eq(ProjectSettings.get_setting("application/run/main_scene"),
+		"res://scenes/ui/startup_splash.tscn")
+
+
+func test_startup_splash_uses_branding_assets_and_music() -> void:
+	var splash: Control = StartupSplash.new()
+	_track_child(splash)
+	await wait_process_frames(2)
+
+	assert_eq(splash.get_emblem_texture_path_for_test(),
+		"res://assets/sprites/branding/fractality_cat_emblem.png")
+	assert_eq(splash.get_wordmark_texture_path_for_test(),
+		"res://assets/sprites/branding/fractality_wordmark.png")
+	assert_eq(_audio_manager().last_scope, "music")
+	assert_eq(_audio_manager().last_key, "splash_intro")
+
+
+func test_startup_splash_skip_appears_and_opens_menu() -> void:
+	var splash: Control = StartupSplash.new()
+	_track_child(splash)
+	await wait_seconds(1.1)
+
+	assert_true(splash.is_skip_visible_for_test(), "Skip появляется после короткой задержки")
+
+	var opened_menu: Control = splash.skip_for_test()
+	created_nodes.append(opened_menu)
+	await wait_process_frames(2)
+
+	assert_not_null(opened_menu, "Skip открывает MainMenu")
+	assert_eq(opened_menu.get_script(), MainMenu, "StartupSplash передаёт управление меню")
+
+
+func test_fractality_success_requests_winner_voice() -> void:
+	var screen: Control = GameScreen.new()
+	screen.finisher_result_delay = 0.01
+	_track_child(screen)
+	await wait_process_frames(1)
+
+	screen._on_game_won(PLAYER1)
+	for target: Vector2i in screen.get_fractality_targets_for_test():
+		screen.handle_fractality_cell_selected(target.x, target.y)
+	screen.finish_finisher_for_test()
+	await wait_seconds(0.05)
+
+	assert_eq(_audio_manager().last_scope, "character")
+	assert_eq(_audio_manager().last_key, "voice_fractality")
+	assert_eq(_audio_manager().last_path,
+		"res://assets/audio/announcer/scorpion_wins_fractality.ogg")
 
 
 func test_main_menu_starts_pvp_game_screen() -> void:

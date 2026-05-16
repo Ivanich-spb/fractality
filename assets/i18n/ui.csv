@@ -1,4 +1,5 @@
 keys,en,ru
+SPLASH_SKIP,Skip,Пропустить
 UI_TURN,Turn: {player},Ход: {player}
 UI_FIGHTER,Fighter: {name},Боец: {name}
 UI_FIGHTER_UNKNOWN,Fighter: ?,Боец: ?
@@ -11,6 +12,8 @@ UI_HINT_PLACE_MARK,Place a mark,Поставь
 UI_HINT_PICK_TARGET,Pick target,Цель
 UI_HINT_SPEAR_TARGET,Spear: choose board. After your move opponent goes there,Гарпун: выбери доску. После твоего хода соперник пойдёт туда
 UI_HINT_FREEZE_TARGET,Freeze: block one board for opponent's next move,Заморозка: заблокируй доску на следующий ход соперника
+UI_HINT_LIGHTNING_TARGET,Lightning: choose a cell in the row to clear,Молния: выбери клетку в ряду для очистки
+UI_HINT_SOUL_TARGET,Soul Erase: choose any occupied mark,Душа: выбери занятый символ
 UI_HINT_WRONG_BOARD,Board {board} only,Только {board}
 UI_HINT_OCCUPIED,Taken,Занято
 UI_HINT_FROZEN,Board is frozen,Доска заморожена
@@ -23,8 +26,8 @@ UI_FRACTALITY_FINISH,Finish the pattern,Заверши паттерн
 UI_FRACTALITY_FINISH_TIMER,Finish the pattern: {time}s,Заверши паттерн: {time}с
 UI_FRACTALITY_AI_TIMER,AI performs Fractality: {time}s,AI делает Фракталити: {time}с
 UI_FRACTALITY_SUCCESS,Fractality!,Фракталити!
-UI_FRACTALITY_PAYOFF,{name} wins. Fractality! Meow,{name} wins. Фракталити! Мяу
-UI_FRACTALITY_PLAIN_WIN,{name} wins,{name} wins
+UI_FRACTALITY_PAYOFF,{name} wins! Fractality!,{name} wins! Фракталити!
+UI_FRACTALITY_PLAIN_WIN,{name} wins!,{name} wins!
 UI_FRACTALITY_TIMEOUT,Too slow,Не успел
 UI_FRACTALITY_WRONG,Wrong cell,Не та клетка
 UI_FINISHER_PLAYING,{name} finisher,{name}: финишер
@@ -43,17 +46,22 @@ UI_FINISHER_SAD,Sad wash,Грустно умывается
 UI_WIN_RESULT,{player} wins - Restart/Menu,Победа {player} - заново/меню
 UI_DRAW_RESULT,Draw - Restart/Menu,Ничья - заново/меню
 UI_RESULT_NEXT_ACTION,Restart this match or return to menu,Начни заново или вернись в меню
+UI_RESULT_CONTINUE,Continue?,Продолжить?
 UI_RESTART,Restart,Заново
 UI_MENU,Menu,Меню
 UI_ABILITY,Ability,Способность
 UI_USE_ABILITY,Use {ability},Применить {ability}
 UI_ABILITY_SPEAR_TOOLTIP,Choose a board. After your move opponent must play there.,Выбери доску. После твоего хода соперник пойдёт туда.
 UI_ABILITY_FREEZE_TOOLTIP,Block one board for opponent's next move.,Заблокируй одну доску на следующий ход соперника.
+UI_ABILITY_LIGHTNING_TOOLTIP,Clear one horizontal row across the whole field.,Очисти один горизонтальный ряд через всё поле.
+UI_ABILITY_SOUL_TOOLTIP,Erase one occupied mark on an open board.,Удали один занятый символ на открытой доске.
 UI_ABILITY_READY,Ready,Готова
 UI_ABILITY_USED,Used,Использована
 UI_CHOOSE_BOARD,Choose board,Выбор доски
 UI_ABILITY_RESULT,{ability}: board {board},{ability}: доска {board}
 UI_ABILITY_SPEAR_RESULT,{ability} set board {board},{ability}: доска {board}
+UI_ABILITY_LIGHTNING_RESULT,{ability}: row cleared,{ability}: ряд очищен
+UI_ABILITY_SOUL_RESULT,{ability}: mark erased,{ability}: символ удалён
 UI_ABILITY_FREEZE_EVENT,{name} froze board {board} for your next move,{name} заморозил доску {board} на твой ход
 UI_ABILITY_FREEZE_EVENT_ANY,{name} froze board {board}. Choose any other board,{name} заморозил доску {board}. Выбери другую
 UI_ONBOARD_ANYWHERE,You can play anywhere,Можно ходить в любую доску
@@ -62,6 +70,8 @@ UI_ONBOARD_WRONG_BOARD,Board {board} is active,Активна доска {board}
 UI_ONBOARD_ABILITY_GHOST,Choose a board to target,Выбери доску-цель
 ABILITY_SPEAR,Spear,Гарпун
 ABILITY_FREEZE,Freeze,Заморозка
+ABILITY_LIGHTNING,Lightning,Молния
+ABILITY_SOUL_ERASE,Soul Erase,Стирание души
 MENU_CHOOSE_MODE,Choose mode,Выбор режима
 MENU_PVP,PVP,PVP
 MENU_PVE,VS AI,VS AI

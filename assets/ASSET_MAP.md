@@ -9,6 +9,7 @@
 ```text
 assets/
   sprites/
+    branding/
     characters/{character_id}/
     marks/{character_id}/
     finishers/{character_id}/
@@ -16,13 +17,17 @@ assets/
     effects/
     ui/
   audio/
+    announcer/
     characters/{character_id}/
     finishers/{character_id}/
     draw_scene/
     ui/
+    music/
 ```
 
-Текущие `character_id`: `scorpion`, `sub_zero`. Имена остаются внутренними reference-архетипами до отдельного решения о публичных именах.
+Текущие `character_id`: `scorpion`, `sub_zero`, `raiden`, `shang_tsung`.
+Публичные имена первого ростера: `Scorched Paw`, `Sub-Furro`, `Raithunder`, `Shawmancer`.
+`character_id` остаются техническими archetype-id, чтобы не ломать пути ассетов.
 
 ## Character Sprite Keys
 
@@ -62,7 +67,7 @@ assets/
 | Key | Назначение |
 |---|---|
 | `voice_win_plain` | фраза победы без Fractality |
-| `voice_fractality` | фраза вида `{name} wins. Fractality! Meow` |
+| `voice_fractality` | фраза вида `{name} wins! Fractality!` |
 | `voice_lose` | проигрыш/грустное мяу |
 | `voice_hurt` | короткий hurt meow |
 | `voice_draw` | реакция на ничью |
@@ -108,6 +113,29 @@ assets/audio/ui/
   match_win.ogg
 ```
 
+## Startup Splash
+
+```text
+assets/sprites/branding/
+  fractality_cat_emblem.png
+  fractality_wordmark.png
+
+assets/audio/music/
+  splash_intro.ogg
+
+assets/audio/announcer/
+  fractality_title.ogg
+  scorpion_wins_plain.ogg (planned)
+  scorpion_wins_fractality.ogg (planned)
+  sub_zero_wins_plain.ogg (planned)
+  sub_zero_wins_fractality.ogg (planned)
+```
+
+Startup splash is an original feline arcade-fighter homage: circular cat emblem,
+sliding `FRACTALITY` wordmark, short meow-techno intro, then a dark original
+announcer line. Do not copy the Mortal Kombat dragon, logo type, melody, samples,
+exact rhythm pattern, or a specific actor voice.
+
 ## Finishers
 
 Finisher — это reward за успешный ввод Fractality-паттерна. Ошибка или таймаут не запускают спец-расправу: показывается plain win и грустная реакция проигравшего.
@@ -132,6 +160,8 @@ assets/audio/finishers/{character_id}/
 |---|---|---|
 | `sub_zero` | ледяной каток под проигравшим, ноги разъезжаются, падение, мяу | loser грустит и умывает лапку |
 | `scorpion` | тёплый hook/ember pull, проигравшего резко дёргает и накрывает дымком | loser грустит и умывает лапку |
+| `raiden` | lightning shock/arcade thunder payoff | fallback spear-like impact до production pass |
+| `shang_tsung` | soul erase/green mist payoff | fallback spear-like impact до production pass |
 
 ## Draw Scene
 
@@ -158,10 +188,13 @@ assets/audio/draw_scene/
 |---|---|
 | `scorpion.sprite_refs["portrait"]` | готов MVP placeholder |
 | `sub_zero.sprite_refs["portrait"]` | готов MVP placeholder |
-| `idle` / `active_turn` / `ability_start` / `win_plain` / `lose_plain` | MVP 4-frame sprite strips подключены к `PlayerPanel` |
-| `mark_cell` / `mark_board_claim` | MVP 4-frame sprite strips подключены к `MarkView`; code-driven fallback сохранён |
+| `raiden` / `shang_tsung` | добавлены MVP 4-frame player/mark strips; portrait пока fallback |
+| `idle` / `active_turn` / `ability_start` / `win_plain` / `lose_plain` | MVP 4-frame sprite strips подключены к `PlayerPanel` для 4 персонажей |
+| `mark_cell` / `mark_board_claim` | MVP 4-frame sprite strips подключены к `MarkView` для 4 персонажей; code-driven fallback сохранён |
 | `finisher_*` | MVP pixel-art placeholders подключены к `FinisherScene` |
-| audio | `AudioManager` foundation и ElevenLabs wrapper готовы, реальные `.ogg` planned |
+| startup branding | cat emblem and wordmark подключены к `StartupSplash` |
+| startup/announcer audio | `splash_intro` and Fractality announcer refs подключены |
+| audio | `AudioManager` foundation и ElevenLabs wrapper готовы, runtime `.ogg` подключаются постепенно |
 | draw scene | MVP pixel-art placeholders подключены к `DrawScene` |
 
 ## Правила добавления

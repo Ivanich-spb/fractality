@@ -62,6 +62,10 @@ func show_ability_result(ability_id: String, target_board_idx: int) -> void:
 	var key := "UI_ABILITY_RESULT"
 	if ability_id == "redirect_target_board":
 		key = "UI_ABILITY_SPEAR_RESULT"
+	elif ability_id == "clear_horizontal_line":
+		key = "UI_ABILITY_LIGHTNING_RESULT"
+	elif ability_id == "erase_symbol":
+		key = "UI_ABILITY_SOUL_RESULT"
 	show_hint(key, {
 		"ability": _ability_label(ability_id),
 		"board": str(target_board_idx + 1),
@@ -78,10 +82,10 @@ func show_winner(player: int) -> void:
 
 func show_draw() -> void:
 	_ensure_layout()
-	_last_status_key = "UI_DRAW_RESULT"
+	_last_status_key = "UI_DRAW_SCENE_MILK"
 	_last_status_values = {}
 	_last_status_player = 0
-	_status_label.text = tr("UI_DRAW_RESULT")
+	_status_label.text = tr("UI_DRAW_SCENE_MILK")
 
 
 func reset_status() -> void:
@@ -110,7 +114,7 @@ func refresh_texts() -> void:
 	match _last_status_key:
 		"UI_WIN_RESULT":
 			show_winner(_last_status_player)
-		"UI_DRAW_RESULT":
+		"UI_DRAW_SCENE_MILK":
 			show_draw()
 		_:
 			show_hint(_last_status_key, _last_status_values)
@@ -278,6 +282,10 @@ func _ability_label(ability_id: String) -> String:
 			return tr("ABILITY_SPEAR")
 		"freeze_board":
 			return tr("ABILITY_FREEZE")
+		"clear_horizontal_line":
+			return tr("ABILITY_LIGHTNING")
+		"erase_symbol":
+			return tr("ABILITY_SOUL_ERASE")
 		_:
 			return tr("UI_ABILITY")
 

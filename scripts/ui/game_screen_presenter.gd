@@ -93,6 +93,10 @@ static func _refresh_active_match_hint(screen) -> void:
 			var character = screen.game_state.get_current_character()
 			if character != null and character.ability_id == "redirect_target_board":
 				screen.hud.show_hint("UI_HINT_SPEAR_TARGET")
+			elif character != null and character.ability_id == "clear_horizontal_line":
+				screen.hud.show_hint("UI_HINT_LIGHTNING_TARGET")
+			elif character != null and character.ability_id == "erase_symbol":
+				screen.hud.show_hint("UI_HINT_SOUL_TARGET")
 			else:
 				screen.hud.show_hint("UI_HINT_FREEZE_TARGET")
 	elif screen.onboarding.active and not screen.onboarding.hint_key.is_empty():

@@ -5,6 +5,8 @@ extends Node
 
 signal audio_requested(scope: String, key: String, path: String)
 
+const ONE_SHOT_DEDUP_FRAMES := 1
+
 const UI_AUDIO_REFS := {
 	"click": "res://assets/audio/ui/click.ogg",
 	"hover": "",
@@ -26,8 +28,17 @@ const DRAW_AUDIO_REFS := {
 }
 
 const MUSIC_REFS := {
+	"splash_intro": "res://assets/audio/music/splash_intro.ogg",
 	"menu_loop": "res://assets/audio/music/menu_loop.ogg",
 	"battle_loop": "res://assets/audio/music/battle_loop.ogg",
+}
+
+const ANNOUNCER_REFS := {
+	"fractality_title": "res://assets/audio/announcer/fractality_title.ogg",
+	"scorpion_wins_plain": "res://assets/audio/announcer/scorpion_wins_plain.ogg",
+	"scorpion_wins_fractality": "res://assets/audio/announcer/scorpion_wins_fractality.ogg",
+	"sub_zero_wins_plain": "res://assets/audio/announcer/sub_zero_wins_plain.ogg",
+	"sub_zero_wins_fractality": "res://assets/audio/announcer/sub_zero_wins_fractality.ogg",
 }
 
 var last_scope: String = ""
@@ -38,6 +49,9 @@ var sfx_enabled: bool = true
 var music_enabled: bool = true
 
 var _music_player: AudioStreamPlayer
+var _announcer_player: AudioStreamPlayer
+var _loop_players: Dictionary = {}
+var _last_playback_frame_by_id: Dictionary = {}
 
 
 func play_ui(key: String) -> bool:
@@ -67,7 +81,30 @@ func play_finisher(character, key: String) -> bool:
 func play_draw(key: String) -> bool:
 	if not sfx_enabled:
 		return _record_request("draw", key, str(DRAW_AUDIO_REFS.get(key, "")))
+	if key.ends_with("_loop"):
+		return _play_loop_from_path("draw", key, str(DRAW_AUDIO_REFS.get(key, "")))
 	return _play_from_path("draw", key, str(DRAW_AUDIO_REFS.get(key, "")))
+
+
+func play_announcer(key: String) -> bool:
+	if not sfx_enabled:
+		return _record_request("announcer", key, str(ANNOUNCER_REFS.get(key, "")))
+
+	var path := str(ANNOUNCER_REFS.get(key, ""))
+	_record_request("announcer", key, path)
+	if not _audio_path_exists(path):
+		return false
+
+	var stream := _load_audio_stream(path)
+	if stream == null:
+		return false
+
+	if _announcer_player == null:
+		_announcer_player = AudioStreamPlayer.new()
+		add_child(_announcer_player)
+	_announcer_player.stream = stream
+	_announcer_player.play()
+	return true
 
 
 func play_music(key: String) -> bool:
@@ -76,16 +113,17 @@ func play_music(key: String) -> bool:
 
 	var path := str(MUSIC_REFS.get(key, ""))
 	_record_request("music", key, path)
-	if path.is_empty() or not ResourceLoader.exists(path):
+	if not _audio_path_exists(path):
 		return false
 
-	var stream := load(path) as AudioStream
+	var stream := _load_audio_stream(path)
 	if stream == null:
 		return false
 
 	if _music_player == null:
 		_music_player = AudioStreamPlayer.new()
 		add_child(_music_player)
+	_music_player.volume_db = 0.0
 	_music_player.stream = stream
 	_music_player.play()
 	return true
@@ -94,10 +132,56 @@ func play_music(key: String) -> bool:
 func stop_music() -> void:
 	if _music_player != null:
 		_music_player.stop()
+		_music_player.volume_db = 0.0
+
+
+func fade_out_music(seconds: float = 0.35) -> void:
+	if _music_player == null or not _music_player.playing:
+		return
+	var player := _music_player
+	var tween := create_tween()
+	tween.tween_property(player, "volume_db", -42.0, maxf(seconds, 0.01))
+	tween.tween_callback(func() -> void:
+		if is_instance_valid(player):
+			player.stop()
+			player.volume_db = 0.0
+	)
+
+
+func stop_announcer() -> void:
+	if _announcer_player != null:
+		_announcer_player.stop()
+
+
+func stop_draw_loop() -> void:
+	stop_loop("draw", "milk_sip_loop")
+
+
+func stop_loop(scope: String, key: String) -> void:
+	var request_id := _request_id(scope, key)
+	if not _loop_players.has(request_id):
+		return
+	var player = _loop_players[request_id]
+	_loop_players.erase(request_id)
+	if player != null and is_instance_valid(player):
+		player.stop()
+		player.queue_free()
+
+
+func stop_all_loops() -> void:
+	for request_id: String in _loop_players.keys():
+		var player = _loop_players[request_id]
+		if player != null and is_instance_valid(player):
+			player.stop()
+			player.queue_free()
+	_loop_players.clear()
 
 
 func set_sfx_enabled(enabled: bool) -> void:
 	sfx_enabled = enabled
+	if not enabled:
+		stop_all_loops()
+		stop_announcer()
 
 
 func set_music_enabled(enabled: bool) -> void:
@@ -111,15 +195,23 @@ func reset_debug_state() -> void:
 	last_key = ""
 	last_path = ""
 	request_count = 0
+	_last_playback_frame_by_id.clear()
+
+
+func has_loop_for_test(scope: String, key: String) -> bool:
+	var player = _loop_players.get(_request_id(scope, key))
+	return player != null and is_instance_valid(player)
 
 
 func _play_from_path(scope: String, key: String, path: String) -> bool:
 	_record_request(scope, key, path)
 
-	if path.is_empty() or not ResourceLoader.exists(path):
+	if not _audio_path_exists(path):
+		return false
+	if _should_suppress_one_shot(scope, key):
 		return false
 
-	var stream := load(path) as AudioStream
+	var stream := _load_audio_stream(path)
 	if stream == null:
 		return false
 
@@ -131,6 +223,27 @@ func _play_from_path(scope: String, key: String, path: String) -> bool:
 	return true
 
 
+func _play_loop_from_path(scope: String, key: String, path: String) -> bool:
+	_record_request(scope, key, path)
+
+	if not _audio_path_exists(path):
+		return false
+
+	var stream := _load_audio_stream(path)
+	if stream == null:
+		return false
+	if stream is AudioStreamOggVorbis:
+		stream.loop = true
+
+	stop_loop(scope, key)
+	var player := AudioStreamPlayer.new()
+	player.stream = stream
+	add_child(player)
+	_loop_players[_request_id(scope, key)] = player
+	player.play()
+	return true
+
+
 func _record_request(scope: String, key: String, path: String) -> bool:
 	last_scope = scope
 	last_key = key
@@ -138,3 +251,27 @@ func _record_request(scope: String, key: String, path: String) -> bool:
 	request_count += 1
 	audio_requested.emit(scope, key, path)
 	return false
+
+
+func _should_suppress_one_shot(scope: String, key: String) -> bool:
+	var request_id := _request_id(scope, key)
+	var frame := Engine.get_process_frames()
+	var last_frame := int(_last_playback_frame_by_id.get(request_id, -1000))
+	_last_playback_frame_by_id[request_id] = frame
+	return frame - last_frame < ONE_SHOT_DEDUP_FRAMES
+
+
+func _request_id(scope: String, key: String) -> String:
+	return "%s:%s" % [scope, key]
+
+
+func _audio_path_exists(path: String) -> bool:
+	return not path.is_empty() and (ResourceLoader.exists(path) or FileAccess.file_exists(path))
+
+
+func _load_audio_stream(path: String) -> AudioStream:
+	if ResourceLoader.exists(path):
+		return load(path) as AudioStream
+	if FileAccess.file_exists(path) and path.get_extension().to_lower() == "ogg":
+		return AudioStreamOggVorbis.load_from_file(path)
+	return null

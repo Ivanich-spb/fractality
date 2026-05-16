@@ -9,10 +9,17 @@ const GameScreenScene := preload("res://scenes/game/game_screen.tscn")
 const PlayerPanelScene := preload("res://scenes/ui/player_panel.tscn")
 const PLAYER1_CHARACTER := preload("res://resources/characters/scorpion.tres")
 const PLAYER2_CHARACTER := preload("res://resources/characters/sub_zero.tres")
+const RAITHUNDER_CHARACTER := preload("res://resources/characters/raiden.tres")
+const SHAWMANCER_CHARACTER := preload("res://resources/characters/shang_tsung.tres")
+const MatchAudioBridgeScript := preload("res://scripts/ui/match_audio_bridge.gd")
+const X_CHARACTERS := [PLAYER1_CHARACTER, RAITHUNDER_CHARACTER]
+const O_CHARACTERS := [PLAYER2_CHARACTER, SHAWMANCER_CHARACTER]
 
 var launched_game_screen: Control
 var selected_ai_difficulty: int = AIPlayerScript.Difficulty.MEDIUM
 var selected_mode: int = GameStateScript.Mode.PVE
+var selected_player1_index: int = 0
+var selected_player2_index: int = 0
 
 var _menu_root: HBoxContainer
 var _menu_layer: VBoxContainer
@@ -26,6 +33,11 @@ var _language_select: OptionButton
 var _start_button: Button
 var _left_preview: PanelContainer
 var _right_preview: PanelContainer
+var _left_prev_button: Button
+var _left_next_button: Button
+var _right_prev_button: Button
+var _right_next_button: Button
+var _audio = MatchAudioBridgeScript.new()
 
 
 func _ready() -> void:
@@ -52,6 +64,22 @@ func get_selected_ai_difficulty_for_test() -> int:
 
 func get_selected_mode_for_test() -> int:
 	return selected_mode
+
+
+func get_selected_player1_character_id_for_test() -> String:
+	return _selected_player1_character().internal_id
+
+
+func get_selected_player2_character_id_for_test() -> String:
+	return _selected_player2_character().internal_id
+
+
+func select_next_player1_character_for_test() -> void:
+	_select_player1_delta(1)
+
+
+func select_next_player2_character_for_test() -> void:
+	_select_player2_delta(1)
 
 
 func get_difficulty_text_for_test() -> String:
@@ -114,10 +142,8 @@ func _ensure_layout() -> void:
 	_menu_root.add_theme_constant_override("separation", 18)
 	center.add_child(_menu_root)
 
-	_left_preview = PlayerPanelScene.instantiate()
-	_left_preview.set_character(PLAYER1_CHARACTER, "X")
-	_left_preview.set_active(true)
-	_menu_root.add_child(_left_preview)
+	var left_selector := _make_character_selector(true)
+	_menu_root.add_child(left_selector)
 
 	_menu_layer = VBoxContainer.new()
 	_menu_layer.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -193,10 +219,9 @@ func _ensure_layout() -> void:
 	_start_button.pressed.connect(_on_start_pressed)
 	_menu_layer.add_child(_start_button)
 
-	_right_preview = PlayerPanelScene.instantiate()
-	_right_preview.set_character(PLAYER2_CHARACTER, "O")
-	_right_preview.set_active(true)
-	_menu_root.add_child(_right_preview)
+	var right_selector := _make_character_selector(false)
+	_menu_root.add_child(right_selector)
+	_refresh_character_previews()
 	_refresh_mode_buttons()
 
 
@@ -205,6 +230,42 @@ func _make_button() -> Button:
 	button.custom_minimum_size = Vector2(160, 34)
 	button.focus_mode = Control.FOCUS_NONE
 	return button
+
+
+func _make_character_selector(left_side: bool) -> VBoxContainer:
+	var selector := VBoxContainer.new()
+	selector.alignment = BoxContainer.ALIGNMENT_CENTER
+	selector.add_theme_constant_override("separation", 6)
+
+	var up_button := Button.new()
+	up_button.text = "^"
+	up_button.focus_mode = Control.FOCUS_NONE
+	up_button.custom_minimum_size = Vector2(52, 26)
+	selector.add_child(up_button)
+
+	var preview = PlayerPanelScene.instantiate()
+	preview.set_active(true)
+	selector.add_child(preview)
+
+	var down_button := Button.new()
+	down_button.text = "v"
+	down_button.focus_mode = Control.FOCUS_NONE
+	down_button.custom_minimum_size = Vector2(52, 26)
+	selector.add_child(down_button)
+
+	if left_side:
+		_left_prev_button = up_button
+		_left_next_button = down_button
+		_left_preview = preview
+		_left_prev_button.pressed.connect(_on_left_prev_pressed)
+		_left_next_button.pressed.connect(_on_left_next_pressed)
+	else:
+		_right_prev_button = up_button
+		_right_next_button = down_button
+		_right_preview = preview
+		_right_prev_button.pressed.connect(_on_right_prev_pressed)
+		_right_next_button.pressed.connect(_on_right_next_pressed)
+	return selector
 
 
 func _refresh_texts() -> void:
@@ -226,6 +287,7 @@ func _refresh_texts() -> void:
 		_left_preview.refresh_texts()
 	if _right_preview != null:
 		_right_preview.refresh_texts()
+	_refresh_character_previews()
 
 
 func _refresh_language_options(locale: String) -> void:
@@ -248,6 +310,8 @@ func _start_mode(mode: int) -> Control:
 	launched_game_screen = GameScreenScene.instantiate()
 	launched_game_screen.initial_mode = mode
 	launched_game_screen.initial_ai_difficulty = selected_ai_difficulty
+	launched_game_screen.initial_player1_character = _selected_player1_character()
+	launched_game_screen.initial_player2_character = _selected_player2_character()
 	launched_game_screen.menu_requested.connect(_show_menu)
 	add_child(launched_game_screen)
 	return launched_game_screen
@@ -283,22 +347,47 @@ func _set_locale(locale: String) -> bool:
 
 
 func _on_pvp_pressed() -> void:
+	_audio.play_ui(self, "click")
 	_select_mode(GameStateScript.Mode.PVP)
 
 
 func _on_pve_pressed() -> void:
+	_audio.play_ui(self, "click")
 	_select_mode(GameStateScript.Mode.PVE)
 
 
 func _on_start_pressed() -> void:
+	_audio.play_ui(self, "click")
 	_start_mode(selected_mode)
 
 
+func _on_left_prev_pressed() -> void:
+	_audio.play_ui(self, "click")
+	_select_player1_delta(-1)
+
+
+func _on_left_next_pressed() -> void:
+	_audio.play_ui(self, "click")
+	_select_player1_delta(1)
+
+
+func _on_right_prev_pressed() -> void:
+	_audio.play_ui(self, "click")
+	_select_player2_delta(-1)
+
+
+func _on_right_next_pressed() -> void:
+	_audio.play_ui(self, "click")
+	_select_player2_delta(1)
+
+
 func _on_difficulty_item_selected(index: int) -> void:
+	_audio.play_ui(self, "click")
 	selected_ai_difficulty = int(_difficulty_select.get_item_metadata(index))
 
 
 func _on_language_item_selected(index: int) -> void:
+	_audio.play_ui(self, "click")
 	select_language(str(_language_select.get_item_metadata(index)))
 
 
@@ -319,6 +408,16 @@ func _select_mode(mode: int) -> void:
 	_refresh_mode_buttons()
 
 
+func _select_player1_delta(delta: int) -> void:
+	selected_player1_index = wrapi(selected_player1_index + delta, 0, X_CHARACTERS.size())
+	_refresh_character_previews()
+
+
+func _select_player2_delta(delta: int) -> void:
+	selected_player2_index = wrapi(selected_player2_index + delta, 0, O_CHARACTERS.size())
+	_refresh_character_previews()
+
+
 func _refresh_difficulty_options() -> void:
 	if _difficulty_select == null:
 		return
@@ -337,3 +436,22 @@ func _refresh_mode_buttons() -> void:
 	_pve_button.button_pressed = selected_mode == GameStateScript.Mode.PVE
 	_left_preview.set_active(selected_mode == GameStateScript.Mode.PVP)
 	_right_preview.set_active(selected_mode == GameStateScript.Mode.PVE)
+
+
+func _refresh_character_previews() -> void:
+	if _left_preview != null:
+		_left_preview.set_character(_selected_player1_character(), "X")
+		_left_preview.set_active(selected_mode == GameStateScript.Mode.PVP)
+		_left_preview.set_ability_interactive(false)
+	if _right_preview != null:
+		_right_preview.set_character(_selected_player2_character(), "O")
+		_right_preview.set_active(selected_mode == GameStateScript.Mode.PVE)
+		_right_preview.set_ability_interactive(false)
+
+
+func _selected_player1_character():
+	return X_CHARACTERS[selected_player1_index]
+
+
+func _selected_player2_character():
+	return O_CHARACTERS[selected_player2_index]

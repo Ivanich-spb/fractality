@@ -18,6 +18,8 @@ signal game_draw()
 signal active_board_changed(board_idx: int)
 signal turn_changed(player: int)
 signal ability_used(player: int, ability_id: String, target_board_idx: int)
+signal ability_resolved(player: int, ability_id: String, target_board_idx: int,
+	target_cell_idx: int, affected_cells: Array)
 signal ability_state_changed()
 signal move_rejected(reason: String, board_idx: int, cell_idx: int)
 signal active_board_released(reason: String, board_idx: int, player: int)
@@ -28,6 +30,8 @@ var ability_system = AbilitySystemScript.new()
 var mode: Mode = Mode.PVP
 var game_active: bool = false
 var game_won_by: int = BoardLogic.EMPTY
+var player1_character = PLAYER1_CHARACTER
+var player2_character = PLAYER2_CHARACTER
 
 # --- Прокси-свойства для удобства ---
 var current_player: int:
@@ -38,9 +42,14 @@ var active_board: int:
 
 
 ## Начинает новую партию
-func start_game(game_mode: Mode = Mode.PVP) -> void:
+func start_game(game_mode: Mode = Mode.PVP, new_player1_character = null,
+		new_player2_character = null) -> void:
 	mode = game_mode
 	game_won_by = BoardLogic.EMPTY
+	if new_player1_character != null:
+		player1_character = new_player1_character
+	if new_player2_character != null:
+		player2_character = new_player2_character
 	board.reset()
 	_setup_abilities()
 	game_active = true
@@ -111,7 +120,7 @@ func reset() -> void:
 	game_won_by = BoardLogic.EMPTY
 
 
-func use_ability(target_board_idx: int) -> bool:
+func use_ability(target_board_idx: int, target_cell_idx: int = -1) -> bool:
 	if not game_active:
 		return false
 
@@ -119,10 +128,13 @@ func use_ability(target_board_idx: int) -> bool:
 	var ability_id: String = ability_system.get_ability_id(player)
 	var prev_active: int = board.active_board
 
-	if not ability_system.use_ability(player, target_board_idx, board):
+	if not ability_system.use_ability(player, target_board_idx, board, target_cell_idx):
 		return false
 
+	var affected_cells := ability_system.get_last_affected_cells()
 	emit_signal("ability_used", player, ability_id, target_board_idx)
+	emit_signal("ability_resolved", player, ability_id, target_board_idx, target_cell_idx,
+		affected_cells)
 	emit_signal("ability_state_changed")
 	if board.active_board != prev_active:
 		if ability_id == AbilitySystemScript.ABILITY_FREEZE_BOARD and prev_active == target_board_idx:
@@ -158,7 +170,7 @@ func _other_player(player: int) -> int:
 
 
 func _setup_abilities() -> void:
-	ability_system.setup_characters(PLAYER1_CHARACTER, PLAYER2_CHARACTER)
+	ability_system.setup_characters(player1_character, player2_character)
 
 
 func _get_move_rejection_reason(board_idx: int, cell_idx: int) -> String:

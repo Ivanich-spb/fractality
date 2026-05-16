@@ -49,6 +49,7 @@ static func apply_fractality_outcome(screen, success: bool) -> void:
 		screen.hud.show_hint("UI_FRACTALITY_PAYOFF", {
 			"name": Presenter.character_display_name(winner_character),
 		})
+		screen._audio.play_character(screen, winner_character, "voice_fractality")
 	else:
 		screen._set_sticky_hint("UI_FRACTALITY_PLAIN_WIN", {
 			"name": Presenter.character_display_name(winner_character),
@@ -58,6 +59,7 @@ static func apply_fractality_outcome(screen, success: bool) -> void:
 		screen.hud.show_hint("UI_FRACTALITY_PLAIN_WIN", {
 			"name": Presenter.character_display_name(winner_character),
 		})
+		screen._audio.play_character(screen, winner_character, "voice_win_plain")
 	screen._show_result_overlay()
 	screen._fractality_winner = BoardLogic.EMPTY
 
@@ -74,7 +76,7 @@ static func handle_draw(screen) -> void:
 	screen._audio.play_draw(screen, "disco_jingle")
 	screen._audio.play_draw(screen, "milk_sip_loop")
 	screen.hud.show_draw()
-	screen._show_result_overlay()
+	screen._schedule_draw_result_overlay()
 
 
 static func hide_payoff_layers(screen) -> void:
@@ -91,8 +93,7 @@ static func handle_finisher_finished(screen) -> void:
 		return
 	if screen._ui_state != "finisher_playing":
 		return
-	screen._ui_state = "match_ended"
-	apply_fractality_outcome(screen, true)
+	screen._schedule_fractality_result_overlay()
 
 
 static func fractality_kind_for_player(screen, player: int) -> String:

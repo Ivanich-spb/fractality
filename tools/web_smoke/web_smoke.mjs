@@ -122,7 +122,11 @@ async function smokePage(browser, url, options) {
 
 	await page.goto(url, { waitUntil: "domcontentloaded" });
 	await page.waitForSelector("canvas", { state: "visible", timeout: 15000 });
-	await page.waitForTimeout(2500);
+	for (const delayMs of [1500, 2500, 3500]) {
+		await page.waitForTimeout(delayMs);
+		await page.mouse.click(options.viewport.width - 62, options.viewport.height - 36);
+	}
+	await page.waitForTimeout(11000);
 	await page.screenshot({ path: options.screenshotPath, fullPage: false });
 	await context.close();
 	return { errors, screenshotPath: options.screenshotPath };

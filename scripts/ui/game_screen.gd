@@ -1,9 +1,6 @@
 class_name GameScreen
 extends Control
 
-## Главный экран Phase 1.
-## Держит локальный GameState и связывает его сигналы с UI.
-
 signal menu_requested()
 
 const GameStateScript := preload("res://scripts/core/game_state.gd")
@@ -25,6 +22,8 @@ const UI_STATE_MATCH_ENDED := "match_ended"
 
 var initial_mode: int = GameStateScript.Mode.PVP
 var initial_ai_difficulty: int = AIPlayerScript.Difficulty.MEDIUM
+var initial_player1_character = null
+var initial_player2_character = null
 var game_state: Node
 var meta_board: GridContainer
 var hud: PanelContainer
@@ -40,7 +39,11 @@ var onboarding
 var ability_targeting: bool = false
 var current_mode: int = GameStateScript.Mode.PVP
 var ai_difficulty: int = AIPlayerScript.Difficulty.MEDIUM
+var player1_character = null
+var player2_character = null
 var ai_fractality_click_delay: float = 0.3
+var finisher_result_delay: float = 5.0
+var draw_result_delay: float = 5.0
 var ai_thinking: bool = false
 var _sticky_hint_key: String = ""
 var _sticky_hint_values: Dictionary = {}
@@ -59,6 +62,8 @@ var _audio = MatchAudioBridgeScript.new()
 func _ready() -> void:
 	current_mode = initial_mode
 	ai_difficulty = initial_ai_difficulty
+	player1_character = initial_player1_character
+	player2_character = initial_player2_character
 	_ensure_layout()
 	_ensure_game_state()
 	_connect_game_state_signals()
@@ -80,10 +85,13 @@ func start_new_game(game_mode: int = -1) -> void:
 	_result_fractality_success = false
 	_last_freeze_user_player = BoardLogic.EMPTY
 	_last_freeze_board_idx = -1
+	_audio.stop_draw_loop(self)
 	_clear_sticky_hint()
 	_hide_center_banner()
 	_hide_payoff_layers()
-	game_state.start_game(current_mode)
+	game_state.start_game(current_mode, player1_character, player2_character)
+	player1_character = game_state.player1_character
+	player2_character = game_state.player2_character
 	if meta_board != null:
 		meta_board.clear_fractality_challenge()
 	onboarding.start_match(game_state)
@@ -92,6 +100,7 @@ func start_new_game(game_mode: int = -1) -> void:
 
 
 func restart_game() -> void:
+	_audio.play_ui(self, "click")
 	start_new_game(current_mode)
 
 func handle_cell_selected(board_idx: int, cell_idx: int) -> bool:
@@ -109,9 +118,10 @@ func handle_cell_selected(board_idx: int, cell_idx: int) -> bool:
 		return false
 
 	if ability_targeting:
+		_audio.play_ui(self, "click")
 		var character = game_state.get_current_character()
 		var ability_id: String = "" if character == null else character.ability_id
-		var ability_accepted: bool = game_state.use_ability(board_idx)
+		var ability_accepted: bool = game_state.use_ability(board_idx, cell_idx)
 		if ability_accepted:
 			ability_targeting = false
 			_ui_state = UI_STATE_NORMAL
@@ -123,6 +133,7 @@ func handle_cell_selected(board_idx: int, cell_idx: int) -> bool:
 			hud.show_hint("UI_HINT_TARGET_BLOCKED")
 		return ability_accepted
 
+	_audio.play_ui(self, "click")
 	var accepted: bool = game_state.make_move(board_idx, cell_idx)
 	if accepted:
 		_clear_sticky_hint()
@@ -141,6 +152,7 @@ func enter_ability_targeting() -> bool:
 
 	ability_targeting = true
 	_ui_state = UI_STATE_ABILITY_TARGETING
+	_audio.play_ui(self, "click")
 	onboarding.on_ability_targeting_started(game_state)
 	_refresh_ui()
 	var character = game_state.get_current_character()
@@ -148,6 +160,10 @@ func enter_ability_targeting() -> bool:
 		hud.show_hint(onboarding.hint_key, onboarding.hint_values)
 	elif character != null and character.ability_id == "redirect_target_board":
 		hud.show_hint("UI_HINT_SPEAR_TARGET")
+	elif character != null and character.ability_id == "clear_horizontal_line":
+		hud.show_hint("UI_HINT_LIGHTNING_TARGET")
+	elif character != null and character.ability_id == "erase_symbol":
+		hud.show_hint("UI_HINT_SOUL_TARGET")
 	else:
 		hud.show_hint("UI_HINT_FREEZE_TARGET")
 	return true
@@ -156,33 +172,29 @@ func enter_ability_targeting() -> bool:
 func is_ability_targeting() -> bool:
 	return ability_targeting
 
-
 func is_fractality_active() -> bool:
 	return fractality_flow != null and fractality_flow.is_active()
 
-
 func is_finisher_playing() -> bool:
 	return _ui_state == UI_STATE_FINISHER_PLAYING
-
 
 func set_ai_fractality_forced_result_for_test(success: bool) -> void:
 	if fractality_flow != null:
 		fractality_flow.set_ai_forced_result_for_test(success)
 
-
 func is_ai_fractality_active_for_test() -> bool:
 	return fractality_flow != null and fractality_flow.is_ai_auto()
-
 
 func handle_fractality_cell_selected(board_idx: int, _cell_idx: int) -> bool:
 	if not is_fractality_active():
 		return false
+	if not fractality_flow.is_ai_auto():
+		_audio.play_ui(self, "click")
 	return fractality_flow.handle_cell_selected(board_idx, _cell_idx)
 
 
 func refresh_for_test() -> void:
 	_refresh_ui()
-
 
 func force_ai_turn_for_test() -> void:
 	ai_thinking = true
@@ -193,7 +205,6 @@ func force_ai_turn_for_test() -> void:
 func reset_onboarding_for_test() -> void:
 	if onboarding != null:
 		onboarding.reset_session_for_test()
-
 
 func _ensure_layout() -> void:
 	if meta_board != null:
@@ -373,6 +384,37 @@ func _show_result_overlay() -> void:
 	result_overlay.show_result(game_state, _result_fractality_success)
 
 
+func _schedule_fractality_result_overlay() -> void:
+	var run_id := _match_run_id
+	call_deferred("_show_fractality_result_after_delay", run_id)
+
+
+func _show_fractality_result_after_delay(run_id: int) -> void:
+	if not is_inside_tree():
+		return
+	await get_tree().create_timer(maxf(finisher_result_delay, 0.0)).timeout
+	if _match_run_id != run_id or _ui_state != UI_STATE_FINISHER_PLAYING:
+		return
+	_ui_state = UI_STATE_MATCH_ENDED
+	MatchEndControllerScript.apply_fractality_outcome(self, true)
+
+
+func _schedule_draw_result_overlay() -> void:
+	var run_id := _match_run_id
+	call_deferred("_show_draw_result_after_delay", run_id)
+
+
+func _show_draw_result_after_delay(run_id: int) -> void:
+	if not is_inside_tree():
+		return
+	await get_tree().create_timer(maxf(draw_result_delay, 0.0)).timeout
+	if _match_run_id != run_id or _ui_state != UI_STATE_MATCH_ENDED:
+		return
+	if draw_scene == null or not draw_scene.is_showing():
+		return
+	_show_result_overlay()
+
+
 func _hide_result_overlay() -> void:
 	if result_overlay != null:
 		result_overlay.hide_result()
@@ -468,6 +510,7 @@ func _on_ability_state_changed() -> void:
 
 
 func _on_language_selected(_locale: String) -> void:
+	_audio.play_ui(self, "click")
 	_refresh_ui()
 
 
@@ -482,6 +525,8 @@ func _on_locale_changed(locale: String) -> void:
 
 
 func _on_menu_requested() -> void:
+	_audio.play_ui(self, "click")
+	_audio.stop_draw_loop(self)
 	_cancel_fractality()
 	_hide_center_banner()
 	_hide_payoff_layers()

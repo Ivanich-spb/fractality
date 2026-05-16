@@ -26,5 +26,41 @@ func play_draw(owner: Node, key: String) -> void:
 		audio.play_draw(key)
 
 
+func play_announcer(owner: Node, key: String) -> void:
+	var audio = _audio_manager(owner)
+	if audio != null and audio.has_method("play_announcer"):
+		audio.play_announcer(key)
+
+
+func play_music(owner: Node, key: String) -> void:
+	var audio = _audio_manager(owner)
+	if audio != null and audio.has_method("play_music"):
+		audio.play_music(key)
+
+
+func fade_out_music(owner: Node, seconds: float = 0.35) -> void:
+	var audio = _audio_manager(owner)
+	if audio != null and audio.has_method("fade_out_music"):
+		audio.fade_out_music(seconds)
+
+
+func stop_music(owner: Node) -> void:
+	var audio = _audio_manager(owner)
+	if audio != null and audio.has_method("stop_music"):
+		audio.stop_music()
+
+
+func stop_announcer(owner: Node) -> void:
+	var audio = _audio_manager(owner)
+	if audio != null and audio.has_method("stop_announcer"):
+		audio.stop_announcer()
+
+
+func stop_draw_loop(owner: Node) -> void:
+	var audio = _audio_manager(owner)
+	if audio != null and audio.has_method("stop_draw_loop"):
+		audio.stop_draw_loop()
+
+
 func _audio_manager(owner: Node):
 	return owner.get_node_or_null("/root/AudioManager")

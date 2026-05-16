@@ -16,6 +16,7 @@ Godot.app/
 .env.*
 !.env.example
 tools/elevenlabs_audio/out/
+__pycache__/
 assets/audio/raw/
 tools/web_smoke/node_modules/
 tools/web_smoke/output/

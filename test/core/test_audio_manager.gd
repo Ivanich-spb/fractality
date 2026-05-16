@@ -8,11 +8,11 @@ func test_audio_manager_ignores_empty_refs_safely() -> void:
 	var audio: Node = AudioManagerScript.new()
 	add_child(audio)
 
-	var played: bool = audio.play_character(ScorpionCharacter, "voice_fractality")
+	var played: bool = audio.play_character(ScorpionCharacter, "voice_draw")
 
 	assert_false(played, "Пустой audio ref не запускает playback")
 	assert_eq(audio.last_scope, "character")
-	assert_eq(audio.last_key, "voice_fractality")
+	assert_eq(audio.last_key, "voice_draw")
 	audio.free()
 
 
@@ -34,7 +34,30 @@ func test_audio_manager_records_ui_finisher_and_draw_keys() -> void:
 	assert_eq(audio.last_scope, "draw")
 	assert_eq(audio.last_key, "disco_jingle")
 	assert_eq(audio.last_path, "res://assets/audio/draw_scene/disco_jingle.ogg")
-	assert_eq(audio.request_count, 3)
+
+	audio.play_announcer("fractality_title")
+	assert_eq(audio.last_scope, "announcer")
+	assert_eq(audio.last_key, "fractality_title")
+	assert_eq(audio.last_path, "res://assets/audio/announcer/fractality_title.ogg")
+
+	audio.play_announcer("scorpion_wins_plain")
+	assert_eq(audio.last_key, "scorpion_wins_plain")
+	assert_eq(audio.last_path, "res://assets/audio/announcer/scorpion_wins_plain.ogg")
+	assert_eq(audio.request_count, 5)
+	audio.free()
+
+
+func test_audio_manager_draw_loop_can_stop_safely() -> void:
+	var audio: Node = AudioManagerScript.new()
+	add_child(audio)
+
+	audio.play_draw("milk_sip_loop")
+	assert_eq(audio.last_scope, "draw")
+	assert_eq(audio.last_key, "milk_sip_loop")
+
+	audio.stop_draw_loop()
+	assert_false(audio.has_loop_for_test("draw", "milk_sip_loop"),
+		"Draw loop можно остановить при restart/menu")
 	audio.free()
 
 
@@ -50,6 +73,8 @@ func test_audio_manager_music_methods_are_safe_without_files() -> void:
 	assert_eq(audio.last_path, "res://assets/audio/music/menu_loop.ogg")
 
 	audio.set_music_enabled(false)
+	audio.play_music("splash_intro")
+	assert_eq(audio.last_path, "res://assets/audio/music/splash_intro.ogg")
 	audio.play_music("battle_loop")
 	assert_eq(audio.last_path, "res://assets/audio/music/battle_loop.ogg")
 	audio.stop_music()

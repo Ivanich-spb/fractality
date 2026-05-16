@@ -7,9 +7,10 @@ const Presenter := preload("res://scripts/ui/game_screen_presenter.gd")
 
 
 static func on_ability_used(screen, player: int, ability_id: String, target_board_idx: int) -> void:
+	screen._audio.play_ui(screen, "click")
 	if screen.ability_targeting:
 		screen._ui_state = "normal"
-	var feedback_kind := "freeze" if ability_id == "freeze_board" else "spear"
+	var feedback_kind := _feedback_kind(ability_id)
 	if ability_id == "freeze_board":
 		screen._last_freeze_user_player = player
 		screen._last_freeze_board_idx = target_board_idx
@@ -26,6 +27,18 @@ static func on_ability_used(screen, player: int, ability_id: String, target_boar
 	else:
 		screen.hud.show_ability_result(ability_id, target_board_idx)
 		screen.meta_board.get_board(target_board_idx).play_access_feedback(feedback_kind)
+
+
+static func _feedback_kind(ability_id: String) -> String:
+	match ability_id:
+		"freeze_board":
+			return "freeze"
+		"clear_horizontal_line":
+			return "attention"
+		"erase_symbol":
+			return "attention"
+		_:
+			return "spear"
 
 
 static func on_active_board_released(screen, reason: String, board_idx: int, _player: int) -> void:

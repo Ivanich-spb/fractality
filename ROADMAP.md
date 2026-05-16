@@ -90,10 +90,11 @@
 - Сделать `X/O` не абстрактными буквами, а character-specific animated marks: у огненного кота ember/hook `X`, у ледяного кота frost/ice `O`. Статус: done для code-driven MVP.
 - Держать одинаковый asset contract для всех персонажей через `CharacterData.REQUIRED_*_REF_KEYS`; отсутствующие файлы используют fallback. Статус: done.
 - При закрытии малой доски показывать большой красивый animated mark победителя поверх доски: огненный `X`, ледяной `O` и будущие варианты под каждого бойца. Статус: done для code-driven MVP.
-- После победы запускать Fractality/Fatality-like finisher: за 5 секунд игрок должен нажать подсвеченную комбинацию клеток; успех запускает `FinisherScene` с character-specific воздействием на проигравшего, провал оставляет обычный win и грустную реакцию loser. Статус: current с pixel-art placeholders.
+- После победы запускать Fractality/Fatality-like finisher: за 10 секунд игрок должен нажать подсвеченную комбинацию клеток; успех запускает `FinisherScene` с character-specific воздействием на проигравшего, провал оставляет обычный win и грустную реакцию loser. Статус: current с pixel-art placeholders.
 - При ничьей показывать comic relief `DrawScene`: сверху появляется дискошар/placeholder, локализованная надпись `Draw`, оба котика пьют молочко из мисочек. Статус: current с pixel-art placeholders.
 - Добавить `AudioManager` foundation: UI/character/finisher/draw audio keys безопасно вызываются даже при пустых refs. Статус: done.
 - Добавить локальную ElevenLabs API-обвязку: manifest, dry-run, безопасный env key flow, `.ogg` targets и source notes. Статус: done для wrapper/manifest.
+- Добавить первый runtime SFX pack: UI click/invalid, отдельные character mark sounds, Fractality prompt/success/fail, finisher impacts/meows и draw jingle/milk loop. Статус: done для MVP candidate.
 - Упростить `Freeze` до понятного правила: одна доска заблокирована только для следующего хода соперника. Статус: done.
 - Разделить `GameScreen` на контроллеры и helpers, удерживая экран как coordinator-layer до 300-500 строк. Статус: done.
 - Добавить first-match onboarding через действие: доступные доски, forced board, active-board attention flash и ghost ability targeting. Статус: done.
@@ -102,8 +103,10 @@
 - Начать production pixel/audio asset pass: заменить code-driven placeholders на первые настоящие sprite/audio loops по `assets/ASSET_MAP.md`. Статус: current.
 - Подключить первые animated player panel strips и sprite marks для обычных клеток/закрытых досок. Статус: done для MVP placeholders.
 - Провести readability pass: viewport 960×540, более крупные доски/персонажи, ability только в `PlayerPanel`, без дублирующих `Use Spear`, `Ready` и `X/O` в боковых рамках. Статус: done.
+- Добавить startup splash перед меню: cat-in-circle emblem, sliding `FRACTALITY` wordmark, short meow-techno intro и original arcade announcer line. Статус: current.
+- Перейти от 2-character vertical slice к 4-fighter roster: публичные имена `Scorched Paw`, `Sub-Furro`, `Raithunder`, `Shawmancer`, выбор X/O персонажей в меню, новые способности `Lightning Line` и `Soul Erase`. Статус: current.
 - Все эффекты должны быть оригинальными, кошачьими и аркадными; без копирования фраз, поз, логотипов и сцен известных файтингов.
 
 ## Текущий следующий шаг
 
-Продолжить production asset pass: заменить finisher/draw placeholders на более выразительные sprite strips или перейти к ElevenLabs `.ogg` SFX для уже существующих событий, не меняя правила игры. Текущие player/mark sprites остаются MVP placeholders, не финальным маркетинговым артом.
+Проверить 4-fighter select в браузере, оценить читаемость новых placeholder sprites, затем продолжить production art/audio pass для Raithunder/Shawmancer finishers и announcer lines. Текущие branding/player/mark sprites и SFX остаются MVP placeholders, не финальным маркетинговым материалом.
