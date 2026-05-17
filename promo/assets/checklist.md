@@ -17,6 +17,8 @@
 - [ ] One short GIF or video from real build.
 - [ ] Playtest post prepared with link.
 - [ ] Feedback questions prepared.
+- [ ] Discord shortlist selected: Godot, Godot Café, GameDevNetwork/IndieGameCloud or equivalent.
+- [ ] One non-duplicated Discord showcase/playtest post prepared.
 
 ## Before Public Release
 
@@ -27,3 +29,6 @@
 - [ ] AI Disclosure is filled if needed.
 - [ ] Source notes are complete for all public assets.
 - [ ] No direct protected names, logos, catchphrases or official-looking references in public assets.
+- [ ] itch.io devlog/release post prepared.
+- [ ] DTF/GameDev.ru RU post prepared.
+- [ ] IndieDB/Alpha Beta Gamer/Games Press copy prepared only if there is a real news hook.

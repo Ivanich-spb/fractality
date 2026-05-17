@@ -49,6 +49,11 @@
    - Написать devlog с итогами и next steps.
    - Продолжить контент через GIF, lessons learned и обновления.
 
+7. **Постоянные devlog/showcase каналы**
+   - Использовать Discord и игровые площадки как регулярные точки присутствия, не как массовый link-drop.
+   - Для каждого канала выбирать отдельный угол: Godot-техника, playtest, GIF/showcase, русскоязычный devlog или новостной релиз.
+   - Перед публикацией читать правила конкретного сервера/форума и не дублировать один и тот же текст.
+
 ## Файлы шагов
 
 - `01_accounts_and_profiles.md`
@@ -58,6 +63,7 @@
 - `05_release_prep.md`
 - `06_release_day.md`
 - `07_post_release.md`
+- `08_discord_and_news_channels.md`
 
 ## Promo Assets
 
@@ -66,6 +72,7 @@
 - `assets/itch_game_page_copy.md` - черновик страницы игры.
 - `assets/reddit_warmup_copy.md` - тексты для Reddit без спама.
 - `assets/social_posts.md` - короткие посты для Bluesky/X.
+- `assets/platform_posts.md` - посты для Discord, itch, DTF, форумов и новостных площадок.
 - `assets/imagegen_prompts.md` - промпты для cover, avatar, screenshots и GIF references.
 - `assets/source_notes.md` - учет источников, лицензий и AI disclosure.
 - `assets/checklist.md` - что должно быть готово до Draft/MVP/Public.
