@@ -177,6 +177,9 @@ node tools/web_smoke/web_smoke.mjs
 ### Графика
 - Использовать доступный `imagegen` skill для концептов, портретов, мокапов и pixel-art references.
 - Планировать графику по `assets/ASSET_MAP.md`: common UI/effects, per-character states, marks, finishers и draw scene.
+- Runtime pixel sprites делать по `assets/sprites/SPRITE_PIPELINE.md`: сначала source sheet с фиксированной сеткой и safe area, затем координатная нарезка без trim/crop по содержимому.
+- Не коммитить sprite strip с обрезанными ногами/ушами, плавающим масштабом кадров, грязным alpha fringe или нецентрированными `X/O`; такие проблемы чинятся в source sheet, а не offset-ами в UI.
+- Контракт размеров: player strips `384x96`, small marks `128x32`, board claims `512x128`, если другой размер заранее не внесён в `assets/ASSET_MAP.md`.
 - Сгенерированные изображения не считать финальными автоматически: перед коммитом проверить читаемость в 960×540, стилистическую цельность и лицензионный статус.
 - Для публичных ассетов хранить заметку об источнике/лицензии рядом с ассетом или в отдельном manifest-файле, когда появится первый набор ассетов.
 - MVP-портреты можно хранить в `assets/sprites/portraits/` как imported PNG вместе с `.import` и записью в `promo/assets/source_notes.md`.

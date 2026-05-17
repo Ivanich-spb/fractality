@@ -98,6 +98,9 @@ node tools/web_smoke/web_smoke.mjs
 ## Ассеты и инструменты
 
 - Для концептов, портретов, мокапов и pixel-art reference можно использовать доступный `imagegen` skill.
+- Production sprite workflow описан в `assets/sprites/SPRITE_PIPELINE.md`: генерируй source sheets с фиксированной сеткой, safe area и chroma-key/transparent background; runtime PNG нарезай только по координатам, без ручного crop по видимым пикселям.
+- Player strips должны оставаться `384x96` (`4×96x96`), small marks `128x32` (`4×32x32`), board claims `512x128` (`4×128x128`), если иной размер заранее не записан в `assets/ASSET_MAP.md`.
+- Перед коммитом sprite asset проверяй размеры, alpha, центрирование, отсутствие обрезанных ног/ушей/хвоста и Godot import nearest/no mipmaps.
 - Для SFX и музыки планируется внешний пайплайн ElevenLabs Sound Effects/Music.
 - ElevenLabs API keys, `.env` и любые секреты не добавлять в репозиторий.
 - Сгенерированные ассеты коммитить только вместе с заметкой об источнике/лицензии.
