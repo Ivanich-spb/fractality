@@ -6,6 +6,7 @@ extends PanelContainer
 signal ability_requested()
 
 const SpriteStripPlayerScript := preload("res://scripts/ui/sprite_strip_player.gd")
+const PLAYER_STRIP_FPS := 2.0
 var _symbol_label: Label
 var _portrait_texture: TextureRect
 var _portrait_strip
@@ -151,6 +152,12 @@ func get_ability_tooltip_text() -> String:
 	return _ability_button.tooltip_text
 
 
+func get_ability_button_font_color_for_test() -> Color:
+	_ensure_layout()
+	return _ability_button.get_theme_color("font_disabled_color") \
+		if _ability_button.disabled else _ability_button.get_theme_color("font_color")
+
+
 func is_symbol_visible_for_test() -> bool:
 	_ensure_layout()
 	return _symbol_label.visible
@@ -201,6 +208,11 @@ func get_active_sprite_path_for_test() -> String:
 	return _portrait_strip.strip_path if has_animated_sprite() else ""
 
 
+func get_active_sprite_fps_for_test() -> float:
+	_ensure_layout()
+	return _portrait_strip.get_fps_for_test() if has_animated_sprite() else 0.0
+
+
 func is_result_winner() -> bool:
 	return _last_match_ended and _last_is_winner
 
@@ -223,41 +235,42 @@ func _ensure_layout() -> void:
 	if _name_label != null:
 		return
 
-	custom_minimum_size = Vector2(156, 0)
+	custom_minimum_size = Vector2(154, 0)
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 
 	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 6)
-	margin.add_theme_constant_override("margin_top", 6)
-	margin.add_theme_constant_override("margin_right", 6)
-	margin.add_theme_constant_override("margin_bottom", 6)
+	margin.add_theme_constant_override("margin_left", 5)
+	margin.add_theme_constant_override("margin_top", 5)
+	margin.add_theme_constant_override("margin_right", 5)
+	margin.add_theme_constant_override("margin_bottom", 5)
 	add_child(margin)
 
 	var stack := VBoxContainer.new()
 	stack.alignment = BoxContainer.ALIGNMENT_CENTER
-	stack.add_theme_constant_override("separation", 9)
+	stack.add_theme_constant_override("separation", 7)
 	margin.add_child(stack)
 
 	_portrait_frame = PanelContainer.new()
-	_portrait_frame.custom_minimum_size = Vector2(122, 122)
+	_portrait_frame.custom_minimum_size = Vector2(148, 148)
 	_portrait_frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	stack.add_child(_portrait_frame)
 
 	var portrait_margin := MarginContainer.new()
-	portrait_margin.add_theme_constant_override("margin_left", 4)
-	portrait_margin.add_theme_constant_override("margin_top", 4)
-	portrait_margin.add_theme_constant_override("margin_right", 4)
-	portrait_margin.add_theme_constant_override("margin_bottom", 4)
+	portrait_margin.add_theme_constant_override("margin_left", 0)
+	portrait_margin.add_theme_constant_override("margin_top", 0)
+	portrait_margin.add_theme_constant_override("margin_right", 0)
+	portrait_margin.add_theme_constant_override("margin_bottom", 0)
 	_portrait_frame.add_child(portrait_margin)
 
 	var portrait_stack := Control.new()
-	portrait_stack.custom_minimum_size = Vector2(112, 112)
+	portrait_stack.custom_minimum_size = Vector2(148, 148)
 	portrait_margin.add_child(portrait_stack)
 
 	_portrait_texture = TextureRect.new()
 	_portrait_texture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_portrait_texture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_portrait_texture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_portrait_texture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_portrait_texture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_portrait_texture.visible = false
 	portrait_stack.add_child(_portrait_texture)
 
@@ -287,7 +300,7 @@ func _ensure_layout() -> void:
 
 	_ability_button = Button.new()
 	_ability_button.focus_mode = Control.FOCUS_NONE
-	_ability_button.custom_minimum_size = Vector2(112, 32)
+	_ability_button.custom_minimum_size = Vector2(112, 30)
 	_ability_button.add_theme_font_size_override("font_size", 14)
 	_ability_button.pressed.connect(_on_ability_pressed)
 	stack.add_child(_ability_button)
@@ -346,19 +359,19 @@ func _refresh_style() -> void:
 	if _last_match_ended and _last_is_winner:
 		panel_style.bg_color = _accent_color.darkened(0.82)
 	panel_style.border_color = Color("#252b38")
-	panel_style.set_border_width_all(1)
+	panel_style.set_border_width_all(0)
 	panel_style.set_corner_radius_all(0)
 	add_theme_stylebox_override("panel", panel_style)
 
 	if _portrait_frame != null:
 		var portrait_style := StyleBoxFlat.new()
-		portrait_style.bg_color = _accent_color.darkened(0.84 if _last_active or _last_is_winner else 0.9)
-		portrait_style.border_color = _accent_color
-		portrait_style.set_border_width_all(4 if _last_active or _last_is_winner else 2)
+		portrait_style.bg_color = _accent_color.darkened(0.78 if _last_active or _last_is_winner else 0.9)
+		portrait_style.border_color = Color.TRANSPARENT
+		portrait_style.set_border_width_all(0)
 		portrait_style.set_corner_radius_all(0)
 		_portrait_frame.add_theme_stylebox_override("panel", portrait_style)
 
-	var alpha := 1.0 if _last_active or _last_is_winner or not _finisher_role.is_empty() else 0.66
+	var alpha := 1.0 if _last_active or _last_is_winner or not _finisher_role.is_empty() else 0.58
 	modulate = Color(1, 1, 1, alpha)
 	_portrait_label.add_theme_color_override("font_color", _accent_color)
 	_symbol_label.add_theme_color_override("font_color", _accent_color)
@@ -403,32 +416,36 @@ func _ability_tooltip(ability_id: String) -> String:
 func _refresh_ability_button_style() -> void:
 	if _ability_button == null:
 		return
+	var ready_color := _accent_color
+	var spent_color := Color("#6e7480")
+	var text_color := ready_color if _last_can_use_ability and not _last_match_ended else spent_color
+
 	var normal := StyleBoxFlat.new()
-	normal.bg_color = _accent_color.darkened(0.55)
-	normal.border_color = _accent_color
-	normal.set_border_width_all(2)
+	normal.bg_color = Color.TRANSPARENT
+	normal.border_color = Color.TRANSPARENT
+	normal.set_border_width_all(0)
 	normal.set_corner_radius_all(0)
 
 	var hover := normal.duplicate()
-	hover.bg_color = _accent_color.darkened(0.42)
+	hover.bg_color = Color(ready_color.r, ready_color.g, ready_color.b, 0.12)
 
 	var pressed := normal.duplicate()
-	pressed.bg_color = _accent_color.darkened(0.68)
+	pressed.bg_color = Color(ready_color.r, ready_color.g, ready_color.b, 0.18)
 
 	var disabled := StyleBoxFlat.new()
-	disabled.bg_color = Color("#171a22")
-	disabled.border_color = Color("#303542")
-	disabled.set_border_width_all(1)
+	disabled.bg_color = Color.TRANSPARENT
+	disabled.border_color = Color.TRANSPARENT
+	disabled.set_border_width_all(0)
 	disabled.set_corner_radius_all(0)
 
 	_ability_button.add_theme_stylebox_override("normal", normal)
 	_ability_button.add_theme_stylebox_override("hover", hover)
 	_ability_button.add_theme_stylebox_override("pressed", pressed)
 	_ability_button.add_theme_stylebox_override("disabled", disabled)
-	_ability_button.add_theme_color_override("font_color", Color("#f7f1de"))
-	_ability_button.add_theme_color_override("font_hover_color", Color("#ffffff"))
-	_ability_button.add_theme_color_override("font_pressed_color", Color("#f7f1de"))
-	_ability_button.add_theme_color_override("font_disabled_color", Color("#6e7480"))
+	_ability_button.add_theme_color_override("font_color", text_color)
+	_ability_button.add_theme_color_override("font_hover_color", ready_color.lightened(0.22))
+	_ability_button.add_theme_color_override("font_pressed_color", ready_color.darkened(0.12))
+	_ability_button.add_theme_color_override("font_disabled_color", text_color)
 
 
 func _set_portrait_texture(path: String) -> void:
@@ -453,7 +470,7 @@ func _refresh_sprite_state() -> void:
 
 	var state_key := _sprite_state_key()
 	var path := str(_last_character.sprite_refs.get(state_key, ""))
-	if _portrait_strip.load_strip(path, Vector2i(96, 96), 4, 8.0, true):
+	if _portrait_strip.load_strip(path, Vector2i(96, 96), 4, PLAYER_STRIP_FPS, true):
 		_portrait_texture.visible = false
 		_portrait_label.visible = false
 		return

@@ -108,7 +108,7 @@ func test_cell_renders_frost_mark_for_player2() -> void:
 		"Клетка рисует ледяной O через MarkView")
 	assert_true(cell.has_sprite_mark_for_test(), "Клетка использует sprite strip для O")
 	assert_eq(cell.get_mark_sprite_path_for_test(),
-		"res://assets/sprites/marks/sub_zero/mark_cell.png")
+		"res://assets/sprites/marks/sub_zero/mark_cell_v3.png")
 
 
 func test_sprite_strip_player_loads_strip_and_counts_frames() -> void:
@@ -219,18 +219,20 @@ func test_player_panel_switches_animated_sprite_by_state() -> void:
 	panel.set_active(true)
 	assert_eq(panel.get_sprite_state_key_for_test(), "active_turn")
 	assert_eq(panel.get_active_sprite_path_for_test(),
-		"res://assets/sprites/characters/sub_zero/active_turn.png")
+		"res://assets/sprites/characters/sub_zero/active_turn_v3.png")
+	assert_eq(panel.get_active_sprite_fps_for_test(), 2.0,
+		"PlayerPanel strips play slowly enough to read as animation, not flicker")
 
 	panel.set_ability_state(true, true)
 	assert_eq(panel.get_sprite_state_key_for_test(), "ability_start")
 	assert_eq(panel.get_active_sprite_path_for_test(),
-		"res://assets/sprites/characters/sub_zero/ability_start.png")
+		"res://assets/sprites/characters/sub_zero/ability_start_v3.png")
 
 	panel.set_ability_state(true, false)
 	panel.set_result_state(false, true)
 	assert_eq(panel.get_sprite_state_key_for_test(), "lose_plain")
 	assert_eq(panel.get_active_sprite_path_for_test(),
-		"res://assets/sprites/characters/sub_zero/lose_plain.png")
+		"res://assets/sprites/characters/sub_zero/lose_plain_v3.png")
 
 
 func test_player_panel_uses_new_roster_sprite_and_ability_labels() -> void:
@@ -274,15 +276,21 @@ func test_player_panel_updates_ability_state() -> void:
 	assert_false(panel.is_state_label_visible_for_test(), "Ready/Used не показывается отдельной строкой")
 	assert_eq(panel.get_ability_button_text(), "Freeze")
 	assert_true(panel.is_ability_button_enabled(), "Ready ability получает кликабельную кнопку")
+	assert_true(panel.get_ability_button_font_color_for_test().is_equal_approx(Color("#00BFFF")),
+		"Ready ability показывается цветом персонажа")
 	assert_eq(panel.get_ability_tooltip_text(), "Block one board for opponent's next move.")
 
 	panel.set_ability_state(false, false)
 	assert_eq(panel.get_ability_state_text(), "Used")
 	assert_false(panel.is_ability_button_enabled(), "Used ability выключает кнопку")
+	assert_true(panel.get_ability_button_font_color_for_test().is_equal_approx(Color("#6e7480")),
+		"Used ability становится серой")
 
 	panel.set_ability_state(true, true)
 	assert_eq(panel.get_ability_state_text(), "Choose board")
 	assert_false(panel.is_ability_button_enabled(), "Targeting выключает повторный клик")
+	assert_true(panel.get_ability_button_font_color_for_test().is_equal_approx(Color("#00BFFF")),
+		"Некликабельная, но не потраченная ability остаётся цветной")
 
 
 func test_player_panel_ability_button_emits_request() -> void:
@@ -335,7 +343,7 @@ func test_finisher_scene_uses_freeze_payoff_for_sub_zero() -> void:
 	assert_eq(scene.get_loser_side(), "left", "Сценка знает сторону проигравшего")
 	assert_eq(scene.get_status_text(), "Ice rink!")
 	assert_true(scene.has_sprite_asset(), "FinisherScene загружает sprite asset из CharacterData")
-	assert_eq(scene.get_sprite_path_for_test(), "res://assets/sprites/finishers/sub_zero/impact.png")
+	assert_eq(scene.get_sprite_path_for_test(), "res://assets/sprites/finishers/sub_zero/impact_v2.png")
 
 
 func test_finisher_scene_uses_spear_payoff_for_scorpion() -> void:
@@ -376,7 +384,9 @@ func test_won_board_marks_winner() -> void:
 		"Большой знак победителя берёт стиль персонажа")
 	assert_true(board.has_winner_sprite_mark(), "Закрытая доска использует sprite claim mark")
 	assert_eq(board.get_winner_sprite_path_for_test(),
-		"res://assets/sprites/marks/sub_zero/mark_board_claim.png")
+		"res://assets/sprites/marks/sub_zero/mark_board_claim_v3.png")
+	assert_eq(board.get_winner_sprite_fps_for_test(), 2.0,
+		"Большой claim mark должен пульсировать медленно, без частого мигания")
 
 
 func test_game_screen_cell_click_makes_move() -> void:
@@ -781,6 +791,11 @@ func test_game_screen_lightning_ability_clears_selected_global_row() -> void:
 
 	screen.player1_panel.request_ability_for_test()
 	assert_eq(screen.hud.get_status_text(), "Lightning: choose a cell in the row to clear")
+	assert_eq(screen.meta_board.get_board(4).get_access_state(), "normal",
+		"Lightning подсвечивает не всю доску, а линии внутри неё")
+	assert_eq(screen.meta_board.get_board(4).get_ability_target_kind_for_test(), "line")
+	assert_eq(screen.meta_board.get_board(4).get_ability_target_cells_for_test().size(), 9)
+	assert_eq(screen.meta_board.get_board(4).get_cell(4).get_ability_target_kind_for_test(), "line")
 	var accepted: bool = screen.handle_cell_selected(4, 4)
 
 	assert_true(accepted)
@@ -798,12 +813,28 @@ func test_game_screen_soul_erase_targets_occupied_cell() -> void:
 	screen.handle_cell_selected(0, 0)
 
 	screen.player2_panel.request_ability_for_test()
-	assert_eq(screen.hud.get_status_text(), "Soul Erase: choose any occupied mark")
+	assert_eq(screen.hud.get_status_text(), "Soul Erase: choose an enemy mark")
+	assert_eq(screen.meta_board.get_board(0).get_cell(0).get_ability_target_kind_for_test(), "erase")
+	assert_eq(screen.meta_board.get_board(0).get_cell(1).get_ability_target_kind_for_test(), "")
 	var accepted: bool = screen.handle_cell_selected(0, 0)
 
 	assert_true(accepted)
 	assert_eq(screen.game_state.board.small_boards[0][0], 0)
 	assert_eq(screen.hud.get_status_text(), "Soul Erase: mark erased")
+
+
+func test_game_screen_cell_targeting_skips_closed_board() -> void:
+	var screen: Control = GameScreen.new()
+	screen.initial_player1_character = RaidenCharacter
+	_track_child(screen)
+	await wait_process_frames(1)
+	screen.game_state.board.board_winners[2] = PLAYER1
+	screen.refresh_for_test()
+
+	screen.player1_panel.request_ability_for_test()
+
+	assert_eq(screen.meta_board.get_board(2).get_access_state(), "dimmed")
+	assert_eq(screen.meta_board.get_board(2).get_ability_target_cells_for_test().size(), 0)
 
 
 func test_game_screen_ability_targeting_marks_all_available_boards() -> void:
@@ -961,7 +992,7 @@ func test_game_screen_fractality_success_clicks_all_random_targets() -> void:
 
 	assert_true(screen.is_finisher_playing(), "FinisherScene остаётся видимой на короткий просмотр")
 	assert_false(screen.is_result_overlay_visible_for_test(), "Result overlay не появляется сразу поверх payoff")
-	await wait_seconds(0.05)
+	await wait_seconds(0.15)
 
 	assert_false(screen.is_finisher_playing(), "После viewing delay payoff state завершён")
 	assert_eq(screen.hud.get_status_text(), "Scorched Paw wins! Fractality!")

@@ -19,6 +19,8 @@ var _mark_view
 var _fractality_mode: bool = false
 var _fractality_targeted: bool = false
 var _fractality_marked: bool = false
+var _ability_target_kind: String = ""
+var _ability_targeted: bool = false
 
 
 func _ready() -> void:
@@ -42,6 +44,8 @@ func reset_cell() -> void:
 	_fractality_mode = false
 	_fractality_targeted = false
 	_fractality_marked = false
+	_ability_target_kind = ""
+	_ability_targeted = false
 	disabled = false
 	text = ""
 	_ensure_mark_view()
@@ -54,6 +58,8 @@ func set_cell_owner(player: int, character = null) -> void:
 	_fractality_mode = false
 	_fractality_targeted = false
 	_fractality_marked = false
+	_ability_target_kind = ""
+	_ability_targeted = false
 	cell_owner = player
 	disabled = player != EMPTY
 	match player:
@@ -93,6 +99,15 @@ func clear_fractality_state() -> void:
 	_refresh_visual()
 
 
+func set_ability_target_state(kind: String, targeted: bool) -> void:
+	if _fractality_mode:
+		return
+	_ability_target_kind = kind if targeted else ""
+	_ability_targeted = targeted
+	disabled = cell_owner != EMPTY and not targeted
+	_refresh_visual()
+
+
 func play_mark_feedback() -> void:
 	_mark_feedback_played = true
 	if _mark_view != null and _mark_view.visible:
@@ -126,8 +141,15 @@ func get_mark_sprite_path_for_test() -> String:
 	return _mark_view.get_sprite_path_for_test() if _mark_view.visible else ""
 
 
+func get_ability_target_kind_for_test() -> String:
+	return _ability_target_kind if _ability_targeted else ""
+
+
 func try_select() -> bool:
 	if _fractality_mode:
+		cell_selected.emit(board_idx, cell_idx)
+		return true
+	if _ability_targeted:
 		cell_selected.emit(board_idx, cell_idx)
 		return true
 	if disabled or cell_owner != EMPTY:
@@ -197,6 +219,10 @@ func _normal_bg_color() -> Color:
 		return Color("#2b2610")
 	if _fractality_mode:
 		return Color("#090c12")
+	if _ability_targeted and _ability_target_kind == "line":
+		return Color("#102833")
+	if _ability_targeted and _ability_target_kind == "erase":
+		return Color("#24152c")
 	return Color("#161820")
 
 
@@ -207,4 +233,8 @@ func _normal_border_color() -> Color:
 		return Color("#ffe071")
 	if _fractality_mode:
 		return Color("#1d2430")
+	if _ability_targeted and _ability_target_kind == "line":
+		return Color("#7ce7ff")
+	if _ability_targeted and _ability_target_kind == "erase":
+		return Color("#c084fc")
 	return Color("#343849")

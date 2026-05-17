@@ -6,6 +6,8 @@ extends Control
 const SpriteStripPlayerScript := preload("res://scripts/ui/sprite_strip_player.gd")
 const PLAYER1 := 1
 const PLAYER2 := 2
+const CELL_MARK_STRIP_FPS := 8.0
+const BOARD_CLAIM_STRIP_FPS := 2.0
 
 var owner_player: int = 0
 var symbol_style: String = ""
@@ -60,6 +62,11 @@ func has_sprite_mark() -> bool:
 
 func get_sprite_path_for_test() -> String:
 	return _sprite_path
+
+
+func get_sprite_fps_for_test() -> float:
+	_ensure_sprite_player()
+	return _sprite_player.get_fps_for_test() if _sprite_player.is_using_strip() else 0.0
 
 
 func play_pop() -> void:
@@ -138,7 +145,8 @@ func _set_sprite_from_character() -> void:
 	var path := str(_last_character.sprite_refs.get(key, ""))
 	var frame_size := Vector2i(128, 128) if large else Vector2i(32, 32)
 	var should_loop := large
-	if _sprite_player.load_strip(path, frame_size, 4, 8.0, should_loop):
+	var fps := BOARD_CLAIM_STRIP_FPS if large else CELL_MARK_STRIP_FPS
+	if _sprite_player.load_strip(path, frame_size, 4, fps, should_loop):
 		_sprite_path = path
 	else:
 		_sprite_player.clear_strip()

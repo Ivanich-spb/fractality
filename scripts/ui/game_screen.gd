@@ -288,6 +288,10 @@ func finish_fractality_timeout_for_test() -> void:
 
 
 func finish_finisher_for_test() -> void:
+	call_deferred("_finish_finisher_for_test_deferred")
+
+
+func _finish_finisher_for_test_deferred() -> void:
 	if finisher_scene != null:
 		finisher_scene.finish_now_for_test()
 

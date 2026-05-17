@@ -22,9 +22,12 @@ var _feedback_kind: String = ""
 var _last_feedback_kind: String = ""
 var _fractality_selectable: bool = false
 var _fractality_mode: bool = false
+var _ability_target_kind: String = ""
+var _ability_target_cells: Array[int] = []
 var _grid: GridContainer
 var _winner_badge: Label
 var _winner_overlay
+var _line_overlay_layer: MarginContainer
 var _frozen_pulse_tween: Tween
 
 
@@ -45,10 +48,13 @@ func reset_board() -> void:
 	_feedback_kind = ""
 	_last_feedback_kind = ""
 	_fractality_mode = false
+	_ability_target_kind = ""
+	_ability_target_cells.clear()
 	_ensure_layout()
 	_winner_badge.text = ""
 	_winner_badge.visible = false
 	_winner_overlay.visible = false
+	_line_overlay_layer.visible = false
 	set_fractality_selectable(false)
 	for cell: Button in cells:
 		cell.reset_cell()
@@ -73,9 +79,14 @@ func mark_winner(player: int, character = null) -> void:
 	if player == EMPTY:
 		_winner_overlay.visible = false
 	else:
+		_ability_target_kind = ""
+		_ability_target_cells.clear()
+		_line_overlay_layer.visible = false
 		_winner_overlay.configure(player, character, _player_label(player))
 		_winner_overlay.visible = true
 	for cell: Button in cells:
+		if player != EMPTY:
+			cell.set_ability_target_state("", false)
 		cell.disabled = player != EMPTY
 	_refresh_style()
 
@@ -107,6 +118,9 @@ func set_fractality_mode(enabled: bool, targets: Array = [], clicked: Array = []
 		player: int = EMPTY, character = null) -> void:
 	_ensure_layout()
 	_fractality_mode = enabled
+	_ability_target_kind = ""
+	_ability_target_cells.clear()
+	_line_overlay_layer.visible = false
 	_winner_badge.visible = false
 	_winner_overlay.visible = false
 	set_fractality_selectable(false)
@@ -117,6 +131,19 @@ func set_fractality_mode(enabled: bool, targets: Array = [], clicked: Array = []
 				player, character)
 		else:
 			cells[cell_idx].clear_fractality_state()
+	_refresh_style()
+
+
+func set_ability_cell_targets(kind: String, target_cells: Array[int]) -> void:
+	_ensure_layout()
+	if not ["line", "erase"].has(kind) or winner_player != EMPTY:
+		kind = ""
+		target_cells = []
+	_ability_target_kind = kind
+	_ability_target_cells = target_cells.duplicate()
+	_line_overlay_layer.visible = kind == "line" and not _ability_target_cells.is_empty()
+	for cell_idx: int in cells.size():
+		cells[cell_idx].set_ability_target_state(kind, _ability_target_cells.has(cell_idx))
 	_refresh_style()
 
 
@@ -175,9 +202,22 @@ func get_winner_sprite_path_for_test() -> String:
 	return _winner_overlay.get_sprite_path_for_test() if _winner_overlay.visible else ""
 
 
+func get_winner_sprite_fps_for_test() -> float:
+	_ensure_layout()
+	return _winner_overlay.get_sprite_fps_for_test() if _winner_overlay.visible else 0.0
+
+
 func get_cell(cell_idx: int) -> Button:
 	_ensure_layout()
 	return cells[cell_idx]
+
+
+func get_ability_target_cells_for_test() -> Array[int]:
+	return _ability_target_cells.duplicate()
+
+
+func get_ability_target_kind_for_test() -> String:
+	return _ability_target_kind
 
 
 func _ensure_layout() -> void:
@@ -220,6 +260,31 @@ func _ensure_layout() -> void:
 		cell.cell_selected.connect(_on_cell_selected)
 		cells.append(cell)
 		_grid.add_child(cell)
+
+	_line_overlay_layer = MarginContainer.new()
+	_line_overlay_layer.name = "LineTargetOverlay"
+	_line_overlay_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_line_overlay_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_line_overlay_layer.add_theme_constant_override("margin_left", 5)
+	_line_overlay_layer.add_theme_constant_override("margin_top", 5)
+	_line_overlay_layer.add_theme_constant_override("margin_right", 5)
+	_line_overlay_layer.add_theme_constant_override("margin_bottom", 5)
+	_line_overlay_layer.visible = false
+	_line_overlay_layer.z_index = 2
+	add_child(_line_overlay_layer)
+
+	var line_rows := VBoxContainer.new()
+	line_rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line_rows.add_theme_constant_override("separation", 3)
+	_line_overlay_layer.add_child(line_rows)
+
+	for row_idx: int in 3:
+		var row := ColorRect.new()
+		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.color = Color(0.35, 0.92, 1.0, 0.16)
+		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		line_rows.add_child(row)
 
 
 func _on_cell_selected(selected_board_idx: int, selected_cell_idx: int) -> void:

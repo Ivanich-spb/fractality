@@ -6,6 +6,8 @@ extends GridContainer
 signal cell_selected(board_idx: int, cell_idx: int)
 
 const EMPTY := 0
+const PLAYER1 := 1
+const PLAYER2 := 2
 const FREE_CHOICE := -1
 const BoardScene := preload("res://scenes/game/board.tscn")
 
@@ -39,11 +41,15 @@ func refresh_from_game_state(game_state: Node, ability_targeting: bool = false,
 		var winner: int = logic.board_winners[board_idx]
 		var access_state := _get_access_state(game_state, board_idx,
 			ability_targeting, fractality_targets, onboarding_boards, ghost_targeting)
+		var ability_target_kind := _get_ability_cell_target_kind(game_state, ability_targeting)
+		var ability_target_cells := _get_ability_cell_targets(game_state, board_idx,
+			ability_target_kind)
 		board.mark_winner(winner, game_state.get_character_for_player(winner))
 		board.set_active_highlight(not ability_targeting
 			and access_state != "frozen"
 			and _should_highlight_board(logic, board_idx, game_state.game_active))
 		board.set_access_state(access_state)
+		board.set_ability_cell_targets(ability_target_kind, ability_target_cells)
 		board.set_fractality_selectable(fractality_targets.has(board_idx))
 
 
@@ -132,9 +138,45 @@ func _get_access_state(game_state: Node, board_idx: int, ability_targeting: bool
 	if _is_board_finished(logic, board_idx):
 		return "dimmed"
 	if ability_targeting:
+		if _get_ability_cell_target_kind(game_state, ability_targeting) != "":
+			return "normal"
 		return "targetable"
 	if onboarding_boards.has(board_idx):
 		return "targetable"
 	if logic.active_board != FREE_CHOICE and logic.active_board != board_idx:
 		return "dimmed"
 	return "normal"
+
+
+func _get_ability_cell_target_kind(game_state: Node, ability_targeting: bool) -> String:
+	if not ability_targeting or not game_state.has_method("get_current_character"):
+		return ""
+	var character = game_state.get_current_character()
+	if character == null:
+		return ""
+	match character.ability_id:
+		"clear_horizontal_line":
+			return "line"
+		"erase_symbol":
+			return "erase"
+		_:
+			return ""
+
+
+func _get_ability_cell_targets(game_state: Node, board_idx: int, kind: String) -> Array[int]:
+	var result: Array[int] = []
+	if kind.is_empty():
+		return result
+	var logic = game_state.board
+	if _is_board_finished(logic, board_idx):
+		return result
+	match kind:
+		"line":
+			for cell_idx: int in 9:
+				result.append(cell_idx)
+		"erase":
+			var enemy := PLAYER2 if logic.current_player == PLAYER1 else PLAYER1
+			for cell_idx: int in 9:
+				if logic.small_boards[board_idx][cell_idx] == enemy:
+					result.append(cell_idx)
+	return result
