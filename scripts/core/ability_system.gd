@@ -74,7 +74,7 @@ func use_ability(player: int, target_board_idx: int, board: BoardLogic,
 		ABILITY_ERASE_SYMBOL:
 			if target_cell_idx < 0 or target_cell_idx > 8:
 				return false
-			if not _erase_symbol(board, target_board_idx, target_cell_idx):
+			if not _erase_symbol(player, board, target_board_idx, target_cell_idx):
 				return false
 		_:
 			return false
@@ -159,10 +159,11 @@ func _clear_horizontal_line(board: BoardLogic, target_board_idx: int,
 	return not last_affected_cells.is_empty()
 
 
-func _erase_symbol(board: BoardLogic, target_board_idx: int, target_cell_idx: int) -> bool:
+func _erase_symbol(player: int, board: BoardLogic, target_board_idx: int,
+		target_cell_idx: int) -> bool:
 	if _is_board_finished(board, target_board_idx):
 		return false
-	if board.small_boards[target_board_idx][target_cell_idx] == BoardLogic.EMPTY:
+	if board.small_boards[target_board_idx][target_cell_idx] != _other_player(player):
 		return false
 	board.small_boards[target_board_idx][target_cell_idx] = BoardLogic.EMPTY
 	last_affected_cells.append(Vector2i(target_board_idx, target_cell_idx))

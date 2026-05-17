@@ -103,7 +103,7 @@ func test_lightning_line_does_not_spend_on_empty_row() -> void:
 		"Пустая цель не тратит одноразовую способность")
 
 
-func test_soul_erase_removes_any_occupied_open_cell() -> void:
+func test_soul_erase_removes_enemy_occupied_open_cell() -> void:
 	abilities.setup_characters(_make_character(PLAYER1, "redirect_target_board"),
 		_make_character(PLAYER2, "erase_symbol"))
 	board.small_boards[4][7] = PLAYER1
@@ -121,6 +121,13 @@ func test_soul_erase_rejects_empty_or_closed_cell_without_spending() -> void:
 
 	assert_false(abilities.use_ability(PLAYER2, 4, board, 7))
 	assert_true(abilities.can_use_ability(PLAYER2))
+
+	board.board_winners[4] = BoardLogic.EMPTY
+	board.small_boards[4][7] = PLAYER2
+
+	assert_false(abilities.use_ability(PLAYER2, 4, board, 7))
+	assert_true(abilities.can_use_ability(PLAYER2),
+		"Свои символы Soul Erase не удаляет и ability не тратит")
 
 	board.small_boards[4][7] = PLAYER1
 	board.board_winners[4] = PLAYER1

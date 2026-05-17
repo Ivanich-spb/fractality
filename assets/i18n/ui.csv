@@ -13,7 +13,7 @@ UI_HINT_PICK_TARGET,Pick target,Цель
 UI_HINT_SPEAR_TARGET,Spear: choose board. After your move opponent goes there,Гарпун: выбери доску. После твоего хода соперник пойдёт туда
 UI_HINT_FREEZE_TARGET,Freeze: block one board for opponent's next move,Заморозка: заблокируй доску на следующий ход соперника
 UI_HINT_LIGHTNING_TARGET,Lightning: choose a cell in the row to clear,Молния: выбери клетку в ряду для очистки
-UI_HINT_SOUL_TARGET,Soul Erase: choose any occupied mark,Душа: выбери занятый символ
+UI_HINT_SOUL_TARGET,Soul Erase: choose an enemy mark,Душа: выбери символ соперника
 UI_HINT_WRONG_BOARD,Board {board} only,Только {board}
 UI_HINT_OCCUPIED,Taken,Занято
 UI_HINT_FROZEN,Board is frozen,Доска заморожена
@@ -54,7 +54,7 @@ UI_USE_ABILITY,Use {ability},Применить {ability}
 UI_ABILITY_SPEAR_TOOLTIP,Choose a board. After your move opponent must play there.,Выбери доску. После твоего хода соперник пойдёт туда.
 UI_ABILITY_FREEZE_TOOLTIP,Block one board for opponent's next move.,Заблокируй одну доску на следующий ход соперника.
 UI_ABILITY_LIGHTNING_TOOLTIP,Clear one horizontal row across the whole field.,Очисти один горизонтальный ряд через всё поле.
-UI_ABILITY_SOUL_TOOLTIP,Erase one occupied mark on an open board.,Удали один занятый символ на открытой доске.
+UI_ABILITY_SOUL_TOOLTIP,Erase one enemy mark on an open board.,Удали один символ соперника на открытой доске.
 UI_ABILITY_READY,Ready,Готова
 UI_ABILITY_USED,Used,Использована
 UI_CHOOSE_BOARD,Choose board,Выбор доски
