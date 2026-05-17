@@ -187,11 +187,13 @@ assets/audio/draw_scene/
 | Asset | Status |
 |---|---|
 | `scorpion.sprite_refs["portrait"]` | готов MVP placeholder |
-| `sub_zero.sprite_refs["portrait"]` | готов MVP placeholder |
+| `sub_zero.sprite_refs["portrait"]` | подключён Sub-Furro Cute Frost Ninja v2 portrait |
 | `raiden` / `shang_tsung` | добавлены MVP 4-frame player/mark strips; portrait пока fallback |
-| `idle` / `active_turn` / `ability_start` / `win_plain` / `lose_plain` | MVP 4-frame sprite strips подключены к `PlayerPanel` для 4 персонажей |
-| `mark_cell` / `mark_board_claim` | MVP 4-frame sprite strips подключены к `MarkView` для 4 персонажей; code-driven fallback сохранён |
-| `finisher_*` | MVP pixel-art placeholders подключены к `FinisherScene` |
+| `idle` / `active_turn` / `ability_start` / `win_plain` / `lose_plain` | Sub-Furro v3 grid-sliced strips подключены; остальные персонажи пока MVP strips |
+| `thinking` / `ability_success` / `draw` | Sub-Furro v3 grid-sliced strips подготовлены и прописаны в refs |
+| `mark_cell` / `mark_board_claim` | Sub-Furro v3 centered O marks подключены; остальные персонажи пока MVP strips; code-driven fallback сохранён |
+| `mark_cell_pop` / `mark_fractality_trace` | Sub-Furro v3 centered O variants подготовлены для UI pass |
+| `finisher_*` | Sub-Furro v2 static fallbacks подключены; layered finisher strips подготовлены для будущей сцены |
 | startup branding | cat emblem and wordmark подключены к `StartupSplash` |
 | startup/announcer audio | `splash_intro` and Fractality announcer refs подключены |
 | audio | `AudioManager` foundation и ElevenLabs wrapper готовы, runtime `.ogg` подключаются постепенно |
@@ -201,6 +203,7 @@ assets/audio/draw_scene/
 
 - Не коммитить generated/public asset без source/license note.
 - Sprite source notes ведутся в `assets/sprites/source_notes.md`.
+- Sprite production workflow ведётся по `assets/sprites/SPRITE_PIPELINE.md`: fixed-grid source sheets, safe area, coordinate slicing, no hand-crop, обязательная проверка alpha/centering/import.
 - Текущие player/mark strips — runtime MVP placeholders для проверки flow и масштаба UI; не считать их финальным публичным art pass.
 - Audio source notes ведутся в `assets/audio/source_notes.md`; ElevenLabs manifest живёт в `tools/elevenlabs_audio/fractality_audio_manifest.json`.
 - API keys, `.env`, raw MP3 и `tools/elevenlabs_audio/out/` не коммитить.

@@ -54,6 +54,87 @@ Public-use note:
 - These are placeholder-quality original assets suitable for MVP testing.
 - Before public release, review against the final visual identity pass and replace any asset that feels too close to a known fighting-game silhouette.
 
+## Sub-Furro Cute Frost Ninja production template — 2026-05-17
+
+Status: first production-direction runtime pass for one character. This replaces
+Sub-Furro's old MVP player/mark placeholders while keeping the old files in the
+tree for comparison and rollback.
+
+Source workflow:
+- Tool: built-in `imagegen` concept/reference generation.
+- User-approved direction: `Cute Frost Ninja`.
+- User-approved marks: small `O` based on the third variant from the mark sheet;
+  board-claim `O` based on the fourth large variant; Fractality trace uses the
+  same visual language as the small `O`.
+- Runtime PNG strips were sliced locally from chroma-key source sheets, with
+  magenta background removed and frames normalized to current Godot dimensions.
+
+Source sheets copied into repo:
+- `assets/sprites/source_sheets/sub_zero/sub_furro_player_states_source.png`
+- `assets/sprites/source_sheets/sub_zero/sub_furro_marks_frozen_source.png`
+- `assets/sprites/source_sheets/sub_zero/sub_furro_layered_finisher_source.png`
+- `assets/sprites/source_sheets/sub_zero/sub_furro_identity_source.png`
+- `assets/sprites/source_sheets/sub_zero/sub_furro_player_states_grid_source.png`
+- `assets/sprites/source_sheets/sub_zero/sub_furro_marks_grid_source.png`
+
+Generated runtime assets:
+- `assets/sprites/portraits/sub_furro_portrait_v2.png`
+- `assets/sprites/characters/sub_zero/select_preview_v2.png`
+- `assets/sprites/characters/sub_zero/freeze_icon_v2.png`
+- `assets/sprites/characters/sub_zero/idle_v2.png`
+- `assets/sprites/characters/sub_zero/active_turn_v2.png`
+- `assets/sprites/characters/sub_zero/thinking_v2.png`
+- `assets/sprites/characters/sub_zero/ability_start_v2.png`
+- `assets/sprites/characters/sub_zero/ability_success_v2.png`
+- `assets/sprites/characters/sub_zero/win_plain_v2.png`
+- `assets/sprites/characters/sub_zero/lose_plain_v2.png`
+- `assets/sprites/characters/sub_zero/draw_v2.png`
+- `assets/sprites/marks/sub_zero/mark_cell_v2.png`
+- `assets/sprites/marks/sub_zero/mark_cell_pop_v2.png`
+- `assets/sprites/marks/sub_zero/mark_board_claim_v2.png`
+- `assets/sprites/marks/sub_zero/mark_fractality_trace_v2.png`
+- `assets/sprites/effects/sub_zero_frozen_board_v2.png`
+- `assets/sprites/finishers/sub_zero/caster_v2.png`
+- `assets/sprites/finishers/sub_zero/ice_floor_v2.png`
+- `assets/sprites/finishers/sub_zero/victim_slip_placeholder_v2.png`
+- `assets/sprites/finishers/sub_zero/aftermath_strip_v2.png`
+- `assets/sprites/finishers/sub_zero/setup_v2.png`
+- `assets/sprites/finishers/sub_zero/impact_v2.png`
+- `assets/sprites/finishers/sub_zero/aftermath_v2.png`
+
+Corrective grid-sliced runtime assets:
+- `assets/sprites/characters/sub_zero/idle_v3.png`
+- `assets/sprites/characters/sub_zero/active_turn_v3.png`
+- `assets/sprites/characters/sub_zero/thinking_v3.png`
+- `assets/sprites/characters/sub_zero/ability_start_v3.png`
+- `assets/sprites/characters/sub_zero/ability_success_v3.png`
+- `assets/sprites/characters/sub_zero/win_plain_v3.png`
+- `assets/sprites/characters/sub_zero/lose_plain_v3.png`
+- `assets/sprites/characters/sub_zero/draw_v3.png`
+- `assets/sprites/marks/sub_zero/mark_cell_v3.png`
+- `assets/sprites/marks/sub_zero/mark_cell_pop_v3.png`
+- `assets/sprites/marks/sub_zero/mark_board_claim_v3.png`
+- `assets/sprites/marks/sub_zero/mark_fractality_trace_v3.png`
+- `assets/sprites/effects/sub_zero_frozen_board_v3.png`
+
+Correction note:
+- The v3 pass uses explicit source grids and fixed cell slicing to avoid cut
+  feet and off-center marks. The approved small `O` is reused as the base for
+  `mark_cell`, `mark_cell_pop`, and `mark_fractality_trace`; the approved large
+  `O` is centered into the board-claim strip. Old v2 files remain in the tree
+  for comparison and rollback.
+
+Reference prompt summary:
+- Original cute ice ninja cat fighter, round expressive face, frost scarf/mask,
+  icy cyan/navy/white palette, faction `O`, ability `Freeze`.
+- No direct Mortal Kombat references, no copied costume silhouettes, no logos,
+  no text in runtime sheets, no gore, no watermark.
+
+Public-use note:
+- This is the first approved visual template for one fighter. Use it as the
+  production direction for the remaining roster, but keep per-character
+  abilities, shapes, and silhouettes distinct.
+
 ## Startup splash branding — 2026-05-16
 
 Status: MVP runtime branding placeholders for internal testing and restricted itch.io drafts.

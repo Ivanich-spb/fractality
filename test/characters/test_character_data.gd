@@ -67,11 +67,11 @@ func test_vertical_slice_resources_define_expected_characters() -> void:
 	assert_true(sub_zero.color.is_equal_approx(Color("#00BFFF")))
 	_assert_character_has_asset_ref_keys(sub_zero)
 	assert_eq(sub_zero.sprite_refs["finisher_impact"],
-		"res://assets/sprites/finishers/sub_zero/impact.png")
+		"res://assets/sprites/finishers/sub_zero/impact_v2.png")
 	assert_eq(sub_zero.sprite_refs["idle"],
-		"res://assets/sprites/characters/sub_zero/idle.png")
+		"res://assets/sprites/characters/sub_zero/idle_v3.png")
 	assert_eq(sub_zero.sprite_refs["mark_cell"],
-		"res://assets/sprites/marks/sub_zero/mark_cell.png")
+		"res://assets/sprites/marks/sub_zero/mark_cell_v3.png")
 	assert_eq(sub_zero.audio_refs["finisher_impact"],
 		"res://assets/audio/finishers/sub_zero/impact.ogg")
 	assert_eq(sub_zero.audio_refs["mark_place"],
