@@ -35,8 +35,17 @@ class FakeAIPlayer:
 
 	var last_difficulty: int = -1
 
-	func get_move(board: BoardLogic, difficulty: int) -> Vector2i:
+	func get_move(board: BoardLogic, difficulty: int, _blocked_boards: Array = [],
+			_time_budget_ms: int = -1) -> Vector2i:
 		last_difficulty = difficulty
+		return board.get_valid_moves()[0]
+
+	func get_move_async(board: BoardLogic, difficulty: int, _scene_tree: SceneTree,
+			blocked_boards: Array = [], _time_budget_ms: int = -1) -> Vector2i:
+		last_difficulty = difficulty
+		for move: Vector2i in board.get_valid_moves():
+			if not blocked_boards.has(move.x):
+				return move
 		return board.get_valid_moves()[0]
 
 
@@ -424,6 +433,7 @@ func test_game_screen_pvp_does_not_make_auto_ai_move() -> void:
 func test_game_screen_pve_makes_one_ai_move_after_player_move() -> void:
 	var screen: Control = GameScreen.new()
 	screen.initial_mode = GameState.Mode.PVE
+	screen._ai_player = FakeAIPlayer.new()
 	_track_child(screen)
 	await wait_process_frames(2)
 
@@ -445,6 +455,7 @@ func test_game_screen_pve_makes_one_ai_move_after_player_move() -> void:
 func test_game_screen_blocks_human_click_while_ai_is_thinking() -> void:
 	var screen: Control = GameScreen.new()
 	screen.initial_mode = GameState.Mode.PVE
+	screen._ai_player = FakeAIPlayer.new()
 	_track_child(screen)
 	await wait_process_frames(2)
 
@@ -513,6 +524,7 @@ func test_game_screen_pve_restart_keeps_pve_mode() -> void:
 	var screen: Control = GameScreen.new()
 	screen.initial_mode = GameState.Mode.PVE
 	screen.initial_ai_difficulty = AIPlayer.Difficulty.EXTRA_HARD
+	screen._ai_player = FakeAIPlayer.new()
 	_track_child(screen)
 	await wait_process_frames(2)
 	screen.handle_cell_selected(0, 0)
@@ -548,6 +560,7 @@ func test_game_screen_pve_uses_selected_ai_difficulty() -> void:
 func test_game_screen_pve_ai_does_not_use_freeze_without_tactical_threat() -> void:
 	var screen: Control = GameScreen.new()
 	screen.initial_mode = GameState.Mode.PVE
+	screen._ai_player = FakeAIPlayer.new()
 	_track_child(screen)
 	await wait_process_frames(2)
 	watch_signals(screen.game_state)
@@ -603,6 +616,7 @@ func test_game_screen_pve_ai_uses_freeze_on_tactical_threat() -> void:
 func test_game_screen_pve_ai_does_not_use_freeze_twice() -> void:
 	var screen: Control = GameScreen.new()
 	screen.initial_mode = GameState.Mode.PVE
+	screen._ai_player = FakeAIPlayer.new()
 	_track_child(screen)
 	await wait_process_frames(2)
 
@@ -680,6 +694,7 @@ func test_game_screen_result_overlay_restart_starts_clean_match() -> void:
 func test_game_screen_restart_ignores_stale_ai_move() -> void:
 	var screen: Control = GameScreen.new()
 	screen.initial_mode = GameState.Mode.PVE
+	screen._ai_player = FakeAIPlayer.new()
 	_track_child(screen)
 	await wait_process_frames(1)
 
