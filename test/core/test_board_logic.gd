@@ -138,6 +138,53 @@ func test_get_valid_moves_free_choice_returns_all_boards() -> void:
 	assert_eq(boards_used.size(), 9, "При свободном выборе доступны все 9 досок")
 
 
+# --- Отмена хода (make/undo для AI-симуляции) ---
+
+func test_undo_move_restores_cell() -> void:
+	game.make_move(0, 0)
+	game.undo_move()
+	assert_eq(game.small_boards[0][0], EMPTY, "undo очищает занятую клетку")
+
+func test_undo_move_restores_current_player() -> void:
+	game.make_move(0, 0)  # ход переходит к PLAYER2
+	game.undo_move()
+	assert_eq(game.current_player, PLAYER1, "undo возвращает ход прежнему игроку")
+
+func test_undo_move_restores_active_board() -> void:
+	game.make_move(0, 3)  # активная доска становится 3
+	game.undo_move()
+	assert_eq(game.active_board, FREE_CHOICE, "undo восстанавливает прежнюю активную доску")
+
+func test_undo_move_restores_board_winner() -> void:
+	# PLAYER1 завершает доску 0 победным ходом
+	game.small_boards[0][0] = PLAYER1
+	game.small_boards[0][1] = PLAYER1
+	game.active_board = 0
+	game.current_player = PLAYER1
+	game.make_move(0, 2)
+	assert_eq(game.board_winners[0], PLAYER1, "победный ход проставляет победителя доски")
+	game.undo_move()
+	assert_eq(game.board_winners[0], EMPTY, "undo снимает победителя доски")
+
+func test_undo_on_empty_stack_returns_false() -> void:
+	assert_false(game.undo_move(), "undo без ходов возвращает false")
+
+func test_make_undo_roundtrip_equals_original() -> void:
+	# Серия валидных ходов, затем полная отмена — состояние как у новой игры
+	game.make_move(0, 0)
+	game.make_move(0, 1)
+	game.make_move(1, 4)
+	game.undo_move()
+	game.undo_move()
+	game.undo_move()
+	var fresh: BoardLogic = BoardLogic.new()
+	assert_eq(game.small_boards, fresh.small_boards, "клетки совпадают с новой игрой")
+	assert_eq(game.board_winners, fresh.board_winners, "победители досок совпадают")
+	assert_eq(game.active_board, fresh.active_board, "активная доска совпадает")
+	assert_eq(game.current_player, fresh.current_player, "текущий игрок совпадает")
+	assert_false(game.undo_move(), "стек отмены пуст после полного roundtrip")
+
+
 # --- Вспомогательные методы ---
 
 ## Напрямую задаёт состояние малой доски (обход для юнит-тестов)

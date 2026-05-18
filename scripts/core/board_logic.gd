@@ -32,6 +32,9 @@ var current_player: int = PLAYER1
 ## Индекс активной малой доски (-1 = свободный выбор)
 var active_board: int = FREE_CHOICE
 
+## Стек записей для отмены ходов (используется AI-симуляцией)
+var _undo_stack: Array = []
+
 
 func _init() -> void:
 	_reset()
@@ -47,6 +50,15 @@ func reset() -> void:
 func make_move(board_idx: int, cell_idx: int) -> bool:
 	if not _is_valid_move(board_idx, cell_idx):
 		return false
+
+	# Запись для отмены хода: фиксируем всё, что меняет make_move
+	_undo_stack.append({
+		"board_idx": board_idx,
+		"cell_idx": cell_idx,
+		"prev_board_winner": board_winners[board_idx],
+		"prev_active_board": active_board,
+		"prev_current_player": current_player,
+	})
 
 	small_boards[board_idx][cell_idx] = current_player
 
@@ -67,6 +79,23 @@ func make_move(board_idx: int, cell_idx: int) -> bool:
 	# Передаём ход другому игроку
 	current_player = PLAYER2 if current_player == PLAYER1 else PLAYER1
 
+	return true
+
+
+## Отменяет последний выполненный ход (для AI-симуляции).
+## Возвращает false если отменять нечего.
+func undo_move() -> bool:
+	if _undo_stack.is_empty():
+		return false
+
+	var record: Dictionary = _undo_stack.pop_back()
+	var board_idx: int = record["board_idx"]
+	var cell_idx: int = record["cell_idx"]
+
+	small_boards[board_idx][cell_idx] = EMPTY
+	board_winners[board_idx] = record["prev_board_winner"]
+	active_board = record["prev_active_board"]
+	current_player = record["prev_current_player"]
 	return true
 
 
@@ -131,6 +160,7 @@ func _reset() -> void:
 	active_board = FREE_CHOICE
 	board_winners = []
 	small_boards = []
+	_undo_stack = []
 	for _b in 9:
 		board_winners.append(EMPTY)
 		small_boards.append([EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY, EMPTY])

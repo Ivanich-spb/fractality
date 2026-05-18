@@ -46,7 +46,14 @@ func _run_turn(run_id: int, game_state: Node, difficulty: int) -> void:
 		_finish_if_current(run_id)
 		return
 
-	var move: Vector2i = ai_player.get_move(game_state.board, difficulty)
+	# Поиск дробится по кадрам — UI не фризит даже при бюджете 2-3 с
+	var move: Vector2i = await ai_player.get_move_async(
+		game_state.board, difficulty, get_tree(), _blocked_boards_for_ai(game_state))
+	# За время поиска матч мог завершиться или ход смениться
+	if not _is_run_active(run_id, game_state):
+		_finish_if_current(run_id)
+		return
+
 	move = _valid_ai_move_or_fallback(game_state, move)
 	if move == AIPlayer.INVALID_MOVE:
 		_finish_if_current(run_id)
@@ -138,6 +145,15 @@ func _can_ai_freeze_target(game_state: Node, target_board_idx: int,
 	if not _is_open_board(game_state, target_board_idx):
 		return false
 	return not game_state.is_board_frozen_for_player(BoardLogic.PLAYER1, target_board_idx)
+
+
+## Доски, недоступные AI из-за активного freeze соперника (лёгкий учёт способностей).
+func _blocked_boards_for_ai(game_state: Node) -> Array:
+	var blocked: Array = []
+	for board_idx: int in 9:
+		if not game_state.ability_system.can_player_move_to_board(BoardLogic.PLAYER2, board_idx):
+			blocked.append(board_idx)
+	return blocked
 
 
 func _valid_ai_move_or_fallback(game_state: Node, move: Vector2i) -> Vector2i:
