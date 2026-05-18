@@ -60,6 +60,8 @@ static func apply_fractality_outcome(screen, success: bool) -> void:
 			"name": Presenter.character_display_name(winner_character),
 		})
 		screen._audio.play_character(screen, winner_character, "voice_win_plain")
+	if screen.finisher_scene != null:
+		screen.finisher_scene.hide_finisher()
 	screen._show_result_overlay()
 	screen._fractality_winner = BoardLogic.EMPTY
 

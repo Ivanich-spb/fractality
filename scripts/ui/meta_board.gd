@@ -113,7 +113,7 @@ func _should_highlight_board(logic, board_idx: int, game_active: bool) -> bool:
 	if not game_active:
 		return false
 	if logic.active_board == FREE_CHOICE:
-		return not _is_board_finished(logic, board_idx)
+		return false
 	return logic.active_board == board_idx
 
 

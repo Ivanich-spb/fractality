@@ -171,6 +171,7 @@ func _ensure_mark_view() -> void:
 	_mark_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_mark_view.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_mark_view.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_mark_view.z_index = 20
 	_mark_view.visible = false
 	add_child(_mark_view)
 

@@ -158,6 +158,27 @@ func test_board_access_state_can_be_toggled() -> void:
 
 	board.set_access_state("frozen")
 	assert_eq(board.get_access_state(), "frozen", "Frozen board получает отдельное состояние")
+	assert_true(board.has_frozen_overlay_for_test(),
+		"Frozen board включает full-cover overlay asset")
+	assert_eq(board.get_frozen_overlay_sprite_path_for_test(),
+		"res://assets/sprites/effects/sub_zero_frozen_board_v3.png")
+
+	board.set_access_state("normal")
+	assert_false(board.has_frozen_overlay_for_test(),
+		"Обычная доска скрывает frozen overlay")
+
+
+func test_frozen_board_overlay_keeps_marks_available() -> void:
+	var board: Control = Board.new()
+	_track_child(board)
+	board.setup(4)
+
+	board.set_cell_owner(0, PLAYER2, SubZeroCharacter)
+	board.set_access_state("frozen")
+
+	assert_true(board.has_frozen_overlay_for_test())
+	assert_true(board.get_cell(0).has_sprite_mark_for_test(),
+		"Frozen overlay не должен очищать или заменять обычный mark")
 
 
 func test_board_access_feedback_records_kind() -> void:
@@ -724,7 +745,8 @@ func test_first_match_onboarding_shows_action_hints() -> void:
 	await wait_process_frames(1)
 
 	assert_eq(screen.hud.get_status_text(), "You can play anywhere")
-	assert_eq(screen.meta_board.get_board(4).get_access_state(), "targetable")
+	assert_eq(screen.meta_board.get_board(4).get_access_state(), "normal")
+	assert_false(screen.meta_board.get_board(4).is_active_highlighted())
 
 	screen.handle_cell_selected(0, 0)
 
@@ -894,8 +916,30 @@ func test_game_screen_marks_current_players_frozen_board() -> void:
 	screen.refresh_for_test()
 
 	assert_eq(screen.meta_board.get_board(3).get_access_state(), "frozen")
+	assert_true(screen.meta_board.get_board(3).has_frozen_overlay_for_test())
 	assert_false(screen.meta_board.get_board(3).is_active_highlighted(),
 		"Frozen state приоритетнее жёлтой active/free-choice подсветки")
+
+
+func test_game_screen_uses_meta_board_frame_asset() -> void:
+	var screen: Control = GameScreen.new()
+	_track_child(screen)
+	await wait_process_frames(1)
+
+	var frame := screen.find_child("MetaBoardFrame", true, false)
+	assert_not_null(frame,
+		"GameScreen оборачивает MetaBoard в asset frame")
+	assert_not_null(screen.find_child("MetaBoardBackdrop", true, false),
+		"GameScreen рисует field backdrop ниже MetaBoard")
+	var overlay := screen.find_child("MetaBoardOverlay", true, false)
+	assert_not_null(overlay,
+		"GameScreen рисует code-aligned field overlay поверх MetaBoard")
+	assert_eq(overlay.mouse_filter, Control.MOUSE_FILTER_IGNORE,
+		"Field overlay не должен перекрывать клики по MetaBoard")
+	assert_gt(screen.finisher_scene.z_index, screen.meta_board.get_board(0).find_child("WinnerOverlay", true, false).z_index,
+		"FinisherScene должен быть выше доски, чтобы payoff не проваливался под board marks")
+	assert_gt(screen.result_overlay.z_index, screen.meta_board.get_board(0).find_child("WinnerOverlay", true, false).z_index,
+		"Result overlay должен быть выше крупных board-claim marks")
 
 
 func test_game_screen_frozen_board_rejects_victim_only_and_flashes() -> void:
@@ -995,6 +1039,7 @@ func test_game_screen_fractality_success_clicks_all_random_targets() -> void:
 	await wait_seconds(0.15)
 
 	assert_false(screen.is_finisher_playing(), "После viewing delay payoff state завершён")
+	assert_false(screen.finisher_scene.visible, "Перед result overlay finisher stage скрыт и не создаёт визуальный салат")
 	assert_eq(screen.hud.get_status_text(), "Scorched Paw wins! Fractality!")
 	assert_true(screen.is_result_overlay_visible_for_test(),
 		"После finisher виден крупный result overlay с Restart/Menu")
@@ -1155,6 +1200,7 @@ func test_game_screen_draw_starts_draw_scene_without_fractality() -> void:
 		"Milk sip loop остаётся активным до restart/menu")
 	await wait_seconds(0.05)
 	assert_true(screen.is_result_overlay_visible_for_test(), "После паузы ничья показывает Restart/Menu overlay")
+	assert_false(screen.draw_scene.is_showing(), "Перед result overlay draw scene скрыта")
 
 	screen.restart_game()
 
@@ -1220,6 +1266,10 @@ func test_startup_splash_skip_appears_and_opens_menu() -> void:
 
 
 func test_fractality_success_requests_winner_voice() -> void:
+	var audio_events: Array = []
+	_audio_manager().audio_requested.connect(func(scope: String, key: String, path: String) -> void:
+		audio_events.append([scope, key, path])
+	)
 	var screen: Control = GameScreen.new()
 	screen.finisher_result_delay = 0.01
 	_track_child(screen)
@@ -1229,12 +1279,10 @@ func test_fractality_success_requests_winner_voice() -> void:
 	for target: Vector2i in screen.get_fractality_targets_for_test():
 		screen.handle_fractality_cell_selected(target.x, target.y)
 	screen.finish_finisher_for_test()
-	await wait_seconds(0.05)
+	await wait_seconds(0.2)
 
-	assert_eq(_audio_manager().last_scope, "character")
-	assert_eq(_audio_manager().last_key, "voice_fractality")
-	assert_eq(_audio_manager().last_path,
-		"res://assets/audio/announcer/scorpion_wins_fractality.ogg")
+	assert_has(audio_events, ["character", "voice_fractality",
+		"res://assets/audio/announcer/scorpion_wins_fractality.ogg"])
 
 
 func test_main_menu_starts_pvp_game_screen() -> void:

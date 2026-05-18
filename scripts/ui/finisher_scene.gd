@@ -15,6 +15,14 @@ var _status_label: Label
 var _stage_panel: PanelContainer
 var _effect_label: Label
 var _effect_texture: TextureRect
+var _winner_panel: PanelContainer
+var _loser_panel: PanelContainer
+var _winner_texture: TextureRect
+var _loser_texture: TextureRect
+var _winner_fallback: Label
+var _loser_fallback: Label
+var _winner_label: Label
+var _loser_label: Label
 var _winner_character = null
 var _loser_character = null
 var _loser_side: String = ""
@@ -92,46 +100,55 @@ func _ensure_layout() -> void:
 
 	anchors_preset = Control.PRESET_FULL_RECT
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	z_index = 800
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.02, 0.025, 0.035, 0.68)
+	style.bg_color = Color(0.015, 0.018, 0.026, 0.84)
 	style.border_color = Color("#f7f1de")
-	style.set_border_width_all(1)
+	style.set_border_width_all(0)
 	style.set_corner_radius_all(0)
 	add_theme_stylebox_override("panel", style)
 
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	margin.add_theme_constant_override("margin_left", 104)
-	margin.add_theme_constant_override("margin_top", 18)
-	margin.add_theme_constant_override("margin_right", 104)
-	margin.add_theme_constant_override("margin_bottom", 78)
+	margin.add_theme_constant_override("margin_left", 44)
+	margin.add_theme_constant_override("margin_top", 42)
+	margin.add_theme_constant_override("margin_right", 44)
+	margin.add_theme_constant_override("margin_bottom", 86)
 	add_child(margin)
 
 	var stack := VBoxContainer.new()
 	stack.alignment = BoxContainer.ALIGNMENT_CENTER
-	stack.add_theme_constant_override("separation", 5)
+	stack.add_theme_constant_override("separation", 10)
 	margin.add_child(stack)
 
-	_title_label = _make_label("", 14)
+	_title_label = _make_label("", 23)
 	_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	stack.add_child(_title_label)
 
+	var arena := HBoxContainer.new()
+	arena.alignment = BoxContainer.ALIGNMENT_CENTER
+	arena.add_theme_constant_override("separation", 18)
+	stack.add_child(arena)
+
+	_winner_panel = _make_character_card()
+	arena.add_child(_winner_panel)
+
 	_stage_panel = PanelContainer.new()
-	_stage_panel.custom_minimum_size = Vector2(180, 82)
-	_stage_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	stack.add_child(_stage_panel)
+	_stage_panel.custom_minimum_size = Vector2(230, 142)
+	_stage_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	arena.add_child(_stage_panel)
 
 	var stage_margin := MarginContainer.new()
-	stage_margin.add_theme_constant_override("margin_left", 8)
-	stage_margin.add_theme_constant_override("margin_top", 8)
-	stage_margin.add_theme_constant_override("margin_right", 8)
-	stage_margin.add_theme_constant_override("margin_bottom", 8)
+	stage_margin.add_theme_constant_override("margin_left", 10)
+	stage_margin.add_theme_constant_override("margin_top", 10)
+	stage_margin.add_theme_constant_override("margin_right", 10)
+	stage_margin.add_theme_constant_override("margin_bottom", 10)
 	_stage_panel.add_child(stage_margin)
 
 	var effect_stack := Control.new()
-	effect_stack.custom_minimum_size = Vector2(164, 66)
+	effect_stack.custom_minimum_size = Vector2(210, 122)
 	stage_margin.add_child(effect_stack)
 
 	_effect_texture = TextureRect.new()
@@ -147,6 +164,9 @@ func _ensure_layout() -> void:
 	_effect_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	effect_stack.add_child(_effect_label)
 
+	_loser_panel = _make_character_card()
+	arena.add_child(_loser_panel)
+
 	_status_label = _make_label("", 12)
 	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	stack.add_child(_status_label)
@@ -161,9 +181,71 @@ func _make_label(label_text: String, font_size: int) -> Label:
 	return label
 
 
+func _make_character_card() -> PanelContainer:
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(150, 174)
+	panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.04, 0.05, 0.07, 0.88)
+	style.border_color = Color("#4a5264")
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(0)
+	panel.add_theme_stylebox_override("panel", style)
+
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 8)
+	margin.add_theme_constant_override("margin_top", 8)
+	margin.add_theme_constant_override("margin_right", 8)
+	margin.add_theme_constant_override("margin_bottom", 8)
+	panel.add_child(margin)
+
+	var stack := VBoxContainer.new()
+	stack.alignment = BoxContainer.ALIGNMENT_CENTER
+	stack.add_theme_constant_override("separation", 7)
+	margin.add_child(stack)
+
+	var portrait_stack := Control.new()
+	portrait_stack.custom_minimum_size = Vector2(118, 118)
+	portrait_stack.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	stack.add_child(portrait_stack)
+
+	var texture := TextureRect.new()
+	texture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	texture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	texture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	texture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	portrait_stack.add_child(texture)
+
+	var fallback := _make_label("?", 26)
+	fallback.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	fallback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	fallback.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	portrait_stack.add_child(fallback)
+
+	var name_label := _make_label("", 13)
+	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	stack.add_child(name_label)
+
+	if _winner_panel == null:
+		_winner_texture = texture
+		_winner_fallback = fallback
+		_winner_label = name_label
+	else:
+		_loser_texture = texture
+		_loser_fallback = fallback
+		_loser_label = name_label
+
+	return panel
+
+
 func _refresh_texts() -> void:
 	var winner_name: String = "?" if _winner_character == null else str(_winner_character.display_name)
+	var loser_name: String = "?" if _loser_character == null else str(_loser_character.display_name)
 	_title_label.text = _format_translation("UI_FINISHER_PLAYING", {"name": winner_name})
+	_winner_label.text = winner_name
+	_loser_label.text = loser_name
 	if _payoff_kind == PAYOFF_FREEZE:
 		_status_label.text = tr("UI_FINISHER_FREEZE_PAYOFF")
 		_effect_label.text = "ICE\nSLIP"
@@ -171,16 +253,35 @@ func _refresh_texts() -> void:
 		_status_label.text = tr("UI_FINISHER_SPEAR_PAYOFF")
 		_effect_label.text = "HOOK\nPULL"
 	_set_stage_sprite(_best_sprite_path(_winner_character))
+	_set_character_texture(_winner_texture, _winner_fallback, _best_character_image_path(_winner_character))
+	_set_character_texture(_loser_texture, _loser_fallback, _best_character_image_path(_loser_character))
 
 
 func _refresh_style() -> void:
 	var stage_style := StyleBoxFlat.new()
+	var winner_style := StyleBoxFlat.new()
+	var loser_style := StyleBoxFlat.new()
+	var winner_color := _character_color(_winner_character)
+	var loser_color := _character_color(_loser_character)
+
+	winner_style.bg_color = winner_color.darkened(0.82)
+	winner_style.border_color = winner_color
+	winner_style.set_border_width_all(2)
+	winner_style.set_corner_radius_all(0)
+	_winner_panel.add_theme_stylebox_override("panel", winner_style)
+
+	loser_style.bg_color = loser_color.darkened(0.9)
+	loser_style.border_color = loser_color.darkened(0.25)
+	loser_style.set_border_width_all(2)
+	loser_style.set_corner_radius_all(0)
+	_loser_panel.add_theme_stylebox_override("panel", loser_style)
+
 	if _payoff_kind == PAYOFF_FREEZE:
-		stage_style.bg_color = Color("#0a2d3a")
+		stage_style.bg_color = Color(0.035, 0.16, 0.22, 0.95)
 		stage_style.border_color = Color("#8eeaff")
 		_effect_label.add_theme_color_override("font_color", Color("#b9f7ff"))
 	else:
-		stage_style.bg_color = Color("#32140a")
+		stage_style.bg_color = Color(0.24, 0.09, 0.035, 0.95)
 		stage_style.border_color = Color("#ff8b3d")
 		_effect_label.add_theme_color_override("font_color", Color("#ffd08a"))
 	stage_style.set_border_width_all(2)
@@ -193,13 +294,20 @@ func _play_placeholder_motion() -> void:
 		return
 	_effect_label.scale = Vector2.ONE
 	_stage_panel.position = Vector2.ZERO
+	_loser_panel.rotation = 0.0
+	_winner_panel.scale = Vector2.ONE
 	var tween := create_tween()
 	if _payoff_kind == PAYOFF_FREEZE:
-		tween.tween_property(_stage_panel, "position:x", -4.0 if _loser_side == "left" else 4.0, 0.10)
-		tween.tween_property(_stage_panel, "position:x", 5.0 if _loser_side == "left" else -5.0, 0.12)
-		tween.tween_property(_stage_panel, "position:x", 0.0, 0.16)
+		_loser_panel.pivot_offset = _loser_panel.size * 0.5
+		tween.tween_property(_loser_panel, "rotation", deg_to_rad(-4.0), 0.10)
+		tween.tween_property(_loser_panel, "rotation", deg_to_rad(6.0), 0.12)
+		tween.tween_property(_loser_panel, "rotation", deg_to_rad(-6.0), 0.12)
+		tween.tween_property(_loser_panel, "rotation", 0.0, 0.16)
 	else:
-		tween.tween_property(_effect_label, "scale", Vector2(1.16, 1.16), 0.12)
+		_winner_panel.pivot_offset = _winner_panel.size * 0.5
+		tween.tween_property(_winner_panel, "scale", Vector2(1.08, 1.08), 0.12)
+		tween.tween_property(_winner_panel, "scale", Vector2.ONE, 0.16)
+		tween.parallel().tween_property(_effect_label, "scale", Vector2(1.16, 1.16), 0.12)
 		tween.tween_property(_effect_label, "scale", Vector2.ONE, 0.16)
 
 
@@ -226,6 +334,16 @@ func _best_sprite_path(character) -> String:
 	return ""
 
 
+func _best_character_image_path(character) -> String:
+	if character == null:
+		return ""
+	for key: String in ["portrait", "win_plain", "active_turn", "idle"]:
+		var path := str(character.sprite_refs.get(key, ""))
+		if not path.is_empty() and (ResourceLoader.exists(path) or FileAccess.file_exists(path)):
+			return path
+	return ""
+
+
 func _set_stage_sprite(path: String) -> void:
 	_sprite_path = path
 	if path.is_empty():
@@ -238,6 +356,27 @@ func _set_stage_sprite(path: String) -> void:
 	_effect_texture.texture = texture
 	_effect_texture.visible = texture != null
 	_effect_label.visible = texture == null
+
+
+func _set_character_texture(texture_rect: TextureRect, fallback: Label, path: String) -> void:
+	if texture_rect == null or fallback == null:
+		return
+	if path.is_empty():
+		texture_rect.texture = null
+		texture_rect.visible = false
+		fallback.visible = true
+		return
+
+	var texture := _load_texture(path)
+	texture_rect.texture = texture
+	texture_rect.visible = texture != null
+	fallback.visible = texture == null
+
+
+func _character_color(character) -> Color:
+	if character == null:
+		return Color("#f7f1de")
+	return character.color
 
 
 func _load_texture(path: String) -> Texture2D:

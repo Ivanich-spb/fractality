@@ -83,6 +83,9 @@ assets/
 
 ```text
 assets/sprites/ui/
+  meta_board_frame.png
+  meta_board_backdrop.png
+  meta_board_overlay.png
   board_cell_idle.png
   board_cell_active.png
   board_cell_targetable.png
@@ -198,6 +201,10 @@ assets/audio/draw_scene/
 | startup/announcer audio | `splash_intro` and Fractality announcer refs подключены |
 | audio | `AudioManager` foundation и ElevenLabs wrapper готовы, runtime `.ogg` подключаются постепенно |
 | draw scene | MVP pixel-art placeholders подключены к `DrawScene` |
+| `assets/sprites/ui/meta_board_frame.png` | source/reference imagegen frame для текущего поля |
+| `assets/sprites/ui/meta_board_backdrop.png` | runtime нижний декоративный слой мета-доски `480×480` |
+| `assets/sprites/ui/meta_board_overlay.png` | runtime верхний слой `480×480` с точными прозрачными окнами под 9 code-driven досок |
+| `assets/sprites/effects/sub_zero_frozen_board_v3.png` | full-cover freeze strip подключён к `Board` как frozen overlay |
 
 ## Правила добавления
 

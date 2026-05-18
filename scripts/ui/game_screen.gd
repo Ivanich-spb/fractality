@@ -416,6 +416,8 @@ func _show_draw_result_after_delay(run_id: int) -> void:
 		return
 	if draw_scene == null or not draw_scene.is_showing():
 		return
+	draw_scene.hide_draw()
+	_audio.stop_draw_loop(self)
 	_show_result_overlay()
 
 

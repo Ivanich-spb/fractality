@@ -8,6 +8,10 @@ const FinisherScene := preload("res://scenes/ui/finisher_scene.tscn")
 const DrawScene := preload("res://scenes/ui/draw_scene.tscn")
 const ResultOverlayScript := preload("res://scripts/ui/result_overlay.gd")
 const CenterBannerScript := preload("res://scripts/ui/center_banner.gd")
+const META_BOARD_BACKDROP := "res://assets/sprites/ui/meta_board_backdrop.png"
+const META_BOARD_OVERLAY := "res://assets/sprites/ui/meta_board_overlay.png"
+const META_BOARD_FRAME_SIZE := Vector2(480, 480)
+const META_BOARD_CONTENT_MARGIN := 37
 
 
 static func build(owner: Control) -> Dictionary:
@@ -40,9 +44,30 @@ static func build(owner: Control) -> Dictionary:
 	board_wrap.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	versus_row.add_child(board_wrap)
 
+	var field_frame := _make_meta_board_frame()
+	board_wrap.add_child(field_frame)
+
+	var field_margin := MarginContainer.new()
+	field_margin.name = "MetaBoardContent"
+	field_margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	field_margin.z_index = 10
+	field_margin.add_theme_constant_override("margin_left", META_BOARD_CONTENT_MARGIN)
+	field_margin.add_theme_constant_override("margin_top", META_BOARD_CONTENT_MARGIN)
+	field_margin.add_theme_constant_override("margin_right", META_BOARD_CONTENT_MARGIN)
+	field_margin.add_theme_constant_override("margin_bottom", META_BOARD_CONTENT_MARGIN)
+	field_frame.add_child(field_margin)
+
+	var meta_center := CenterContainer.new()
+	meta_center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	field_margin.add_child(meta_center)
+
 	var meta_board = MetaBoardScene.instantiate()
 	meta_board.cell_selected.connect(Callable(owner, "handle_cell_selected"))
-	board_wrap.add_child(meta_board)
+	meta_center.add_child(meta_board)
+
+	var field_overlay := _make_meta_board_texture_layer(
+		"MetaBoardOverlay", META_BOARD_OVERLAY, 20)
+	field_frame.add_child(field_overlay)
 
 	var player2_panel = PlayerPanelScene.instantiate()
 	player2_panel.ability_requested.connect(Callable(owner, "enter_ability_targeting"))
@@ -82,3 +107,50 @@ static func build(owner: Control) -> Dictionary:
 		"center_banner": center_banner,
 		"result_overlay": result_overlay,
 	}
+
+
+static func _make_meta_board_frame() -> Control:
+	var frame := Control.new()
+	frame.name = "MetaBoardFrame"
+	frame.custom_minimum_size = META_BOARD_FRAME_SIZE
+	frame.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+
+	var backdrop := _make_meta_board_texture_layer(
+		"MetaBoardBackdrop", META_BOARD_BACKDROP, 0)
+	frame.add_child(backdrop)
+	return frame
+
+
+static func _make_meta_board_texture_layer(name: String, path: String, layer_z_index: int) -> Control:
+	var texture := _load_texture(path)
+	if texture != null:
+		var layer := TextureRect.new()
+		layer.name = name
+		layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		layer.texture = texture
+		layer.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		layer.stretch_mode = TextureRect.STRETCH_SCALE
+		layer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		layer.z_index = layer_z_index
+		return layer
+
+	var fallback := ColorRect.new()
+	fallback.name = name
+	fallback.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	fallback.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fallback.color = Color("#070a10")
+	fallback.z_index = layer_z_index
+	return fallback
+
+
+static func _load_texture(path: String) -> Texture2D:
+	if ResourceLoader.exists(path):
+		return load(path) as Texture2D
+	if not FileAccess.file_exists(path):
+		return null
+	var image := Image.new()
+	if image.load(path) != OK:
+		return null
+	return ImageTexture.create_from_image(image)

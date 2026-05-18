@@ -29,7 +29,7 @@ func start_match(game_state: Node) -> void:
 	_first_move_seen = false
 	_ability_hint_seen = false
 	ghost_targeting = false
-	highlight_boards = _available_boards(game_state)
+	highlight_boards = []
 	_set_hint("UI_ONBOARD_ANYWHERE")
 	_start_timer()
 	changed.emit()

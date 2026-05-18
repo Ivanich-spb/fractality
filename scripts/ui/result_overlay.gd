@@ -70,12 +70,12 @@ func _ensure_layout() -> void:
 		return
 
 	visible = false
-	z_index = 100
+	z_index = 1000
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	var overlay_style := StyleBoxFlat.new()
-	overlay_style.bg_color = Color(0.02, 0.025, 0.035, 0.62)
+	overlay_style.bg_color = Color(0.02, 0.025, 0.035, 0.82)
 	overlay_style.border_color = Color("#f6c453")
 	overlay_style.set_border_width_all(0)
 	overlay_style.set_corner_radius_all(0)
@@ -85,7 +85,7 @@ func _ensure_layout() -> void:
 	add_child(center)
 
 	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(260, 122)
+	panel.custom_minimum_size = Vector2(330, 132)
 	center.add_child(panel)
 
 	var panel_style := StyleBoxFlat.new()

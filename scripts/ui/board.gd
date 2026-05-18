@@ -11,6 +11,9 @@ const PLAYER1 := 1
 const PLAYER2 := 2
 const CellScene := preload("res://scenes/game/cell.tscn")
 const MarkViewScript := preload("res://scripts/ui/mark_view.gd")
+const SpriteStripPlayerScript := preload("res://scripts/ui/sprite_strip_player.gd")
+const FROZEN_OVERLAY_STRIP := "res://assets/sprites/effects/sub_zero_frozen_board_v3.png"
+const FROZEN_OVERLAY_FPS := 1.4
 
 var board_idx: int = -1
 var winner_player: int = EMPTY
@@ -27,6 +30,8 @@ var _ability_target_cells: Array[int] = []
 var _grid: GridContainer
 var _winner_badge: Label
 var _winner_overlay
+var _frozen_overlay
+var _state_outline: Panel
 var _line_overlay_layer: MarginContainer
 var _frozen_pulse_tween: Tween
 
@@ -207,6 +212,16 @@ func get_winner_sprite_fps_for_test() -> float:
 	return _winner_overlay.get_sprite_fps_for_test() if _winner_overlay.visible else 0.0
 
 
+func has_frozen_overlay_for_test() -> bool:
+	_ensure_layout()
+	return _frozen_overlay.visible and _frozen_overlay.strip_path == FROZEN_OVERLAY_STRIP
+
+
+func get_frozen_overlay_sprite_path_for_test() -> String:
+	_ensure_layout()
+	return _frozen_overlay.strip_path if _frozen_overlay.visible else ""
+
+
 func get_cell(cell_idx: int) -> Button:
 	_ensure_layout()
 	return cells[cell_idx]
@@ -239,7 +254,7 @@ func _ensure_layout() -> void:
 	_winner_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_winner_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_winner_overlay.visible = false
-	_winner_overlay.z_index = 10
+	_winner_overlay.z_index = 60
 	add_child(_winner_overlay)
 
 	_winner_badge = Label.new()
@@ -260,6 +275,22 @@ func _ensure_layout() -> void:
 		cell.cell_selected.connect(_on_cell_selected)
 		cells.append(cell)
 		_grid.add_child(cell)
+
+	_frozen_overlay = SpriteStripPlayerScript.new()
+	_frozen_overlay.name = "FrozenOverlay"
+	_frozen_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_frozen_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_frozen_overlay.modulate = Color(1, 1, 1, 0.82)
+	_frozen_overlay.visible = false
+	_frozen_overlay.z_index = 6
+	add_child(_frozen_overlay)
+
+	_state_outline = Panel.new()
+	_state_outline.name = "StateOutline"
+	_state_outline.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_state_outline.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_state_outline.z_index = 70
+	add_child(_state_outline)
 
 	_line_overlay_layer = MarginContainer.new()
 	_line_overlay_layer.name = "LineTargetOverlay"
@@ -314,35 +345,61 @@ func _clear_access_feedback() -> void:
 func _refresh_style() -> void:
 	var style := StyleBoxFlat.new()
 	style.bg_color = _state_bg_color()
-	style.border_color = _state_border_color()
-	var border_width := 1
-	if _access_state == "frozen":
-		border_width = 3
-	elif _active_highlighted or ["targetable", "ghost_target"].has(_access_state):
-		border_width = 2
+	style.border_color = Color(0, 0, 0, 0)
+	var border_width := 0
 	style.set_border_width_all(border_width)
 	style.set_corner_radius_all(0)
 	add_theme_stylebox_override("panel", style)
 
+	var outline := StyleBoxFlat.new()
+	outline.bg_color = Color(0, 0, 0, 0)
+	outline.border_color = _state_border_color()
+	var outline_width := 0
+	if _access_state == "frozen":
+		outline_width = 4
+	elif _active_highlighted or ["targetable", "ghost_target"].has(_access_state):
+		outline_width = 3
+	outline.set_border_width_all(outline_width)
+	outline.set_corner_radius_all(0)
+	if _state_outline != null:
+		_state_outline.visible = outline_width > 0 or not _feedback_kind.is_empty()
+		_state_outline.add_theme_stylebox_override("panel", outline)
+
 	if _winner_badge != null:
 		_winner_badge.add_theme_color_override("font_color", _player_color(winner_player))
+	_sync_frozen_overlay()
 	_sync_frozen_pulse()
+
+
+func _sync_frozen_overlay() -> void:
+	if _frozen_overlay == null:
+		return
+	if _access_state == "frozen" and not _fractality_mode:
+		var was_hidden: bool = not _frozen_overlay.visible
+		if _frozen_overlay.strip_path != FROZEN_OVERLAY_STRIP:
+			_frozen_overlay.load_strip(FROZEN_OVERLAY_STRIP, Vector2i(128, 128), 4,
+				FROZEN_OVERLAY_FPS, true)
+		_frozen_overlay.visible = not _frozen_overlay.strip_path.is_empty()
+		if was_hidden and _frozen_overlay.visible:
+			_frozen_overlay.play_from_start()
+	else:
+		_frozen_overlay.visible = false
 
 
 func _state_bg_color() -> Color:
 	match _access_state:
 		"dimmed":
 			if winner_player != EMPTY:
-				return Color("#0b1015")
-			return Color("#070a10")
+				return Color(0.03, 0.05, 0.08, 0.58)
+			return Color(0.02, 0.03, 0.05, 0.35)
 		"frozen":
-			return Color("#08283d")
+			return Color(0.03, 0.20, 0.31, 0.52)
 		"targetable":
-			return Color("#102116")
+			return Color(0.05, 0.19, 0.09, 0.20)
 		"ghost_target":
-			return Color("#182013")
+			return Color(0.13, 0.16, 0.06, 0.18)
 		_:
-			return Color("#10131b")
+			return Color(0.06, 0.07, 0.10, 0.08)
 
 
 func _state_border_color() -> Color:
@@ -359,7 +416,7 @@ func _state_border_color() -> Color:
 		return Color("#f6c453")
 	match _access_state:
 		"dimmed":
-			return Color("#151a24")
+			return Color(0.08, 0.10, 0.14, 0.65)
 		"frozen":
 			return Color("#70e7ff")
 		"targetable":
@@ -367,7 +424,7 @@ func _state_border_color() -> Color:
 		"ghost_target":
 			return Color("#d9e774")
 		_:
-			return Color("#2d3342")
+			return Color(0.18, 0.20, 0.26, 0.45)
 
 
 func _sync_frozen_pulse() -> void:

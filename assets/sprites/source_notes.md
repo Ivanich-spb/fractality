@@ -135,6 +135,42 @@ Public-use note:
   production direction for the remaining roster, but keep per-character
   abilities, shapes, and silhouettes distinct.
 
+## Meta-board frame and freeze overlay hookup — 2026-05-18
+
+Status: runtime UI asset pass for the central game field.
+
+Source workflow:
+- `assets/sprites/ui/meta_board_frame.png` was generated with the built-in
+  `imagegen` skill as a standalone square board-frame concept after selecting
+  the obsidian/cat-paw direction from preview sheets.
+- Prompt summary: premium pixel-art arcade-fighter meta-board frame, dark cracked
+  obsidian/gunmetal, glowing cat paw medallions, central cat mask crest, ember
+  claw scratches, integrated 3x3 meta-grid, no text/logos/characters.
+- The asset includes the 3x3 meta-field rails as a visual backdrop; the existing
+  Godot `Cell`/`Board` grid remains authoritative for clicks and inner cells.
+- Runtime field art is split into exact `480x480` layers:
+  `meta_board_backdrop.png` sits below the clickable `MetaBoard`, while
+  `meta_board_overlay.png` sits above it with transparent `130x130` windows for
+  the 9 small boards, `8px` separators, and `37px` outer margin. The playable
+  geometry remains `406x406`; the larger outer margin keeps cat/paw decoration
+  visible instead of hiding it under code-driven boards.
+- Existing `assets/sprites/effects/sub_zero_frozen_board_v3.png` is now used by
+  `Board` as a full-cover animated freeze overlay.
+
+Runtime assets:
+- `assets/sprites/ui/meta_board_frame.png` source/reference
+- `assets/sprites/ui/meta_board_backdrop.png`
+- `assets/sprites/ui/meta_board_overlay.png`
+- `assets/sprites/effects/sub_zero_frozen_board_v3.png`
+
+Public-use note:
+- `meta_board_frame.png` is original generated UI art for the project. It uses
+  broad arcade-fighter/feline arena motifs and intentionally avoids protected
+  logos, dragons, text, fonts, or exact third-party symbols.
+- The freeze overlay remains part of the approved Sub-Furro Cute Frost Ninja
+  direction and should be replaced only through the fixed-grid workflow in
+  `assets/sprites/SPRITE_PIPELINE.md`.
+
 ## Startup splash branding — 2026-05-16
 
 Status: MVP runtime branding placeholders for internal testing and restricted itch.io drafts.
