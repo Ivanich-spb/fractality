@@ -107,6 +107,14 @@ func test_ai_avoids_blocked_board() -> void:
 		[0, 1, 2, 3, 4, 5, 6, 7], 400)
 	assert_eq(move.x, 8, "AI не ходит в заблокированные доски, остаётся доска 8")
 
+func test_get_move_async_returns_valid_move() -> void:
+	# Асинхронный поиск (дробление по кадрам) возвращает валидный ход
+	board.small_boards[1][0] = PLAYER1  # не пустой дебют → реальный поиск
+	board.current_player = PLAYER2
+	var move: Vector2i = await ai.get_move_async(
+		board, AIPlayer.Difficulty.MEDIUM, get_tree(), [], 200)
+	assert_true(board.get_valid_moves().has(move), "async AI возвращает валидный ход")
+
 
 # --- Вспомогательные ---
 
