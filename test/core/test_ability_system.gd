@@ -41,7 +41,8 @@ func test_freeze_rejects_victims_next_move_and_clears_after_valid_move() -> void
 	abilities.use_ability(PLAYER2, 3, board)
 
 	assert_false(abilities.can_player_move_to_board(PLAYER1, 3), "Замороженная доска запрещена жертве")
-	assert_true(abilities.can_player_move_to_board(PLAYER2, 3), "Игрок, применивший Freeze, не блокируется")
+	assert_false(abilities.can_player_move_to_board(PLAYER2, 3),
+		"Визуально замороженная доска не принимает ходы до снятия эффекта")
 	assert_true(abilities.can_player_move_to_board(PLAYER1, 4), "Другая доска доступна")
 	assert_eq(abilities.get_pending_freeze_for_test(PLAYER1), 3)
 
@@ -59,6 +60,20 @@ func test_freeze_forces_free_choice_when_active_board_is_frozen() -> void:
 
 	assert_eq(board.active_board, FREE_CHOICE,
 		"Если целевая active board заморожена для следующего игрока, ход становится свободным")
+
+
+func test_freeze_gives_caster_free_choice_for_regular_move() -> void:
+	board.current_player = PLAYER2
+	board.active_board = 5
+
+	assert_true(abilities.use_ability(PLAYER2, 3, board))
+
+	assert_eq(board.active_board, FREE_CHOICE,
+		"После Freeze применивший игрок делает обычный ход в любую доступную доску")
+	assert_false(abilities.can_player_move_to_board(PLAYER2, 3),
+		"Замороженная доска остаётся недоступной даже для применившего игрока")
+	assert_true(abilities.can_player_move_to_board(PLAYER2, 4),
+		"Применивший игрок может выбрать любую другую доступную доску")
 
 
 func test_redirect_overrides_active_board_after_users_next_move() -> void:

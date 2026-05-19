@@ -88,7 +88,7 @@ func get_last_affected_cells() -> Array[Vector2i]:
 
 
 func can_player_move_to_board(player: int, board_idx: int) -> bool:
-	return not is_board_frozen_for_player(player, board_idx)
+	return not is_board_frozen(board_idx)
 
 
 func is_board_frozen_for_player(player: int, board_idx: int) -> bool:
@@ -138,7 +138,9 @@ func after_valid_move(player: int, board: BoardLogic) -> void:
 func _freeze_board_for_opponent(player: int, target_board_idx: int, board: BoardLogic) -> void:
 	var victim := _other_player(player)
 	pending_freeze_by_player[victim] = target_board_idx
-	if board.current_player == victim and board.active_board == target_board_idx:
+	if board.current_player == player:
+		board.active_board = BoardLogic.FREE_CHOICE
+	elif board.current_player == victim and board.active_board == target_board_idx:
 		board.active_board = BoardLogic.FREE_CHOICE
 
 

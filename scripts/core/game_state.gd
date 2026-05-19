@@ -137,7 +137,8 @@ func use_ability(target_board_idx: int, target_cell_idx: int = -1) -> bool:
 		affected_cells)
 	emit_signal("ability_state_changed")
 	if board.active_board != prev_active:
-		if ability_id == AbilitySystemScript.ABILITY_FREEZE_BOARD and prev_active == target_board_idx:
+		if ability_id == AbilitySystemScript.ABILITY_FREEZE_BOARD \
+				and ability_system.is_board_frozen_for_player(board.current_player, prev_active):
 			emit_signal("active_board_released", "frozen_board", prev_active, board.current_player)
 		emit_signal("active_board_changed", board.active_board)
 	return true

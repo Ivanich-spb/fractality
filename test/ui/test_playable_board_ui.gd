@@ -761,7 +761,7 @@ func test_first_match_onboarding_shows_action_hints() -> void:
 
 	assert_eq(screen.hud.get_status_text(), "You can play anywhere")
 	assert_eq(screen.meta_board.get_board(4).get_access_state(), "normal")
-	assert_false(screen.meta_board.get_board(4).is_active_highlighted())
+	assert_true(screen.meta_board.get_board(4).is_active_highlighted())
 
 	screen.handle_cell_selected(0, 0)
 
@@ -936,6 +936,26 @@ func test_game_screen_marks_current_players_frozen_board() -> void:
 		"Frozen state приоритетнее жёлтой active/free-choice подсветки")
 
 
+func test_game_screen_highlights_all_available_boards_on_free_choice() -> void:
+	var screen: Control = GameScreen.new()
+	_track_child(screen)
+	await wait_process_frames(1)
+	screen.game_state.board.active_board = FREE_CHOICE
+	screen.game_state.board.board_winners[8] = PLAYER1
+	screen.game_state.board.current_player = PLAYER2
+	screen.game_state.use_ability(3)
+	screen.game_state.board.current_player = PLAYER1
+
+	screen.refresh_for_test()
+
+	assert_true(screen.meta_board.get_board(0).is_active_highlighted(),
+		"При свободном выборе доступные доски подсвечиваются жёлтым")
+	assert_false(screen.meta_board.get_board(3).is_active_highlighted(),
+		"Frozen-доска не получает active/free-choice подсветку")
+	assert_false(screen.meta_board.get_board(8).is_active_highlighted(),
+		"Закрытая доска не подсвечивается как доступная")
+
+
 func test_game_screen_uses_meta_board_frame_asset() -> void:
 	var screen: Control = GameScreen.new()
 	_track_child(screen)
@@ -957,7 +977,7 @@ func test_game_screen_uses_meta_board_frame_asset() -> void:
 		"Result overlay должен быть выше крупных board-claim marks")
 
 
-func test_game_screen_frozen_board_rejects_victim_only_and_flashes() -> void:
+func test_game_screen_frozen_board_rejects_while_pending_and_flashes() -> void:
 	var screen: Control = GameScreen.new()
 	_track_child(screen)
 	await wait_process_frames(1)
@@ -972,7 +992,10 @@ func test_game_screen_frozen_board_rejects_victim_only_and_flashes() -> void:
 	assert_eq(screen.meta_board.get_board(3).get_last_feedback_kind(), "freeze")
 
 	screen.game_state.board.current_player = PLAYER2
-	assert_true(screen.handle_cell_selected(3, 1), "Freeze не блокирует применившего игрока")
+	assert_false(screen.handle_cell_selected(3, 1),
+		"Замороженная доска не принимает ход даже от применившего игрока")
+	assert_true(screen.handle_cell_selected(4, 1),
+		"Применивший игрок может ходить в другую доступную доску")
 	assert_true(screen.game_state.is_board_frozen_for_player(PLAYER1, 3),
 		"Freeze ждёт следующего валидного хода жертвы")
 

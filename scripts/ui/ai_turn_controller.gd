@@ -144,7 +144,7 @@ func _can_ai_freeze_target(game_state: Node, target_board_idx: int,
 		return false
 	if not _is_open_board(game_state, target_board_idx):
 		return false
-	return not game_state.is_board_frozen_for_player(BoardLogic.PLAYER1, target_board_idx)
+	return not game_state.is_board_frozen(target_board_idx)
 
 
 ## Доски, недоступные AI из-за активного freeze соперника (лёгкий учёт способностей).

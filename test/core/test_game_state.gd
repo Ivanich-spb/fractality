@@ -120,9 +120,12 @@ func test_signal_move_rejected_emitted_for_frozen_board() -> void:
 
 	state.board.current_player = PLAYER2
 
-	assert_true(state.make_move(3, 1), "Freeze не блокирует игрока, который его применил")
+	assert_false(state.make_move(3, 1),
+		"Замороженная доска не принимает ход даже от игрока, который применил Freeze")
+	assert_true(state.make_move(4, 1),
+		"Игрок, применивший Freeze, может сходить в другую доступную доску")
 
-	assert_eq(state.current_player, PLAYER1, "Freeze не блокирует игрока, который его применил")
+	assert_eq(state.current_player, PLAYER1, "Валидный ход после Freeze передаёт ход сопернику")
 
 func test_signal_move_rejected_emitted_when_game_inactive() -> void:
 	watch_signals(state)
@@ -231,7 +234,24 @@ func test_freeze_blocks_victims_next_move_and_clears_after_valid_move() -> void:
 
 	state.board.active_board = BoardLogic.FREE_CHOICE
 	state.board.current_player = PLAYER2
-	assert_true(state.make_move(3, 1), "Игрок, применивший Freeze, не блокируется")
+	assert_true(state.make_move(3, 1),
+		"После снятия Freeze доска снова доступна")
+
+
+func test_freeze_gives_caster_free_choice_for_regular_move() -> void:
+	state.start_game()
+	state.board.current_player = PLAYER2
+	state.board.active_board = 5
+
+	assert_true(state.use_ability(3))
+
+	assert_eq(state.active_board, BoardLogic.FREE_CHOICE,
+		"После Freeze применивший игрок не зажат прежней active board")
+	assert_false(state.make_move(3, 0),
+		"Применивший игрок не может поставить знак в замороженную доску")
+	assert_true(state.make_move(4, 0),
+		"Применивший игрок может ходить в любую другую открытую доску")
+
 
 func test_redirect_overrides_active_board_after_move() -> void:
 	state.start_game()
