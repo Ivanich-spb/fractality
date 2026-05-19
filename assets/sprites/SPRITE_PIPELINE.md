@@ -19,6 +19,7 @@
 
 - Генерируй или собирай source sheet с видимой сеткой: каждая ячейка ровно соответствует будущему кадру.
 - Используй однотонный chroma-key фон, предпочтительно `#ff00ff`, или сразу прозрачный фон.
+- Стиль персонажей держи единым: detailed feline arcade pixel art из утверждённого Scorched Paw/Sub-Furro reference sheet. Не смешивать production pass со старым hooded/cyber/cute placeholder стилем Sub-Furro.
 - Оставляй safe area внутри каждой ячейки:
   - player frame `96x96`: минимум `8px` сверху/снизу и `6px` по бокам;
   - small mark `32x32`: минимум `3px`;
@@ -27,6 +28,15 @@
 - Масштаб и baseline персонажа должны быть одинаковыми во всех 4 кадрах одного strip.
 - Не добавляй текст, логотипы, водяные знаки и baked background shadows в runtime sheets.
 - Source sheets храни в `assets/sprites/source_sheets/{character_id}/`; они нужны для проверки и повторной нарезки.
+
+## Fractality/finisher composition
+
+- Не генерируй asset, где кастер и жертва стоят рядом как одна сцена.
+- Победитель/кастер получает отдельные `ability_start`, `win_fractality`, `finisher_setup`/effect assets.
+- Проигравший получает отдельные `lose_fractality_victim` или `status_*` assets, которые отображаются в его поле/панели.
+- Board/effect overlays (`ice floor`, `fire chain`, `soul mist`, `lightning rail`) должны быть самостоятельными слоями без второго полноценного персонажа.
+- Для каждого персонажа генерируй victim-state реакции на чужие Fractality/effects: pulled/burned, frozen/slip, shocked, soul-drained. Эти assets принадлежат жертве, а не кастеру.
+- Для preview sheet можно показать effect thumbnail, но не полноценную сцену "кастер рядом с жертвой"; это ломает runtime model игры.
 
 ## Нарезка
 

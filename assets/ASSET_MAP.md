@@ -143,6 +143,25 @@ exact rhythm pattern, or a specific actor voice.
 
 Finisher — это reward за успешный ввод Fractality-паттерна. Ошибка или таймаут не запускают спец-расправу: показывается plain win и грустная реакция проигравшего.
 
+Production-правило: finisher assets не рисуют кастера и жертву рядом как единую сцену. Победитель запускает эффект со своей стороны, а проигравший получает воздействие в своём поле/панели.
+
+- caster/effect: жест победителя, projectile, sigil, floor effect, impact overlay;
+- victim-state: отдельный `lose_fractality_victim` или `status_*` для персонажа, который получает эффект;
+- board/effect overlay: ледяной пол, огненная цепь, lightning sweep, soul-drain dissolve.
+
+Пример: Sub-Furro кастует лёд, но поскальзывается противник в своём квадрате. Scorched Paw кастует огненную лапу-цепь, а жертва отдельно получает pulled/burned state.
+
+Каждый персонаж должен иметь coverage как жертва чужих Fractality/effects, а не только свои caster/win ассеты. Минимальный набор victim-state для полного ростера:
+
+| Incoming effect | Required victim-state key | Пример состояния |
+|---|---|---|
+| Scorched Paw / Spear Fractality | `status_pulled` + `status_burned` или `lose_fractality_victim` | персонажа дёргает огненная лапа-цепь, дым/обожжённая реакция |
+| Sub-Furro / Freeze Fractality | `status_frozen` + `lose_fractality_victim` | ледяной пол под жертвой, скольжение/падение |
+| Raithunder / Lightning Fractality | `status_shocked` или `lose_fractality_victim` | шерсть дыбом, lightning stun, маленький smoke puff |
+| Shawmancer / Soul Fractality | `status_soul_drained` или `lose_fractality_victim` | призрачное вытягивание души, сонная/полупрозрачная реакция |
+
+При production pass нового персонажа сначала делай его own-caster set, затем victim-state set против всех уже существующих Fractality effects.
+
 ```text
 assets/sprites/finishers/{character_id}/
   setup.png
@@ -184,6 +203,12 @@ assets/audio/draw_scene/
   happy_meow_left.ogg
   happy_meow_right.ogg
 ```
+
+## Единый Visual Style
+
+Утверждённый стиль персонажей — detailed feline arcade pixel art из текущего Scorched Paw/Sub-Furro reference sheet: полосатые коты, крупные читаемые морды, выразительные лапы, шарф/простой костюм, насыщенные fire/ice/soul/lightning эффекты, `#ff00ff` source background для нарезки.
+
+Не использовать больше старый Sub-Furro hooded/cyber/cute placeholder style как основу для production assets. Для всех новых героев сначала генерировать reference/source sheet в стиле утверждённой пары Scorched Paw/Sub-Furro, затем нарезать runtime strips по `assets/sprites/SPRITE_PIPELINE.md`.
 
 ## Текущий статус
 

@@ -99,6 +99,9 @@ node tools/web_smoke/web_smoke.mjs
 
 - Для концептов, портретов, мокапов и pixel-art reference можно использовать доступный `imagegen` skill.
 - Production sprite workflow описан в `assets/sprites/SPRITE_PIPELINE.md`: генерируй source sheets с фиксированной сеткой, safe area и chroma-key/transparent background; runtime PNG нарезай только по координатам, без ручного crop по видимым пикселям.
+- Утверждённый стиль персонажей — detailed feline arcade pixel art из Scorched Paw/Sub-Furro reference sheet: полосатые коты, крупные читаемые морды и лапы, шарфы/простые костюмы, насыщенные fire/ice эффекты. Не возвращайся к старому hooded/cyber/cute placeholder стилю Sub-Furro.
+- Fractality/finisher assets не должны помещать кастера и жертву рядом в одном кадре. Победитель кастует эффект со своей стороны, а проигравший получает воздействие в своём поле/панели. Генерируй отдельно caster/effect, board overlay и victim-state.
+- Для каждого персонажа обязательно планируй victim-state ассеты на чужие Fractality/effects: например Sub-Furro должен иметь состояния, когда его тянут/обжигают Scorched Paw, бьёт молния Raithunder или высасывает душу Shawmancer. Не ограничивайся только ассетами, где персонаж сам кастует свою способность.
 - Player strips должны оставаться `384x96` (`4×96x96`), small marks `128x32` (`4×32x32`), board claims `512x128` (`4×128x128`), если иной размер заранее не записан в `assets/ASSET_MAP.md`.
 - Перед коммитом sprite asset проверяй размеры, alpha, центрирование, отсутствие обрезанных ног/ушей/хвоста и Godot import nearest/no mipmaps.
 - Для SFX и музыки планируется внешний пайплайн ElevenLabs Sound Effects/Music.
