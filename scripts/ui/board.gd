@@ -13,7 +13,9 @@ const CellScene := preload("res://scenes/game/cell.tscn")
 const MarkViewScript := preload("res://scripts/ui/mark_view.gd")
 const SpriteStripPlayerScript := preload("res://scripts/ui/sprite_strip_player.gd")
 const FROZEN_OVERLAY_STRIP := "res://assets/sprites/effects/sub_zero_frozen_board_v3.png"
+const SPEAR_FEEDBACK_OVERLAY_STRIP := "res://assets/sprites/effects/scorpion_spear_target_board.png"
 const FROZEN_OVERLAY_FPS := 1.4
+const SPEAR_FEEDBACK_FPS := 1.6
 
 var board_idx: int = -1
 var winner_player: int = EMPTY
@@ -31,6 +33,7 @@ var _grid: GridContainer
 var _winner_badge: Label
 var _winner_overlay
 var _frozen_overlay
+var _feedback_overlay
 var _state_outline: Panel
 var _line_overlay_layer: MarginContainer
 var _frozen_pulse_tween: Tween
@@ -158,6 +161,8 @@ func play_access_feedback(kind: String) -> void:
 	_feedback_kind = kind
 	_last_feedback_kind = kind
 	_refresh_style()
+	if kind == "spear":
+		return
 	if not is_inside_tree():
 		return
 	var tween := create_tween()
@@ -180,6 +185,10 @@ func is_fractality_mode_for_test() -> bool:
 
 func get_last_feedback_kind() -> String:
 	return _last_feedback_kind
+
+
+func clear_access_feedback() -> void:
+	_clear_access_feedback()
 
 
 func has_winner_badge() -> bool:
@@ -220,6 +229,11 @@ func has_frozen_overlay_for_test() -> bool:
 func get_frozen_overlay_sprite_path_for_test() -> String:
 	_ensure_layout()
 	return _frozen_overlay.strip_path if _frozen_overlay.visible else ""
+
+
+func has_feedback_overlay_for_test() -> bool:
+	_ensure_layout()
+	return _feedback_overlay.visible
 
 
 func get_cell(cell_idx: int) -> Button:
@@ -285,6 +299,15 @@ func _ensure_layout() -> void:
 	_frozen_overlay.z_index = 6
 	add_child(_frozen_overlay)
 
+	_feedback_overlay = SpriteStripPlayerScript.new()
+	_feedback_overlay.name = "FeedbackOverlay"
+	_feedback_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_feedback_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_feedback_overlay.modulate = Color(1, 1, 1, 0.64)
+	_feedback_overlay.visible = false
+	_feedback_overlay.z_index = 8
+	add_child(_feedback_overlay)
+
 	_state_outline = Panel.new()
 	_state_outline.name = "StateOutline"
 	_state_outline.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -339,6 +362,8 @@ func _gui_input(event: InputEvent) -> void:
 
 func _clear_access_feedback() -> void:
 	_feedback_kind = ""
+	if _feedback_overlay != null:
+		_feedback_overlay.visible = false
 	_refresh_style()
 
 
@@ -368,7 +393,23 @@ func _refresh_style() -> void:
 	if _winner_badge != null:
 		_winner_badge.add_theme_color_override("font_color", _player_color(winner_player))
 	_sync_frozen_overlay()
+	_sync_feedback_overlay()
 	_sync_frozen_pulse()
+
+
+func _sync_feedback_overlay() -> void:
+	if _feedback_overlay == null:
+		return
+	if _feedback_kind == "spear" and not _fractality_mode:
+		var was_hidden: bool = not _feedback_overlay.visible
+		if _feedback_overlay.strip_path != SPEAR_FEEDBACK_OVERLAY_STRIP:
+			_feedback_overlay.load_strip(SPEAR_FEEDBACK_OVERLAY_STRIP, Vector2i(128, 128), 4,
+				SPEAR_FEEDBACK_FPS, true)
+		_feedback_overlay.visible = not _feedback_overlay.strip_path.is_empty()
+		if was_hidden and _feedback_overlay.visible:
+			_feedback_overlay.play_from_start()
+	else:
+		_feedback_overlay.visible = false
 
 
 func _sync_frozen_overlay() -> void:

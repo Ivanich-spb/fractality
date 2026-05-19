@@ -468,12 +468,12 @@ func _refresh_sprite_state() -> void:
 		_set_portrait_texture("")
 		return
 
-	var state_key := _sprite_state_key()
-	var path := str(_last_character.sprite_refs.get(state_key, ""))
-	if _portrait_strip.load_strip(path, Vector2i(96, 96), 4, PLAYER_STRIP_FPS, true):
-		_portrait_texture.visible = false
-		_portrait_label.visible = false
-		return
+	for state_key: String in _sprite_state_candidates():
+		var path := str(_last_character.sprite_refs.get(state_key, ""))
+		if _portrait_strip.load_strip(path, Vector2i(96, 96), 4, PLAYER_STRIP_FPS, true):
+			_portrait_texture.visible = false
+			_portrait_label.visible = false
+			return
 
 	_portrait_strip.clear_strip()
 	_set_portrait_texture(str(_last_character.sprite_refs.get("portrait", "")))
@@ -481,8 +481,12 @@ func _refresh_sprite_state() -> void:
 
 func _sprite_state_key() -> String:
 	if _finisher_role == "winner":
-		return "win_plain"
+		return "win_fractality" if _finisher_kind != "plain" else "win_plain"
 	if _finisher_role == "loser" or (_last_match_ended and not _last_is_winner):
+		if _finisher_kind == "spear":
+			return "status_burned"
+		if _finisher_kind == "freeze":
+			return "status_frozen"
 		return "lose_plain"
 	if _last_match_ended and _last_is_winner:
 		return "win_plain"
@@ -491,6 +495,24 @@ func _sprite_state_key() -> String:
 	if _last_active:
 		return "active_turn"
 	return "idle"
+
+
+func _sprite_state_candidates() -> Array[String]:
+	var primary := _sprite_state_key()
+	var result: Array[String] = []
+	match primary:
+		"win_fractality":
+			result = ["win_fractality", "win_plain", "active_turn", "idle"]
+		"status_burned":
+			result = ["status_burned", "lose_fractality_victim", "hurt", "lose_plain", "idle"]
+		"status_frozen":
+			result = ["status_frozen", "lose_fractality_victim", "hurt", "lose_plain", "idle"]
+		_:
+			if primary != "idle":
+				result = [primary, "idle"]
+			else:
+				result = ["idle"]
+	return result
 
 
 func _play_finisher_motion() -> void:

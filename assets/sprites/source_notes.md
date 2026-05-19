@@ -171,6 +171,93 @@ Public-use note:
   direction and should be replaced only through the fixed-grid workflow in
   `assets/sprites/SPRITE_PIPELINE.md`.
 
+## Scorched Paw win_fractality strip — 2026-05-19
+
+Status: approved runtime strip for the Scorched Paw Fractality caster state.
+
+Source workflow:
+- Tool: built-in `imagegen`, selected by user from the Scorched Paw
+  Fractality caster exploration.
+- Source sheet copied from `/Users/ivanich/Downloads/сае.png` to
+  `assets/sprites/source_sheets/scorpion/scorched_paw_win_fractality_source.png`.
+- Runtime strip assembled as `assets/sprites/characters/scorpion/win_fractality.png`
+  with fixed four-frame output `384x96`, magenta/guide background removed, and
+  common union crop/scale so the frames keep one baseline.
+
+Reference prompt summary:
+- Original chunky/cute feline arcade fighter, orange tabby fire dojo cat,
+  flaming yarn-chain emerging from the casting paw, flaming paw-hook at the
+  true end of the chain.
+- Avoid direct Mortal Kombat references, copied costumes, logos, text,
+  watermarks, gore, and metal hook/blade shapes.
+
+Public-use note:
+- This strip is an MVP runtime asset. If it is regenerated, keep the same
+  four-frame contract and do not crop per-frame bounding boxes.
+
+## Scorched Paw production asset pass — 2026-05-19
+
+Status: first approved runtime batch for Scorched Paw in the chunky/cute
+arcade-cat direction.
+
+Runtime assets:
+- `assets/sprites/characters/scorpion/idle.png`
+- `assets/sprites/characters/scorpion/active_turn.png`
+- `assets/sprites/characters/scorpion/ability_start.png`
+- `assets/sprites/characters/scorpion/win_fractality.png`
+- `assets/sprites/marks/scorpion/mark_cell.png`
+- `assets/sprites/marks/scorpion/mark_cell_pop.png`
+- `assets/sprites/marks/scorpion/mark_board_claim.png`
+- `assets/sprites/marks/scorpion/mark_fractality_trace.png`
+- `assets/sprites/effects/scorpion_spear_target_board.png`
+- `assets/sprites/effects/scorpion_spear_after_trace.png`
+- `assets/sprites/finishers/scorpion/setup.png`
+- `assets/sprites/finishers/scorpion/impact.png`
+- `assets/sprites/finishers/scorpion/aftermath.png`
+- `assets/sprites/finishers/scorpion/setup_strip.png`
+- `assets/sprites/finishers/scorpion/impact_strip.png`
+- `assets/sprites/finishers/scorpion/aftermath_strip.png`
+
+Source sheets:
+- `assets/sprites/source_sheets/scorpion/scorched_paw_idle_source.png`
+- `assets/sprites/source_sheets/scorpion/scorched_paw_active_turn_source.png`
+- `assets/sprites/source_sheets/scorpion/scorched_paw_ability_start_source.png`
+- `assets/sprites/source_sheets/scorpion/scorched_paw_mark_cell_source.png`
+- `assets/sprites/source_sheets/scorpion/scorched_paw_mark_board_claim_source.png`
+- `assets/sprites/source_sheets/scorpion/scorched_paw_spear_effects_source.png`
+- `assets/sprites/source_sheets/scorpion/scorched_paw_finisher_effects_source.png`
+
+Production notes:
+- Player strips were assembled to `384x96`; marks to `128x32` and `512x128`;
+  board/finisher effects to four-frame `512x128` strips.
+- Static `finisher_setup/impact/aftermath` images are derived from the same
+  effect source sheet because the current `FinisherScene` stage uses one
+  texture; the strips are kept for the future animated finisher pass.
+- The approved Spear field visual is a rounded-square ember yarn-chain reticle
+  with no paw icons, no center emblem, and no metal hook/blade language.
+
+Public-use note:
+- Assets are original generated MVP runtime art for Scorched Paw. They preserve
+  ability/color/vibe homage only and avoid copied fighter costumes, slogans,
+  logos, gore, or exact third-party silhouettes.
+
+## Sub-Furro burned victim state — 2026-05-19
+
+Status: first victim-state strip for receiving Scorched Paw's Hook Yarn Inferno.
+
+Runtime asset:
+- `assets/sprites/characters/sub_zero/status_burned.png`
+
+Source sheet:
+- `assets/sprites/source_sheets/sub_zero/sub_furro_status_burned_source.png`
+
+Production notes:
+- This is a victim reaction in Sub-Furro's own panel, not a two-character
+  interaction scene. The caster is not shown.
+- Runtime code now falls back from finisher-specific victim states to
+  `lose_plain` when a target character does not yet have a matching status
+  asset.
+
 ## Startup splash branding — 2026-05-16
 
 Status: MVP runtime branding placeholders for internal testing and restricted itch.io drafts.

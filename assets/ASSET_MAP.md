@@ -189,14 +189,16 @@ assets/audio/draw_scene/
 
 | Asset | Status |
 |---|---|
-| `scorpion.sprite_refs["portrait"]` | готов MVP placeholder |
+| `scorpion.sprite_refs["portrait"]` | готов MVP placeholder; Scorched Paw production `idle`/`active_turn`/`ability_start`/`win_fractality` подключены |
 | `sub_zero.sprite_refs["portrait"]` | подключён Sub-Furro Cute Frost Ninja v2 portrait |
 | `raiden` / `shang_tsung` | добавлены MVP 4-frame player/mark strips; portrait пока fallback |
 | `idle` / `active_turn` / `ability_start` / `win_plain` / `lose_plain` | Sub-Furro v3 grid-sliced strips подключены; остальные персонажи пока MVP strips |
 | `thinking` / `ability_success` / `draw` | Sub-Furro v3 grid-sliced strips подготовлены и прописаны в refs |
-| `mark_cell` / `mark_board_claim` | Sub-Furro v3 centered O marks подключены; остальные персонажи пока MVP strips; code-driven fallback сохранён |
-| `mark_cell_pop` / `mark_fractality_trace` | Sub-Furro v3 centered O variants подготовлены для UI pass |
-| `finisher_*` | Sub-Furro v2 static fallbacks подключены; layered finisher strips подготовлены для будущей сцены |
+| `mark_cell` / `mark_board_claim` | Sub-Furro v3 centered O marks и Scorched Paw ember X marks подключены; остальные персонажи пока MVP strips |
+| `mark_cell_pop` / `mark_fractality_trace` | Sub-Furro v3 O variants и Scorched Paw static ember X variants подключены |
+| `finisher_*` | Sub-Furro v2 static fallbacks и Scorched Paw Hook Yarn Inferno static/strip effects подключены; animated finisher stage остаётся будущим pass |
+| `assets/sprites/effects/scorpion_spear_target_board.png` | Scorched Paw Spear target-board rounded-chain overlay подключён как board feedback |
+| `assets/sprites/characters/sub_zero/status_burned.png` | Sub-Furro victim-state для Scorched Paw Fractality подключён |
 | startup branding | cat emblem and wordmark подключены к `StartupSplash` |
 | startup/announcer audio | `splash_intro` and Fractality announcer refs подключены |
 | audio | `AudioManager` foundation и ElevenLabs wrapper готовы, runtime `.ogg` подключаются постепенно |

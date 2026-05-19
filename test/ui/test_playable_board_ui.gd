@@ -814,6 +814,15 @@ func test_game_screen_ability_mode_targets_board_without_making_move() -> void:
 	assert_eq(screen.hud.get_status_text(), "Spear set board 5")
 	assert_eq(screen.hud.get_ability_status_text(), "Spear set board 5")
 	assert_eq(screen.meta_board.get_board(4).get_last_feedback_kind(), "spear")
+	assert_true(screen.meta_board.get_board(4).has_feedback_overlay_for_test(),
+		"Spear target overlay остаётся видимым после выбора цели")
+	await wait_seconds(0.55)
+	assert_true(screen.meta_board.get_board(4).has_feedback_overlay_for_test(),
+		"Spear target overlay не должен быть короткой вспышкой")
+
+	assert_true(screen.handle_cell_selected(0, 0), "После выбора Spear игрок делает обычный ход")
+	assert_false(screen.meta_board.get_board(4).has_feedback_overlay_for_test(),
+		"Spear target overlay очищается после обычного хода")
 
 
 func test_game_screen_lightning_ability_clears_selected_global_row() -> void:

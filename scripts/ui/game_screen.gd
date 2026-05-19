@@ -137,6 +137,11 @@ func handle_cell_selected(board_idx: int, cell_idx: int) -> bool:
 	var accepted: bool = game_state.make_move(board_idx, cell_idx)
 	if accepted:
 		_clear_sticky_hint()
+		if meta_board != null:
+			for board: PanelContainer in meta_board.boards:
+				board.clear_access_feedback()
+			if game_state.game_active and game_state.active_board != BoardLogic.FREE_CHOICE:
+				meta_board.get_board(game_state.active_board).play_access_feedback("active")
 		_queue_ai_turn_if_needed()
 	return accepted
 

@@ -45,7 +45,7 @@ sprite_refs = {
 "mark_fractality_trace": "res://assets/sprites/marks/sub_zero/mark_fractality_trace_v3.png",
 "place_mark": "",
 "portrait": "res://assets/sprites/portraits/sub_furro_portrait_v2.png",
-"status_burned": "",
+"status_burned": "res://assets/sprites/characters/sub_zero/status_burned.png",
 "status_frozen": "",
 "status_pulled": "",
 "thinking": "res://assets/sprites/characters/sub_zero/thinking_v3.png",

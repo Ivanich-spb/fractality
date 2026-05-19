@@ -41,14 +41,14 @@ sprite_refs = {
 "lose_plain": "res://assets/sprites/characters/scorpion/lose_plain.png",
 "mark_board_claim": "res://assets/sprites/marks/scorpion/mark_board_claim.png",
 "mark_cell": "res://assets/sprites/marks/scorpion/mark_cell.png",
-"mark_cell_pop": "",
-"mark_fractality_trace": "",
+"mark_cell_pop": "res://assets/sprites/marks/scorpion/mark_cell_pop.png",
+"mark_fractality_trace": "res://assets/sprites/marks/scorpion/mark_fractality_trace.png",
 "place_mark": "",
 "portrait": "res://assets/sprites/portraits/ember_cat_portrait.png",
 "status_burned": "",
 "status_frozen": "",
 "status_pulled": "",
 "thinking": "",
-"win_fractality": "",
+"win_fractality": "res://assets/sprites/characters/scorpion/win_fractality.png",
 "win_plain": "res://assets/sprites/characters/scorpion/win_plain.png"
 }
