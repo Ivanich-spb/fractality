@@ -97,6 +97,15 @@ static func build(owner: Control) -> Dictionary:
 	result_overlay.menu_requested.connect(Callable(owner, "_on_menu_requested"))
 	owner.add_child(result_overlay)
 
+	var transition_dip := ColorRect.new()
+	transition_dip.name = "TransitionDip"
+	transition_dip.color = Color(0.0, 0.0, 0.0, 0.0)
+	transition_dip.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	transition_dip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	transition_dip.z_index = 1000
+	transition_dip.visible = false
+	owner.add_child(transition_dip)
+
 	return {
 		"meta_board": meta_board,
 		"hud": hud,
@@ -106,6 +115,7 @@ static func build(owner: Control) -> Dictionary:
 		"draw_scene": draw_scene,
 		"center_banner": center_banner,
 		"result_overlay": result_overlay,
+		"transition_dip": transition_dip,
 	}
 
 

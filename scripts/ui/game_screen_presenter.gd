@@ -6,7 +6,7 @@ extends RefCounted
 
 static func refresh(screen) -> void:
 	if screen.is_fractality_active():
-		screen.meta_board.refresh_fractality_challenge(screen.fractality_flow.targets,
+		screen.meta_board.refresh_fractality_challenge(screen.fractality_flow.revealed_targets(),
 			screen.fractality_flow.clicked, screen._fractality_winner,
 			screen.game_state.get_character_for_player(screen._fractality_winner))
 	else:
@@ -73,9 +73,16 @@ static func refresh_player_panels(screen) -> void:
 
 
 static func show_fractality_hint(screen) -> void:
-	var key := "UI_FRACTALITY_AI_TIMER" if screen.fractality_flow.is_ai_auto() else "UI_FRACTALITY_FINISH_TIMER"
+	var flow = screen.fractality_flow
+	var key: String
+	if flow.is_ai_auto():
+		key = "UI_FRACTALITY_AI_TIMER"
+	elif flow.remaining <= 3.0:
+		key = "UI_FRACTALITY_FINISH_TIMER_URGENT"
+	else:
+		key = "UI_FRACTALITY_FINISH_TIMER"
 	screen.hud.show_hint(key, {
-		"time": "%.1f" % screen.fractality_flow.remaining,
+		"time": "%.1f" % flow.remaining,
 	})
 
 

@@ -3,6 +3,7 @@ extends Node
 
 signal started()
 signal target_marked(point: Vector2i)
+signal target_missed(point: Vector2i)
 signal timer_changed(remaining: float)
 signal finished(success: bool, reason_key: String)
 
@@ -10,6 +11,10 @@ const CONTROL_HUMAN := "human"
 const CONTROL_AI_AUTO := "ai_auto"
 const TIME_LIMIT := 10.0
 const TARGET_COUNT := 8
+## Штраф времени за неверный клик — промах не убивает мгновенно.
+const MISS_PENALTY := 2.0
+## Шаг постепенного появления подсвеченных клеток (визуальный stagger).
+const REVEAL_INTERVAL := 0.07
 
 var ai_click_delay: float = 0.3
 
@@ -18,12 +23,15 @@ var control_mode: String = CONTROL_HUMAN
 var targets: Array[Vector2i] = []
 var clicked: Array[Vector2i] = []
 var remaining: float = TIME_LIMIT
+var misses: int = 0
 
 var _active: bool = false
 var _started_msec: int = 0
 var _timer: Timer
 var _run_id: int = 0
 var _forced_ai_result: int = -1
+var _penalty_seconds: float = 0.0
+var _revealed_count: int = 0
 
 
 func start(new_winner: int, new_control_mode: String, difficulty: int) -> void:
@@ -52,10 +60,18 @@ func cancel() -> void:
 	targets.clear()
 	clicked.clear()
 	remaining = TIME_LIMIT
+	misses = 0
+	_penalty_seconds = 0.0
+	_revealed_count = 0
 
 
 func is_active() -> bool:
 	return _active
+
+
+## Клетки, уже показанные игроку (постепенный stagger-вывод).
+func revealed_targets() -> Array[Vector2i]:
+	return targets.slice(0, _revealed_count)
 
 
 func handle_cell_selected(board_idx: int, cell_idx: int) -> bool:
@@ -93,7 +109,7 @@ func get_clicked_for_test() -> Array[Vector2i]:
 
 func _accept_target(point: Vector2i) -> bool:
 	if not targets.has(point) or clicked.has(point):
-		_finish(false, "UI_FRACTALITY_WRONG")
+		_register_miss(point)
 		return false
 
 	clicked.append(point)
@@ -103,6 +119,25 @@ func _accept_target(point: Vector2i) -> bool:
 	else:
 		timer_changed.emit(remaining)
 	return true
+
+
+## Неверный клик не завершает Fractality мгновенно: списываем время и продолжаем.
+func _register_miss(point: Vector2i) -> void:
+	if not _active:
+		return
+	misses += 1
+	_penalty_seconds += MISS_PENALTY
+	target_missed.emit(point)
+	_recompute_remaining()
+	if remaining <= 0.0:
+		_finish(false, "UI_FRACTALITY_TIMEOUT")
+	else:
+		timer_changed.emit(remaining)
+
+
+func _recompute_remaining() -> void:
+	var elapsed := float(Time.get_ticks_msec() - _started_msec) / 1000.0
+	remaining = max(0.0, TIME_LIMIT - elapsed - _penalty_seconds)
 
 
 func _finish(success: bool, reason_key: String) -> void:
@@ -140,7 +175,8 @@ func _on_timer_tick() -> void:
 		_stop_timer()
 		return
 	var elapsed := float(Time.get_ticks_msec() - _started_msec) / 1000.0
-	remaining = max(0.0, TIME_LIMIT - elapsed)
+	_revealed_count = min(targets.size(), int(elapsed / REVEAL_INTERVAL) + 1)
+	remaining = max(0.0, TIME_LIMIT - elapsed - _penalty_seconds)
 	timer_changed.emit(remaining)
 	if remaining <= 0.0:
 		_finish(false, "UI_FRACTALITY_TIMEOUT")

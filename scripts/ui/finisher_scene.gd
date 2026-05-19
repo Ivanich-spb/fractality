@@ -8,7 +8,11 @@ signal finished()
 
 const PAYOFF_FREEZE := "freeze"
 const PAYOFF_SPEAR := "spear"
-const DEFAULT_DURATION := 1.2
+## Трёхфазный payoff: замах → удар → реакция жертвы.
+const PHASE_WINDUP := 0.9
+const PHASE_IMPACT := 0.55
+const PHASE_AFTERMATH := 2.25
+const DEFAULT_DURATION := PHASE_WINDUP + PHASE_IMPACT + PHASE_AFTERMATH
 
 var _title_label: Label
 var _status_label: Label
@@ -46,11 +50,15 @@ func play_finisher(winner_character, loser_character, loser_side: String) -> voi
 	visible = true
 	_refresh_texts()
 	_refresh_style()
-	_play_placeholder_motion()
+	_play_finisher_sequence()
 
 	if is_inside_tree():
 		var timer := get_tree().create_timer(DEFAULT_DURATION)
 		timer.timeout.connect(_on_timer_timeout)
+
+
+func get_total_duration() -> float:
+	return DEFAULT_DURATION
 
 
 func hide_finisher() -> void:
@@ -289,26 +297,58 @@ func _refresh_style() -> void:
 	_stage_panel.add_theme_stylebox_override("panel", stage_style)
 
 
-func _play_placeholder_motion() -> void:
+## Трёхфазная payoff-анимация. Даже на placeholder-панелях замах→удар→реакция
+## читается как полноценная расправа, а не мгновенный «моргнул-пропустил».
+func _play_finisher_sequence() -> void:
 	if not is_inside_tree():
 		return
-	_effect_label.scale = Vector2.ONE
-	_stage_panel.position = Vector2.ZERO
-	_loser_panel.rotation = 0.0
 	_winner_panel.scale = Vector2.ONE
+	_winner_panel.rotation = 0.0
+	_winner_panel.pivot_offset = _winner_panel.size * 0.5
+	_loser_panel.scale = Vector2.ONE
+	_loser_panel.rotation = 0.0
+	_loser_panel.position = Vector2.ZERO
+	_loser_panel.pivot_offset = _loser_panel.size * 0.5
+	_stage_panel.position = Vector2.ZERO
+	_effect_label.scale = Vector2(0.5, 0.5)
+
 	var tween := create_tween()
+
+	# Фаза 1 — замах: победитель наклоняется, эффект разгорается.
+	tween.tween_property(_winner_panel, "scale", Vector2(1.07, 1.07), PHASE_WINDUP * 0.7) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(_effect_label, "scale", Vector2(0.95, 0.95), PHASE_WINDUP * 0.7) \
+		.set_trans(Tween.TRANS_SINE)
+	tween.tween_interval(PHASE_WINDUP * 0.3)
+
+	# Фаза 2 — удар: резкий пик и тряска сцены.
 	if _payoff_kind == PAYOFF_FREEZE:
-		_loser_panel.pivot_offset = _loser_panel.size * 0.5
-		tween.tween_property(_loser_panel, "rotation", deg_to_rad(-4.0), 0.10)
-		tween.tween_property(_loser_panel, "rotation", deg_to_rad(6.0), 0.12)
-		tween.tween_property(_loser_panel, "rotation", deg_to_rad(-6.0), 0.12)
-		tween.tween_property(_loser_panel, "rotation", 0.0, 0.16)
+		tween.tween_property(_effect_label, "scale", Vector2(1.45, 1.45), PHASE_IMPACT * 0.4) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	else:
-		_winner_panel.pivot_offset = _winner_panel.size * 0.5
-		tween.tween_property(_winner_panel, "scale", Vector2(1.08, 1.08), 0.12)
-		tween.tween_property(_winner_panel, "scale", Vector2.ONE, 0.16)
-		tween.parallel().tween_property(_effect_label, "scale", Vector2(1.16, 1.16), 0.12)
-		tween.tween_property(_effect_label, "scale", Vector2.ONE, 0.16)
+		tween.tween_property(_winner_panel, "scale", Vector2(1.22, 1.22), PHASE_IMPACT * 0.4) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tween.parallel().tween_property(_effect_label, "scale", Vector2(1.4, 1.4), PHASE_IMPACT * 0.4)
+	tween.parallel().tween_property(_stage_panel, "position", Vector2(7.0, 0.0), PHASE_IMPACT * 0.2)
+	tween.tween_property(_stage_panel, "position", Vector2.ZERO, PHASE_IMPACT * 0.4) \
+		.set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(_effect_label, "scale", Vector2(1.1, 1.1), PHASE_IMPACT * 0.4)
+
+	# Фаза 3 — реакция жертвы: каток/рывок и оседание.
+	if _payoff_kind == PAYOFF_FREEZE:
+		tween.tween_property(_loser_panel, "rotation", deg_to_rad(-8.0), PHASE_AFTERMATH * 0.16)
+		tween.tween_property(_loser_panel, "rotation", deg_to_rad(24.0), PHASE_AFTERMATH * 0.34) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+		tween.parallel().tween_property(_loser_panel, "position", Vector2(0.0, 20.0), PHASE_AFTERMATH * 0.34)
+		tween.tween_property(_loser_panel, "rotation", deg_to_rad(18.0), PHASE_AFTERMATH * 0.2) \
+			.set_trans(Tween.TRANS_SINE)
+	else:
+		tween.tween_property(_loser_panel, "position", Vector2(-30.0, 0.0), PHASE_AFTERMATH * 0.22) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tween.parallel().tween_property(_loser_panel, "rotation", deg_to_rad(16.0), PHASE_AFTERMATH * 0.22)
+		tween.parallel().tween_property(_winner_panel, "scale", Vector2.ONE, PHASE_AFTERMATH * 0.22)
+		tween.tween_property(_loser_panel, "position", Vector2(-22.0, 6.0), PHASE_AFTERMATH * 0.3) \
+			.set_trans(Tween.TRANS_SINE)
 
 
 func _on_timer_timeout() -> void:

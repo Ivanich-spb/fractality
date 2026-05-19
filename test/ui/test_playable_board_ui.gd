@@ -704,6 +704,7 @@ func test_game_screen_result_overlay_restart_starts_clean_match() -> void:
 	var screen: Control = GameScreen.new()
 	_track_child(screen)
 	await wait_process_frames(1)
+	screen.win_beat_delay = 0.0
 	screen._on_game_won(PLAYER1)
 	screen.finish_fractality_timeout_for_test()
 	assert_true(screen.is_result_overlay_visible_for_test(), "Перед restart result overlay видим")
@@ -1035,6 +1036,7 @@ func test_game_screen_result_hint_and_locale_switch() -> void:
 	_track_child(screen)
 	await wait_process_frames(1)
 
+	screen.win_beat_delay = 0.0
 	screen.enter_ability_targeting()
 	screen._on_game_won(PLAYER1)
 
@@ -1056,6 +1058,7 @@ func test_game_screen_result_hint_and_locale_switch() -> void:
 func test_game_screen_fractality_success_clicks_all_random_targets() -> void:
 	var screen: Control = GameScreen.new()
 	screen.finisher_result_delay = 0.01
+	screen.win_beat_delay = 0.0
 	_track_child(screen)
 	await wait_process_frames(1)
 
@@ -1092,29 +1095,27 @@ func test_game_screen_fractality_success_clicks_all_random_targets() -> void:
 		"После finisher виден крупный result overlay с Restart/Menu")
 
 
-func test_game_screen_fractality_wrong_cell_keeps_match_winner() -> void:
+func test_game_screen_fractality_wrong_cell_is_a_miss_not_instant_loss() -> void:
 	var screen: Control = GameScreen.new()
 	_track_child(screen)
 	await wait_process_frames(1)
 
+	screen.win_beat_delay = 0.0
 	screen._on_game_won(PLAYER1)
 	var targets: Array = screen.get_fractality_targets_for_test()
 	var wrong: Vector2i = _first_non_fractality_target(targets)
 	var accepted: bool = screen.handle_fractality_cell_selected(wrong.x, wrong.y)
 
 	assert_false(accepted, "Неверная клетка не засчитывается")
-	assert_false(screen.is_fractality_active(), "Ошибка завершает Fractality")
-	assert_false(screen.is_finisher_playing(), "Ошибка не запускает payoff-сценку")
-	assert_false(screen.finisher_scene.is_playing(), "FinisherScene остаётся скрыта при ошибке")
-	assert_eq(screen.game_state.game_won_by, PLAYER1, "Ошибка не меняет итог партии")
-	assert_eq(screen.hud.get_status_text(), "Scorched Paw wins!")
-	assert_true(screen.is_result_overlay_visible_for_test(),
-		"После ошибки Fractality виден крупный result overlay")
-	assert_eq(_audio_manager().last_key, "voice_win_plain",
-		"Ошибка Fractality запрашивает plain win voice")
-	assert_false(screen.player2_panel.is_fractality_victim(),
-		"Ошибка даёт обычную грустную реакцию, не finisher")
-	assert_eq(screen.player2_panel.get_finisher_state_text(), "Sad wash")
+	assert_true(screen.is_fractality_active(),
+		"Промах больше не завершает Fractality мгновенно — челлендж продолжается")
+	assert_eq(screen.fractality_flow.misses, 1, "Промах засчитан как miss")
+	assert_lt(screen.fractality_flow.remaining, 10.0,
+		"Промах списывает время вместо мгновенного провала")
+	assert_false(screen.is_finisher_playing(), "Промах не запускает payoff-сценку")
+	assert_false(screen.is_result_overlay_visible_for_test(),
+		"Промах не показывает result overlay")
+	assert_eq(screen.game_state.game_won_by, PLAYER1, "Промах не меняет итог партии")
 
 
 func test_game_screen_fractality_timeout_finishes_match() -> void:
@@ -1122,6 +1123,7 @@ func test_game_screen_fractality_timeout_finishes_match() -> void:
 	_track_child(screen)
 	await wait_process_frames(1)
 
+	screen.win_beat_delay = 0.0
 	screen._on_game_won(PLAYER1)
 	screen.finish_fractality_timeout_for_test()
 
@@ -1139,6 +1141,7 @@ func test_game_screen_restart_cancels_fractality() -> void:
 	_track_child(screen)
 	await wait_process_frames(1)
 
+	screen.win_beat_delay = 0.0
 	screen._on_game_won(PLAYER1)
 	screen.restart_game()
 
@@ -1157,6 +1160,7 @@ func test_game_screen_restart_ignores_stale_finisher_finished() -> void:
 	_track_child(screen)
 	await wait_process_frames(1)
 
+	screen.win_beat_delay = 0.0
 	screen._on_game_won(PLAYER1)
 	for target: Vector2i in screen.get_fractality_targets_for_test():
 		screen.handle_fractality_cell_selected(target.x, target.y)
@@ -1177,6 +1181,7 @@ func test_game_screen_pve_ai_win_auto_runs_fractality_success() -> void:
 	screen.initial_mode = GameState.Mode.PVE
 	screen.ai_fractality_click_delay = 0.01
 	screen.finisher_result_delay = 0.01
+	screen.win_beat_delay = 0.0
 	_track_child(screen)
 	await wait_process_frames(1)
 	screen.set_ai_fractality_forced_result_for_test(true)
@@ -1209,6 +1214,7 @@ func test_game_screen_pve_ai_win_auto_fractality_fail_shows_plain_win() -> void:
 	var screen: Control = GameScreen.new()
 	screen.initial_mode = GameState.Mode.PVE
 	screen.ai_fractality_click_delay = 0.05
+	screen.win_beat_delay = 0.0
 	_track_child(screen)
 	await wait_process_frames(1)
 	screen.set_ai_fractality_forced_result_for_test(false)
@@ -1260,6 +1266,7 @@ func test_game_screen_locale_switch_updates_finisher_and_draw_text() -> void:
 	_track_child(screen)
 	await wait_process_frames(1)
 
+	screen.win_beat_delay = 0.0
 	screen._on_game_won(PLAYER1)
 	for target: Vector2i in screen.get_fractality_targets_for_test():
 		screen.handle_fractality_cell_selected(target.x, target.y)
@@ -1319,6 +1326,7 @@ func test_fractality_success_requests_winner_voice() -> void:
 	)
 	var screen: Control = GameScreen.new()
 	screen.finisher_result_delay = 0.01
+	screen.win_beat_delay = 0.0
 	_track_child(screen)
 	await wait_process_frames(1)
 
@@ -1330,6 +1338,36 @@ func test_fractality_success_requests_winner_voice() -> void:
 
 	assert_has(audio_events, ["character", "voice_fractality",
 		"res://assets/audio/announcer/scorpion_wins_fractality.ogg"])
+
+
+func test_game_screen_win_beat_precedes_fractality() -> void:
+	var screen: Control = GameScreen.new()
+	screen.win_beat_delay = 0.08
+	_track_child(screen)
+	await wait_process_frames(1)
+
+	screen._on_game_won(PLAYER1)
+
+	assert_false(screen.is_fractality_active(),
+		"Win-beat проигрывается до запуска Fractality-челленджа")
+	assert_true(screen.is_center_banner_visible_for_test(),
+		"Win-beat показывает баннер победы")
+	assert_eq(_audio_manager().last_scope, "announcer",
+		"Win-beat запускает голос-аннонсер")
+
+	await wait_seconds(0.22)
+
+	assert_true(screen.is_fractality_active(),
+		"После win-beat запускается Fractality-челлендж")
+
+
+func test_finisher_scene_runs_extended_payoff() -> void:
+	var scene: Control = FinisherScene.new()
+	_track_child(scene)
+	await wait_process_frames(1)
+
+	assert_gt(scene.get_total_duration(), 3.0,
+		"Finisher payoff длится несколько секунд, а не мгновение")
 
 
 func test_main_menu_starts_pvp_game_screen() -> void:

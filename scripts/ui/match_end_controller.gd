@@ -7,6 +7,7 @@ const Presenter := preload("res://scripts/ui/game_screen_presenter.gd")
 
 
 static func start_finisher_payoff(screen) -> void:
+	screen._play_dip()
 	var winner: int = screen.game_state.game_won_by
 	var loser: int = BoardLogic.PLAYER2 if winner == BoardLogic.PLAYER1 else BoardLogic.PLAYER1
 	var winner_character = screen.game_state.get_character_for_player(winner)
@@ -62,11 +63,13 @@ static func apply_fractality_outcome(screen, success: bool) -> void:
 		screen._audio.play_character(screen, winner_character, "voice_win_plain")
 	if screen.finisher_scene != null:
 		screen.finisher_scene.hide_finisher()
+	screen._play_dip()
 	screen._show_result_overlay()
 	screen._fractality_winner = BoardLogic.EMPTY
 
 
 static func handle_draw(screen) -> void:
+	screen._play_dip()
 	screen.ability_targeting = false
 	screen._clear_sticky_hint()
 	screen._ui_state = "match_ended"

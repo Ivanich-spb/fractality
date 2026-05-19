@@ -16,6 +16,7 @@ const GameScreenFeedbackScript := preload("res://scripts/ui/game_screen_feedback
 
 const UI_STATE_NORMAL := "normal"
 const UI_STATE_ABILITY_TARGETING := "ability_targeting"
+const UI_STATE_WIN_BEAT := "win_beat"
 const UI_STATE_FRACTALITY_FINISHER := "fractality_finisher"
 const UI_STATE_FINISHER_PLAYING := "finisher_playing"
 const UI_STATE_MATCH_ENDED := "match_ended"
@@ -33,6 +34,7 @@ var finisher_scene: PanelContainer
 var draw_scene: PanelContainer
 var result_overlay
 var center_banner
+var transition_dip: ColorRect
 var fractality_flow
 var ai_turn_controller
 var onboarding
@@ -42,7 +44,9 @@ var ai_difficulty: int = AIPlayerScript.Difficulty.MEDIUM
 var player1_character = null
 var player2_character = null
 var ai_fractality_click_delay: float = 0.3
-var finisher_result_delay: float = 5.0
+## Пауза «момент победы» перед запуском Fractality-челленджа.
+var win_beat_delay: float = 2.0
+var finisher_result_delay: float = 0.8
 var draw_result_delay: float = 5.0
 var ai_thinking: bool = false
 var _sticky_hint_key: String = ""
@@ -224,11 +228,13 @@ func _ensure_layout() -> void:
 	draw_scene = nodes["draw_scene"]
 	center_banner = nodes["center_banner"]
 	result_overlay = nodes["result_overlay"]
+	transition_dip = nodes["transition_dip"]
 
 	fractality_flow = FractalityFlowScript.new()
 	fractality_flow.ai_click_delay = ai_fractality_click_delay
 	fractality_flow.started.connect(_on_fractality_started)
 	fractality_flow.target_marked.connect(_on_fractality_target_marked)
+	fractality_flow.target_missed.connect(_on_fractality_target_missed)
 	fractality_flow.timer_changed.connect(_on_fractality_timer_changed)
 	fractality_flow.finished.connect(_on_fractality_finished)
 	add_child(fractality_flow)
@@ -304,6 +310,7 @@ func _finish_finisher_for_test_deferred() -> void:
 func _start_fractality(winner: int) -> void:
 	_fractality_winner = winner
 	_hide_result_overlay()
+	_play_dip()
 	var control_mode := FractalityFlowScript.CONTROL_AI_AUTO \
 		if game_state.mode == GameStateScript.Mode.PVE and winner == BoardLogic.PLAYER2 \
 		else FractalityFlowScript.CONTROL_HUMAN
@@ -313,6 +320,7 @@ func _start_fractality(winner: int) -> void:
 
 func _on_fractality_started() -> void:
 	_ui_state = UI_STATE_FRACTALITY_FINISHER
+	_hide_center_banner()
 	_refresh_ui()
 	GameScreenPresenterScript.show_fractality_hint(self)
 	_audio.play_ui(self, "fractality_prompt")
@@ -324,8 +332,29 @@ func _on_fractality_target_marked(point: Vector2i) -> void:
 	meta_board.get_board(point.x).get_cell(point.y).play_mark_feedback()
 
 
+## Промах: тряска мета-доски + звук, без мгновенного провала челленджа.
+func _on_fractality_target_missed(_point: Vector2i) -> void:
+	_audio.play_ui(self, "invalid")
+	_play_fractality_miss_feedback()
+	if is_fractality_active():
+		GameScreenPresenterScript.show_fractality_hint(self)
+
+
+func _play_fractality_miss_feedback() -> void:
+	if meta_board == null or not is_inside_tree():
+		return
+	meta_board.pivot_offset = meta_board.size * 0.5
+	var tween := create_tween()
+	tween.tween_property(meta_board, "rotation", deg_to_rad(2.6), 0.05)
+	tween.tween_property(meta_board, "rotation", deg_to_rad(-2.6), 0.07)
+	tween.tween_property(meta_board, "rotation", 0.0, 0.06)
+
+
 func _on_fractality_timer_changed(_remaining: float) -> void:
 	if is_fractality_active():
+		meta_board.refresh_fractality_challenge(
+			fractality_flow.revealed_targets(), fractality_flow.clicked,
+			_fractality_winner, game_state.get_character_for_player(_fractality_winner))
 		GameScreenPresenterScript.show_fractality_hint(self)
 
 
@@ -494,7 +523,47 @@ func _on_game_won(player: int) -> void:
 	_clear_sticky_hint()
 	game_state.game_active = false
 	game_state.game_won_by = player
+	_fractality_winner = player
+	_ui_state = UI_STATE_WIN_BEAT
+	_refresh_ui()
+	_play_win_beat(player)
+	if win_beat_delay <= 0.0:
+		_start_fractality(player)
+	else:
+		call_deferred("_start_fractality_after_win_beat", _match_run_id, player)
+
+
+## «Момент победы»: до Fractality игрок успевает осознать выигрыш.
+func _play_win_beat(player: int) -> void:
+	var winner_character = game_state.get_character_for_player(player)
+	_show_center_banner("UI_WIN_BEAT", {
+		"name": _character_display_name(winner_character),
+	}, maxf(win_beat_delay, 0.1))
+	_audio.play_announcer(self, "fractality_title")
+
+
+func _start_fractality_after_win_beat(run_id: int, player: int) -> void:
+	if not is_inside_tree():
+		return
+	await get_tree().create_timer(maxf(win_beat_delay, 0.0)).timeout
+	if _match_run_id != run_id or _ui_state != UI_STATE_WIN_BEAT:
+		return
 	_start_fractality(player)
+
+
+## Короткое затемнение-«дип», смягчающее склейку между фазами матча.
+func _play_dip() -> void:
+	if transition_dip == null or not is_inside_tree():
+		return
+	transition_dip.visible = true
+	transition_dip.color = Color(0.0, 0.0, 0.0, 0.0)
+	var tween := create_tween()
+	tween.tween_property(transition_dip, "color:a", 0.82, 0.16)
+	tween.tween_property(transition_dip, "color:a", 0.0, 0.26)
+	tween.tween_callback(func() -> void:
+		if transition_dip != null:
+			transition_dip.visible = false
+	)
 
 
 func _on_game_draw() -> void:
