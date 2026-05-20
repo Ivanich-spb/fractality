@@ -60,6 +60,24 @@ assets/
 | `finisher_victim_loop` | цикл жертвы | victim state |
 | `finisher_aftermath` | aftermath после impact | result state |
 
+## Character Production Readiness
+
+Персонаж нельзя считать готовым для публичного visual pass, если заполнены только idle/marks. Готовность проверяется группами:
+
+| Production group | Required keys / files |
+|---|---|
+| Identity | `portrait`, menu/select preview, palette/reference source |
+| Player panel states | `idle`, `active_turn`, `thinking`, `place_mark`, `ability_start`, `ability_success`, `win_plain`, `win_fractality`, `lose_plain`, `draw`, `hurt` |
+| Marks | `mark_cell`, `mark_cell_pop`, `mark_board_claim`, `mark_fractality_trace` |
+| Ability visuals | overlay/effect суперспособности, related `status_*` if applicable |
+| Finisher phases | `finisher_setup`, `finisher_impact`, `finisher_aftermath`, optional `finisher_victim_loop` |
+| Victim states | реакция этого персонажа на Fractality/effects каждого другого героя |
+| Runtime | refs in `CharacterData`, source notes, import files, in-game smoke |
+
+Production generation must happen by group, not as one huge source file. Store each source sheet separately under `assets/sprites/source_sheets/{character_id}/`, for example `sub_furro_player_states_grid_source.png`, `sub_furro_marks_grid_source.png`, `sub_furro_finisher_phases_grid_source.png`, `sub_furro_victim_states_grid_source.png`.
+
+If a group is missing or still placeholder, keep the status as `fallback/planned` in this file and do not call the character production-ready.
+
 ## Character Audio Keys
 
 Эти ключи должны быть в `CharacterData.audio_refs`.
@@ -210,20 +228,24 @@ assets/audio/draw_scene/
 
 Не использовать больше старый Sub-Furro hooded/cyber/cute placeholder style как основу для production assets. Для всех новых героев сначала генерировать reference/source sheet в стиле утверждённой пары Scorched Paw/Sub-Furro, затем нарезать runtime strips по `assets/sprites/SPRITE_PIPELINE.md`.
 
+Для `mark_cell` и `mark_fractality_trace` использовать простой статичный знак без мелких деталей. Детализированные snow/ember/soul/lightning эффекты живут в `mark_cell_pop`, `mark_board_claim`, ability overlays и finisher/effect assets, но не в базовом `32x32` знаке клетки.
+
 ## Текущий статус
 
 | Asset | Status |
 |---|---|
-| `scorpion.sprite_refs["portrait"]` | готов MVP placeholder; Scorched Paw production `idle`/`active_turn`/`ability_start`/`win_fractality` подключены |
-| `sub_zero.sprite_refs["portrait"]` | подключён Sub-Furro Cute Frost Ninja v2 portrait |
-| `raiden` / `shang_tsung` | добавлены MVP 4-frame player/mark strips; portrait пока fallback |
-| `idle` / `active_turn` / `ability_start` / `win_plain` / `lose_plain` | Sub-Furro v3 grid-sliced strips подключены; остальные персонажи пока MVP strips |
-| `thinking` / `ability_success` / `draw` | Sub-Furro v3 grid-sliced strips подготовлены и прописаны в refs |
-| `mark_cell` / `mark_board_claim` | Sub-Furro v3 centered O marks и Scorched Paw ember X marks подключены; остальные персонажи пока MVP strips |
-| `mark_cell_pop` / `mark_fractality_trace` | Sub-Furro v3 O variants и Scorched Paw static ember X variants подключены |
-| `finisher_*` | Sub-Furro v2 static fallbacks и Scorched Paw Hook Yarn Inferno static/strip effects подключены; animated finisher stage остаётся будущим pass |
+| `scorpion.sprite_refs["portrait"]` | готов MVP placeholder; Scorched Paw graphics readiness закрыт по группам player states / marks / ability visuals / finisher phases / victim states |
+| `sub_zero.sprite_refs["portrait"]` | подключён Sub-Furro v5 production pass в новом Scorched Paw/Sub-Furro style |
+| `raiden.sprite_refs["portrait"]` | подключён Raithunder v1 Thunder Monk runtime batch; victim/draw states пока first-pass, требуют отдельного art review |
+| `shang_tsung` | добавлены MVP 4-frame player/mark strips; portrait пока fallback |
+| `idle` / `active_turn` / `ability_start` / `win_plain` / `lose_plain` | Sub-Furro v5 и Raithunder v1 production-oriented strips подключены; Shawmancer пока MVP strips |
+| `thinking` / `place_mark` / `ability_success` / `draw` / `hurt` | Sub-Furro v5 и Raithunder v1 strips подготовлены и прописаны в refs |
+| `mark_cell` / `mark_board_claim` | Sub-Furro v5 simple static O, Scorched Paw ember X и Raithunder v1 lightning X подключены; Shawmancer пока MVP strips |
+| `mark_cell_pop` / `mark_fractality_trace` | Sub-Furro v5 O variants, Scorched Paw static ember X variants и Raithunder v1 simple lightning X variants подключены |
+| `finisher_*` | Sub-Furro v5 setup/impact/aftermath/victim loop, Scorched Paw Hook Yarn Inferno static/strip effects и Raithunder v1 lightning setup/impact/aftermath подключены; Scorched Paw `victim_loop` пока mirrors impact strip |
 | `assets/sprites/effects/scorpion_spear_target_board.png` | Scorched Paw Spear target-board rounded-chain overlay подключён как board feedback |
-| `assets/sprites/characters/sub_zero/status_burned.png` | Sub-Furro victim-state для Scorched Paw Fractality подключён |
+| `assets/sprites/effects/raiden_lightning_line_v1.png` | Raithunder Lightning Line effect strip подготовлен как ability visual asset |
+| `assets/sprites/characters/sub_zero/status_burned_v5.png` | Sub-Furro victim-state для Scorched Paw Fractality подключён в новом стиле |
 | startup branding | cat emblem and wordmark подключены к `StartupSplash` |
 | startup/announcer audio | `splash_intro` and Fractality announcer refs подключены |
 | audio | `AudioManager` foundation и ElevenLabs wrapper готовы, runtime `.ogg` подключаются постепенно |
@@ -231,7 +253,7 @@ assets/audio/draw_scene/
 | `assets/sprites/ui/meta_board_frame.png` | source/reference imagegen frame для текущего поля |
 | `assets/sprites/ui/meta_board_backdrop.png` | runtime нижний декоративный слой мета-доски `480×480` |
 | `assets/sprites/ui/meta_board_overlay.png` | runtime верхний слой `480×480` с точными прозрачными окнами под 9 code-driven досок |
-| `assets/sprites/effects/sub_zero_frozen_board_v3.png` | full-cover freeze strip подключён к `Board` как frozen overlay |
+| `assets/sprites/effects/sub_zero_frozen_board_v5.png` | full-cover freeze strip подключён к `Board` как frozen overlay |
 
 ## Правила добавления
 

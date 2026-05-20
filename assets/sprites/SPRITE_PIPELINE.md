@@ -17,7 +17,7 @@
 
 ## Source sheet требования
 
-- Генерируй или собирай source sheet с видимой сеткой: каждая ячейка ровно соответствует будущему кадру.
+- Генерируй или собирай source sheet с видимой сеткой: каждая ячейка ровно соответствует будущему кадру. Для production source запрещены свободные "коллажи" без grid lines и cell coordinates.
 - Используй однотонный chroma-key фон, предпочтительно `#ff00ff`, или сразу прозрачный фон.
 - Стиль персонажей держи единым: detailed feline arcade pixel art из утверждённого Scorched Paw/Sub-Furro reference sheet. Не смешивать production pass со старым hooded/cyber/cute placeholder стилем Sub-Furro.
 - Оставляй safe area внутри каждой ячейки:
@@ -28,6 +28,21 @@
 - Масштаб и baseline персонажа должны быть одинаковыми во всех 4 кадрах одного strip.
 - Не добавляй текст, логотипы, водяные знаки и baked background shadows в runtime sheets.
 - Source sheets храни в `assets/sprites/source_sheets/{character_id}/`; они нужны для проверки и повторной нарезки.
+- Маленькие `32x32` символы клетки (`mark_cell`, `mark_fractality_trace`) должны быть статичными или почти статичными: один простой знак, без снежинок/искр/цепей/мелкой декоративной крошки вокруг. Анимация допускается только для `mark_cell_pop`, и только как scale/alpha на том же чистом силуэте.
+
+## Генерация по группам
+
+Не генерируй полный персонажный контракт одним огромным файлом. Большие коллажи хуже контролируются, дают разный масштаб, грязные края и ломают нарезку. Production pass делится на отдельные source sheets:
+
+1. `identity_sheet`: portrait, select preview, palette/reference pose.
+2. `player_states_sheet`: `idle`, `active_turn`, `thinking`, `place_mark`, `ability_start`, `ability_success`, `win_plain`, `win_fractality`, `lose_plain`, `draw`, `hurt`.
+3. `marks_sheet`: `mark_cell` как простой статичный знак, `mark_cell_pop`, `mark_board_claim`, `mark_fractality_trace`.
+4. `ability_effect_sheet`: board/cell/line overlay суперспособности, status/effect strip.
+5. `finisher_phases_sheet`: `finisher_setup`, `finisher_impact`, `finisher_aftermath` и effect-only layers без жертвы рядом с кастером.
+6. `victim_states_sheet`: реакции этого персонажа на чужие Fractality/effects: frozen/slip, pulled/burned, shocked, soul-drained.
+7. `draw_sheet`: ничейная реакция персонажа, если она не покрыта player states.
+
+Каждую группу показывай/проверяй отдельно. Если одна группа плохая, перегенерировать только её, не весь набор.
 
 ## Fractality/finisher composition
 
@@ -37,6 +52,22 @@
 - Board/effect overlays (`ice floor`, `fire chain`, `soul mist`, `lightning rail`) должны быть самостоятельными слоями без второго полноценного персонажа.
 - Для каждого персонажа генерируй victim-state реакции на чужие Fractality/effects: pulled/burned, frozen/slip, shocked, soul-drained. Эти assets принадлежат жертве, а не кастеру.
 - Для preview sheet можно показать effect thumbnail, но не полноценную сцену "кастер рядом с жертвой"; это ломает runtime model игры.
+
+## Definition of Done для персонажа
+
+Персонаж считается production-ready только если закрыты все группы ниже, source sheets сохранены, runtime PNG нарезаны по координатам, refs прописаны в `CharacterData`, и есть запись в `assets/sprites/source_notes.md`.
+
+| Группа | Обязательные assets |
+|---|---|
+| Identity | `portrait`, menu/select preview, palette/reference source |
+| Player panel states | `idle`, `active_turn`, `thinking`, `place_mark`, `ability_start`, `ability_success`, `win_plain`, `win_fractality`, `lose_plain`, `draw`, `hurt` |
+| Marks | `mark_cell`, `mark_cell_pop`, `mark_board_claim`, `mark_fractality_trace` |
+| Ability visuals | board/cell/line overlay суперспособности, `status_*` при необходимости |
+| Finisher phases | `finisher_setup`, `finisher_impact`, `finisher_aftermath`, optional `finisher_victim_loop` |
+| Victim states | реакции этого персонажа на Fractality/effects остальных героев |
+| Runtime integration | `CharacterData.sprite_refs`, Godot import, game smoke |
+
+Если какая-то группа временно отсутствует, это не production-ready, а MVP fallback. В `ASSET_MAP.md` нужно явно оставить статус `fallback/planned`.
 
 ## Нарезка
 

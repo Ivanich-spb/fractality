@@ -241,6 +241,51 @@ Public-use note:
   ability/color/vibe homage only and avoid copied fighter costumes, slogans,
   logos, gore, or exact third-party silhouettes.
 
+## Scorched Paw missing states and victim coverage — 2026-05-19
+
+Status: fills the missing Scorched Paw production-readiness graphics groups:
+player states, victim states, and finisher victim loop placeholder.
+
+Runtime assets:
+- `assets/sprites/characters/scorpion/thinking.png`
+- `assets/sprites/characters/scorpion/place_mark.png`
+- `assets/sprites/characters/scorpion/ability_success.png`
+- `assets/sprites/characters/scorpion/draw.png`
+- `assets/sprites/characters/scorpion/hurt.png`
+- `assets/sprites/characters/scorpion/recovery.png`
+- `assets/sprites/characters/scorpion/lose_fractality_victim.png`
+- `assets/sprites/characters/scorpion/status_frozen.png`
+- `assets/sprites/characters/scorpion/status_burned.png`
+- `assets/sprites/characters/scorpion/status_pulled.png`
+- `assets/sprites/characters/scorpion/status_shocked.png`
+- `assets/sprites/characters/scorpion/status_soul_drained.png`
+- `assets/sprites/finishers/scorpion/victim_loop.png`
+
+Source sheets:
+- `assets/sprites/source_sheets/scorpion/scorched_paw_missing_player_states_grid_source.png`
+- `assets/sprites/source_sheets/scorpion/scorched_paw_victim_states_grid_source.png`
+
+Source workflow:
+- Tool: built-in `imagegen`.
+- Source outputs kept outside repo:
+  - `/Users/ivanich/.codex/generated_images/019dfa93-cd0d-7181-958f-7b600f3d56f5/ig_0314ba080f57243d016a0c726fc98081918acbd73a735592f7.png`
+  - `/Users/ivanich/.codex/generated_images/019dfa93-cd0d-7181-958f-7b600f3d56f5/ig_0314ba080f57243d016a0c7307805081919c119e00b65b3696.png`
+
+Production notes:
+- Generated as grouped fixed-grid source sheets rather than one large mixed
+  collage: one sheet for player states, one sheet for victim states.
+- Runtime strips are `384x96` (`4×96x96`) and were sliced by grid coordinates.
+- Victim states belong to Scorched Paw's own panel: frozen/slip, burned,
+  pulled, shocked, and soul-drained. No caster/opponent is embedded in the
+  victim-state frames.
+- `victim_loop.png` currently mirrors the approved Scorched Paw impact strip as
+  a finisher loop placeholder until the finisher scene consumes animated phase
+  strips directly.
+
+Public-use note:
+- Assets are MVP production-fill candidates. Recheck in-game scale/readability
+  before public release, especially draw/hurt/victim states.
+
 ## Sub-Furro burned victim state — 2026-05-19
 
 Status: first victim-state strip for receiving Scorched Paw's Hook Yarn Inferno.
@@ -257,6 +302,102 @@ Production notes:
 - Runtime code now falls back from finisher-specific victim states to
   `lose_plain` when a target character does not yet have a matching status
   asset.
+
+## Sub-Furro v5 production pass — 2026-05-20
+
+Status: replaces the rejected Sub-Furro v4 attempt and the old Cute Frost Ninja /
+hooded-cyber placeholders with the approved Scorched Paw/Sub-Furro arcade cat
+style.
+
+Source workflow:
+- Tool: built-in `imagegen`.
+- Main style reference: `/Users/ivanich/Downloads/2с.png`.
+- Generated as grouped fixed-grid source sheets, not one huge collage.
+- Runtime files were sliced by grid coordinates only; no bbox crop.
+- Cleanup removed only magenta/chroma-key background and grid separators.
+  Neutral gray-blue fur pixels are preserved.
+
+Generated source outputs kept outside repo:
+- `/Users/ivanich/.codex/generated_images/019dfa93-cd0d-7181-958f-7b600f3d56f5/ig_0314ba080f57243d016a0cd552d708819186e0af7e2a210ffb.png`
+- `/Users/ivanich/.codex/generated_images/019dfa93-cd0d-7181-958f-7b600f3d56f5/ig_0314ba080f57243d016a0cd59a72008191a48c80898e4fc77a.png`
+- `/Users/ivanich/.codex/generated_images/019dfa93-cd0d-7181-958f-7b600f3d56f5/ig_0314ba080f57243d016a0cd621498081918f8e6d8f29f54b01.png`
+- `/Users/ivanich/.codex/generated_images/019dfa93-cd0d-7181-958f-7b600f3d56f5/ig_0314ba080f57243d016a0cd66e6bd48191960dadbb31b58c35.png`
+- `/Users/ivanich/.codex/generated_images/019dfa93-cd0d-7181-958f-7b600f3d56f5/ig_0314ba080f57243d016a0cd6bcbee48191af3d1f077b33f57e.png`
+- `/Users/ivanich/.codex/generated_images/019dfa93-cd0d-7181-958f-7b600f3d56f5/ig_0314ba080f57243d016a0cd70c2a6c819188abf8ffc2359602.png`
+
+Repo source sheets:
+- `assets/sprites/source_sheets/sub_zero/sub_furro_identity_grid_v5_source.png`
+- `assets/sprites/source_sheets/sub_zero/sub_furro_player_grid_v5_source.png`
+- `assets/sprites/source_sheets/sub_zero/sub_furro_marks_grid_v5_source.png`
+- `assets/sprites/source_sheets/sub_zero/sub_furro_ability_grid_v5_source.png`
+- `assets/sprites/source_sheets/sub_zero/sub_furro_finisher_grid_v5_source.png`
+- `assets/sprites/source_sheets/sub_zero/sub_furro_victim_grid_v5_source.png`
+
+Runtime groups:
+- Identity: `assets/sprites/portraits/sub_furro_portrait_v5.png`,
+  `assets/sprites/characters/sub_zero/select_preview_v5.png`,
+  `assets/sprites/characters/sub_zero/freeze_icon_v5.png`.
+- Player states: `idle_v5`, `active_turn_v5`, `thinking_v5`,
+  `place_mark_v5`, `ability_start_v5`, `ability_success_v5`,
+  `win_plain_v5`, `win_fractality_v5`, `lose_plain_v5`, `draw_v5`,
+  `hurt_v5`, `recovery_v5`.
+- Victim/status states: `lose_fractality_victim_v5`, `status_frozen_v5`,
+  `status_burned_v5`, `status_pulled_v5`, `status_shocked_v5`,
+  `status_soul_drained_v5`.
+- Marks/effects: `assets/sprites/marks/sub_zero/*_v5.png` and
+  `assets/sprites/effects/sub_zero_frozen_board_v5.png`.
+- Finisher phases: `assets/sprites/finishers/sub_zero/setup_v5.png`,
+  `impact_v5.png`, `aftermath_v5.png`, `victim_slip_placeholder_v5.png`.
+
+Production notes:
+- Basic `mark_cell_v5` is intentionally a simple static O without snowflakes or
+  fine detail. Detailed frost lives in pop/claim/freeze/finisher assets.
+- Finisher source frames show Sub-Furro casting/ice effects only. Victim
+  reactions are separate assets in each target character's own panel.
+- Rejected untracked `*_v4.png` files from the previous style attempt must not
+  be used as production refs.
+
+Public-use note:
+- MVP production candidate. Before public release, verify in-game scale,
+  readability on `640×360`, and similarity risk against protected fighter
+  costumes/poses.
+
+## Raithunder v1 Thunder Monk runtime batch — 2026-05-20
+
+Status: first runtime batch for Raithunder in the approved Thunder Monk
+direction. This replaces the low-detail placeholder strips in runtime refs, but
+victim/draw states still need a later dedicated art review.
+
+Source workflow:
+- Tool: built-in `imagegen`.
+- Selected by user from the lower Thunder Monk concept variant.
+- Direction: yellow-gray striped thunder monk cat, triangular Chinese conical
+  hat, glowing white/blue eyes, cyan/yellow lightning paws, no sci-fi armor.
+- Fractality/caster rule: no opponent or victim in the caster/effect sheet.
+  Raithunder channels lightning upward; struck-victim states are separate
+  assets owned by each receiving character.
+
+Repo source sheets:
+- `assets/sprites/source_sheets/raiden/raithunder_selected_direction_v1_source.png`
+- `assets/sprites/source_sheets/raiden/raithunder_runtime_grid_v1_source.png`
+- `assets/sprites/source_sheets/raiden/raithunder_marks_effects_grid_v1_source.png`
+
+Runtime groups:
+- Identity: `assets/sprites/portraits/raithunder_portrait_v1.png`,
+  `assets/sprites/characters/raiden/select_preview_v1.png`.
+- Player states: `assets/sprites/characters/raiden/*_v1.png`.
+- Marks/effects: `assets/sprites/marks/raiden/*_v1.png`,
+  `assets/sprites/effects/raiden_lightning_line_v1.png`.
+- Finisher phases: `assets/sprites/finishers/raiden/setup_v1.png`,
+  `impact_v1.png`, `aftermath_v1.png`.
+
+Production notes:
+- Basic `mark_cell_v1` and `mark_fractality_trace_v1` are intentionally simple
+  static lightning X signs without extra particles.
+- `mark_board_claim_v1` uses the approved large lightning X without a paw icon.
+- `lose_fractality_victim_v1` and `status_*_v1` are functional first-pass
+  strips assembled from the selected Raithunder pose and must be replaced by
+  dedicated victim-state art before public release.
 
 ## Startup splash branding — 2026-05-16
 
