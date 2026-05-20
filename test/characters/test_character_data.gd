@@ -99,9 +99,11 @@ func test_vertical_slice_resources_define_expected_characters() -> void:
 	assert_true(shang_tsung.color.is_equal_approx(Color("#00FF80")))
 	_assert_character_has_asset_ref_keys(shang_tsung)
 	assert_eq(shang_tsung.sprite_refs["idle"],
-		"res://assets/sprites/characters/shang_tsung/idle.png")
+		"res://assets/sprites/characters/shang_tsung/idle_v2.png")
 	assert_eq(shang_tsung.sprite_refs["mark_cell"],
-		"res://assets/sprites/marks/shang_tsung/mark_cell.png")
+		"res://assets/sprites/marks/shang_tsung/mark_cell_v2.png")
+	assert_eq(shang_tsung.sprite_refs["finisher_impact"],
+		"res://assets/sprites/finishers/shang_tsung/impact_v2.png")
 
 
 func _assert_character_has_asset_ref_keys(character) -> void:

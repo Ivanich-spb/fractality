@@ -237,14 +237,15 @@ assets/audio/draw_scene/
 | `scorpion.sprite_refs["portrait"]` | готов MVP placeholder; Scorched Paw graphics readiness закрыт по группам player states / marks / ability visuals / finisher phases / victim states |
 | `sub_zero.sprite_refs["portrait"]` | подключён Sub-Furro v5 production pass в новом Scorched Paw/Sub-Furro style |
 | `raiden.sprite_refs["portrait"]` | подключён Raithunder v1 Thunder Monk runtime batch; victim/draw states пока first-pass, требуют отдельного art review |
-| `shang_tsung` | добавлены MVP 4-frame player/mark strips; portrait пока fallback |
-| `idle` / `active_turn` / `ability_start` / `win_plain` / `lose_plain` | Sub-Furro v5 и Raithunder v1 production-oriented strips подключены; Shawmancer пока MVP strips |
-| `thinking` / `place_mark` / `ability_success` / `draw` / `hurt` | Sub-Furro v5 и Raithunder v1 strips подготовлены и прописаны в refs |
-| `mark_cell` / `mark_board_claim` | Sub-Furro v5 simple static O, Scorched Paw ember X и Raithunder v1 lightning X подключены; Shawmancer пока MVP strips |
-| `mark_cell_pop` / `mark_fractality_trace` | Sub-Furro v5 O variants, Scorched Paw static ember X variants и Raithunder v1 simple lightning X variants подключены |
-| `finisher_*` | Sub-Furro v5 setup/impact/aftermath/victim loop, Scorched Paw Hook Yarn Inferno static/strip effects и Raithunder v1 lightning setup/impact/aftermath подключены; Scorched Paw `victim_loop` пока mirrors impact strip |
+| `shang_tsung` | подключён Shawmancer v2 Nine-Lives Mystic pass из среднего варианта; большой `O` без лапы и фоновой плашки |
+| `idle` / `active_turn` / `ability_start` / `win_plain` / `lose_plain` | Sub-Furro v5, Raithunder v1 и Shawmancer v2 production-oriented strips подключены |
+| `thinking` / `place_mark` / `ability_success` / `draw` / `hurt` | Sub-Furro v5, Raithunder v1 и Shawmancer v2 strips подготовлены и прописаны в refs |
+| `mark_cell` / `mark_board_claim` | Sub-Furro v5 simple static O, Scorched Paw ember X, Raithunder v1 lightning X и Shawmancer v2 clean soul O подключены |
+| `mark_cell_pop` / `mark_fractality_trace` | Sub-Furro v5 O variants, Scorched Paw static ember X variants, Raithunder v1 simple lightning X variants и Shawmancer v2 soul O variants подключены |
+| `finisher_*` | Sub-Furro v5, Scorched Paw Hook Yarn Inferno, Raithunder v1 и Shawmancer v2 soul setup/impact/aftermath подключены; Scorched Paw `victim_loop` пока mirrors impact strip |
 | `assets/sprites/effects/scorpion_spear_target_board.png` | Scorched Paw Spear target-board rounded-chain overlay подключён как board feedback |
 | `assets/sprites/effects/raiden_lightning_line_v1.png` | Raithunder Lightning Line effect strip подготовлен как ability visual asset |
+| `assets/sprites/effects/shang_tsung_soul_erase_v2.png` | Shawmancer Soul Erase effect strip подготовлен как ability visual asset |
 | `assets/sprites/characters/sub_zero/status_burned_v5.png` | Sub-Furro victim-state для Scorched Paw Fractality подключён в новом стиле |
 | startup branding | cat emblem and wordmark подключены к `StartupSplash` |
 | startup/announcer audio | `splash_intro` and Fractality announcer refs подключены |

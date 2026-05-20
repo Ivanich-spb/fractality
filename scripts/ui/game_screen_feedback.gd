@@ -36,7 +36,7 @@ static func _feedback_kind(ability_id: String) -> String:
 		"clear_horizontal_line":
 			return "attention"
 		"erase_symbol":
-			return "attention"
+			return "soul"
 		_:
 			return "spear"
 

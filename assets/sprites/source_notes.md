@@ -399,6 +399,84 @@ Production notes:
   strips assembled from the selected Raithunder pose and must be replaced by
   dedicated victim-state art before public release.
 
+## Shawmancer v1 Emerald Soul Sorcerer runtime batch — 2026-05-20
+
+Status: first production-oriented runtime batch for Shawmancer, replacing the
+old MVP fallback strips with an Emerald Soul Sorcerer direction.
+
+Source workflow:
+- Tool: built-in `imagegen`.
+- Main style reference: `/Users/ivanich/Downloads/2с.png`.
+- Selected direction: dark feline soul sorcerer, green scarf/robe, glowing green
+  eyes, emerald/violet soul wisps, no second character in caster/effect assets.
+- Small `mark_cell_v1` and `mark_fractality_trace_v1` are deterministic simple
+  static O signs without small particles.
+- `mark_board_claim_v1`, `shang_tsung_soul_erase_v1`, and finisher effect
+  assets were cleaned locally to avoid source-grid fragments in runtime.
+
+Generated source output kept outside repo:
+- `/Users/ivanich/.codex/generated_images/019dfa93-cd0d-7181-958f-7b600f3d56f5/ig_0c107ef407fd7a65016a0da05cde088191a72baa4a84f00e97.png`
+
+Repo source sheets:
+- `assets/sprites/source_sheets/shang_tsung/shawmancer_direction_variants_v1_source.png`
+- `assets/sprites/source_sheets/shang_tsung/shawmancer_identity_grid_v1_source.png`
+- `assets/sprites/source_sheets/shang_tsung/shawmancer_player_grid_v1_source.png`
+- `assets/sprites/source_sheets/shang_tsung/shawmancer_marks_grid_v1_source.png`
+- `assets/sprites/source_sheets/shang_tsung/shawmancer_ability_grid_v1_source.png`
+- `assets/sprites/source_sheets/shang_tsung/shawmancer_finisher_grid_v1_source.png`
+- `assets/sprites/source_sheets/shang_tsung/shawmancer_victim_grid_v1_source.png`
+
+Runtime groups:
+- Identity: `assets/sprites/portraits/shawmancer_portrait_v1.png`.
+- Player states: `assets/sprites/characters/shang_tsung/*_v1.png`.
+- Marks/effects: `assets/sprites/marks/shang_tsung/*_v1.png` and
+  `assets/sprites/effects/shang_tsung_soul_erase_v1.png`.
+- Finisher phases: `assets/sprites/finishers/shang_tsung/setup_v1.png`,
+  `impact_v1.png`, `aftermath_v1.png`, `victim_loop_v1.png`.
+
+Production notes:
+- Fractality/effect composition follows the separated runtime model: Shawmancer
+  casts soul magic from his own side; victim reactions remain separate assets in
+  each target character's own panel/field.
+
+## Shawmancer v2 Nine-Lives Mystic selection update — 2026-05-20
+
+- Tooling: selected from the existing built-in `imagegen` direction sheet, then
+  locally cleaned and reassembled into fixed runtime grids.
+- Main style reference: `/Users/ivanich/Downloads/2с.png`.
+- Selected direction: the middle/Nine-Lives Mystic row from
+  `shawmancer_direction_variants_v1_source.png`, with purple scarf/robe and
+  emerald soul effects.
+- User correction applied: `mark_board_claim_v2` removes the paw icon and
+  removes the square/background plate; it is a transparent large emerald/violet
+  `O` only.
+- Small `mark_cell_v2` and `mark_fractality_trace_v2` remain deterministic,
+  simple/static `O` signs without small particles.
+- Panel-state correction: initial `v2` panel strips accidentally used a
+  preview-collage crop, which pulled adjacent tail/effect fragments into frame
+  0 and shrank the character. Runtime `*_v2` panel strips were rebuilt with
+  connected-component cleanup so only the main cat silhouette stays in panel
+  states; caster effects stay in dedicated ability/finisher assets.
+
+Repo source sheets:
+- `assets/sprites/source_sheets/shang_tsung/shawmancer_identity_grid_v2_source.png`
+- `assets/sprites/source_sheets/shang_tsung/shawmancer_player_grid_v2_source.png`
+- `assets/sprites/source_sheets/shang_tsung/shawmancer_marks_grid_v2_source.png`
+- `assets/sprites/source_sheets/shang_tsung/shawmancer_ability_grid_v2_source.png`
+- `assets/sprites/source_sheets/shang_tsung/shawmancer_finisher_grid_v2_source.png`
+- `assets/sprites/source_sheets/shang_tsung/shawmancer_victim_grid_v2_source.png`
+
+Runtime groups:
+- Identity: `assets/sprites/portraits/shawmancer_portrait_v2.png`.
+- Player states: `assets/sprites/characters/shang_tsung/*_v2.png`.
+- Marks/effects: `assets/sprites/marks/shang_tsung/*_v2.png` and
+  `assets/sprites/effects/shang_tsung_soul_erase_v2.png`.
+- Finisher phases: `assets/sprites/finishers/shang_tsung/setup_v2.png`,
+  `impact_v2.png`, `aftermath_v2.png`, `victim_loop_v2.png`.
+- `status_*_v1` victim states are functional first-pass strips assembled from
+  the selected Shawmancer pose and need dedicated art review before public
+  release.
+
 ## Startup splash branding — 2026-05-16
 
 Status: MVP runtime branding placeholders for internal testing and restricted itch.io drafts.
