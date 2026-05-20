@@ -117,7 +117,7 @@ func test_cell_renders_frost_mark_for_player2() -> void:
 		"Клетка рисует ледяной O через MarkView")
 	assert_true(cell.has_sprite_mark_for_test(), "Клетка использует sprite strip для O")
 	assert_eq(cell.get_mark_sprite_path_for_test(),
-		"res://assets/sprites/marks/sub_zero/mark_cell_v3.png")
+		"res://assets/sprites/marks/sub_zero/mark_cell_v5.png")
 
 
 func test_sprite_strip_player_loads_strip_and_counts_frames() -> void:
@@ -170,7 +170,7 @@ func test_board_access_state_can_be_toggled() -> void:
 	assert_true(board.has_frozen_overlay_for_test(),
 		"Frozen board включает full-cover overlay asset")
 	assert_eq(board.get_frozen_overlay_sprite_path_for_test(),
-		"res://assets/sprites/effects/sub_zero_frozen_board_v3.png")
+		"res://assets/sprites/effects/sub_zero_frozen_board_v5.png")
 
 	board.set_access_state("normal")
 	assert_false(board.has_frozen_overlay_for_test(),
@@ -249,20 +249,20 @@ func test_player_panel_switches_animated_sprite_by_state() -> void:
 	panel.set_active(true)
 	assert_eq(panel.get_sprite_state_key_for_test(), "active_turn")
 	assert_eq(panel.get_active_sprite_path_for_test(),
-		"res://assets/sprites/characters/sub_zero/active_turn_v3.png")
+		"res://assets/sprites/characters/sub_zero/active_turn_v5.png")
 	assert_eq(panel.get_active_sprite_fps_for_test(), 2.0,
 		"PlayerPanel strips play slowly enough to read as animation, not flicker")
 
 	panel.set_ability_state(true, true)
 	assert_eq(panel.get_sprite_state_key_for_test(), "ability_start")
 	assert_eq(panel.get_active_sprite_path_for_test(),
-		"res://assets/sprites/characters/sub_zero/ability_start_v3.png")
+		"res://assets/sprites/characters/sub_zero/ability_start_v5.png")
 
 	panel.set_ability_state(true, false)
 	panel.set_result_state(false, true)
 	assert_eq(panel.get_sprite_state_key_for_test(), "lose_plain")
 	assert_eq(panel.get_active_sprite_path_for_test(),
-		"res://assets/sprites/characters/sub_zero/lose_plain_v3.png")
+		"res://assets/sprites/characters/sub_zero/lose_plain_v5.png")
 
 
 func test_player_panel_uses_new_roster_sprite_and_ability_labels() -> void:
@@ -278,7 +278,7 @@ func test_player_panel_uses_new_roster_sprite_and_ability_labels() -> void:
 	assert_eq(panel.get_ability_tooltip_text(),
 		"Clear one horizontal row across the whole field.")
 	assert_eq(panel.get_active_sprite_path_for_test(),
-		"res://assets/sprites/characters/raiden/idle.png")
+		"res://assets/sprites/characters/raiden/idle_v1.png")
 
 
 func test_player_panel_falls_back_to_symbol_without_portrait() -> void:
@@ -373,7 +373,7 @@ func test_finisher_scene_uses_freeze_payoff_for_sub_zero() -> void:
 	assert_eq(scene.get_loser_side(), "left", "Сценка знает сторону проигравшего")
 	assert_eq(scene.get_status_text(), "Ice rink!")
 	assert_true(scene.has_sprite_asset(), "FinisherScene загружает sprite asset из CharacterData")
-	assert_eq(scene.get_sprite_path_for_test(), "res://assets/sprites/finishers/sub_zero/impact_v2.png")
+	assert_eq(scene.get_sprite_path_for_test(), "res://assets/sprites/finishers/sub_zero/impact_v5.png")
 
 
 func test_finisher_scene_uses_spear_payoff_for_scorpion() -> void:
@@ -414,7 +414,7 @@ func test_won_board_marks_winner() -> void:
 		"Большой знак победителя берёт стиль персонажа")
 	assert_true(board.has_winner_sprite_mark(), "Закрытая доска использует sprite claim mark")
 	assert_eq(board.get_winner_sprite_path_for_test(),
-		"res://assets/sprites/marks/sub_zero/mark_board_claim_v3.png")
+		"res://assets/sprites/marks/sub_zero/mark_board_claim_v5.png")
 	assert_eq(board.get_winner_sprite_fps_for_test(), 2.0,
 		"Большой claim mark должен пульсировать медленно, без частого мигания")
 

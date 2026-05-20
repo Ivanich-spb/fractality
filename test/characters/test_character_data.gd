@@ -67,11 +67,11 @@ func test_vertical_slice_resources_define_expected_characters() -> void:
 	assert_true(sub_zero.color.is_equal_approx(Color("#00BFFF")))
 	_assert_character_has_asset_ref_keys(sub_zero)
 	assert_eq(sub_zero.sprite_refs["finisher_impact"],
-		"res://assets/sprites/finishers/sub_zero/impact_v2.png")
+		"res://assets/sprites/finishers/sub_zero/impact_v5.png")
 	assert_eq(sub_zero.sprite_refs["idle"],
-		"res://assets/sprites/characters/sub_zero/idle_v3.png")
+		"res://assets/sprites/characters/sub_zero/idle_v5.png")
 	assert_eq(sub_zero.sprite_refs["mark_cell"],
-		"res://assets/sprites/marks/sub_zero/mark_cell_v3.png")
+		"res://assets/sprites/marks/sub_zero/mark_cell_v5.png")
 	assert_eq(sub_zero.audio_refs["finisher_impact"],
 		"res://assets/audio/finishers/sub_zero/impact.ogg")
 	assert_eq(sub_zero.audio_refs["mark_place"],
@@ -88,9 +88,9 @@ func test_vertical_slice_resources_define_expected_characters() -> void:
 	assert_true(raiden.color.is_equal_approx(Color("#00FFFF")))
 	_assert_character_has_asset_ref_keys(raiden)
 	assert_eq(raiden.sprite_refs["idle"],
-		"res://assets/sprites/characters/raiden/idle.png")
+		"res://assets/sprites/characters/raiden/idle_v1.png")
 	assert_eq(raiden.sprite_refs["mark_cell"],
-		"res://assets/sprites/marks/raiden/mark_cell.png")
+		"res://assets/sprites/marks/raiden/mark_cell_v1.png")
 
 	assert_eq(shang_tsung.internal_id, "shang_tsung")
 	assert_eq(shang_tsung.display_name, "Shawmancer")
