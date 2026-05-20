@@ -974,13 +974,11 @@ func test_game_screen_uses_meta_board_frame_asset() -> void:
 	var frame := screen.find_child("MetaBoardFrame", true, false)
 	assert_not_null(frame,
 		"GameScreen оборачивает MetaBoard в asset frame")
-	assert_not_null(screen.find_child("MetaBoardBackdrop", true, false),
-		"GameScreen рисует field backdrop ниже MetaBoard")
-	var overlay := screen.find_child("MetaBoardOverlay", true, false)
-	assert_not_null(overlay,
-		"GameScreen рисует code-aligned field overlay поверх MetaBoard")
-	assert_eq(overlay.mouse_filter, Control.MOUSE_FILTER_IGNORE,
-		"Field overlay не должен перекрывать клики по MetaBoard")
+	var backdrop := screen.find_child("MetaBoardBackdrop", true, false)
+	assert_not_null(backdrop,
+		"GameScreen рисует field backdrop как единый asset frame ниже MetaBoard")
+	assert_eq(backdrop.mouse_filter, Control.MOUSE_FILTER_IGNORE,
+		"Field backdrop не должен перекрывать клики по MetaBoard")
 	assert_gt(screen.finisher_scene.z_index, screen.meta_board.get_board(0).find_child("WinnerOverlay", true, false).z_index,
 		"FinisherScene должен быть выше доски, чтобы payoff не проваливался под board marks")
 	assert_gt(screen.result_overlay.z_index, screen.meta_board.get_board(0).find_child("WinnerOverlay", true, false).z_index,

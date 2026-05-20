@@ -8,10 +8,13 @@ const FinisherScene := preload("res://scenes/ui/finisher_scene.tscn")
 const DrawScene := preload("res://scenes/ui/draw_scene.tscn")
 const ResultOverlayScript := preload("res://scripts/ui/result_overlay.gd")
 const CenterBannerScript := preload("res://scripts/ui/center_banner.gd")
-const META_BOARD_BACKDROP := "res://assets/sprites/ui/meta_board_backdrop.png"
-const META_BOARD_OVERLAY := "res://assets/sprites/ui/meta_board_overlay.png"
-const META_BOARD_FRAME_SIZE := Vector2(480, 480)
-const META_BOARD_CONTENT_MARGIN := 37
+const META_BOARD_BACKDROP := "res://assets/sprites/ui/meta_board_frame_v3b.png"
+const META_BOARD_FRAME_SIZE := Vector2(592, 592)
+# Per-side отступы под асимметричный grid hole нового ассета (морда сверху → top больше).
+const META_BOARD_CONTENT_MARGIN_LEFT := 93
+const META_BOARD_CONTENT_MARGIN_TOP := 104
+const META_BOARD_CONTENT_MARGIN_RIGHT := 94
+const META_BOARD_CONTENT_MARGIN_BOTTOM := 82
 
 
 static func build(owner: Control) -> Dictionary:
@@ -51,10 +54,10 @@ static func build(owner: Control) -> Dictionary:
 	field_margin.name = "MetaBoardContent"
 	field_margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	field_margin.z_index = 10
-	field_margin.add_theme_constant_override("margin_left", META_BOARD_CONTENT_MARGIN)
-	field_margin.add_theme_constant_override("margin_top", META_BOARD_CONTENT_MARGIN)
-	field_margin.add_theme_constant_override("margin_right", META_BOARD_CONTENT_MARGIN)
-	field_margin.add_theme_constant_override("margin_bottom", META_BOARD_CONTENT_MARGIN)
+	field_margin.add_theme_constant_override("margin_left", META_BOARD_CONTENT_MARGIN_LEFT)
+	field_margin.add_theme_constant_override("margin_top", META_BOARD_CONTENT_MARGIN_TOP)
+	field_margin.add_theme_constant_override("margin_right", META_BOARD_CONTENT_MARGIN_RIGHT)
+	field_margin.add_theme_constant_override("margin_bottom", META_BOARD_CONTENT_MARGIN_BOTTOM)
 	field_frame.add_child(field_margin)
 
 	var meta_center := CenterContainer.new()
@@ -64,10 +67,6 @@ static func build(owner: Control) -> Dictionary:
 	var meta_board = MetaBoardScene.instantiate()
 	meta_board.cell_selected.connect(Callable(owner, "handle_cell_selected"))
 	meta_center.add_child(meta_board)
-
-	var field_overlay := _make_meta_board_texture_layer(
-		"MetaBoardOverlay", META_BOARD_OVERLAY, 20)
-	field_frame.add_child(field_overlay)
 
 	var player2_panel = PlayerPanelScene.instantiate()
 	player2_panel.ability_requested.connect(Callable(owner, "enter_ability_targeting"))
