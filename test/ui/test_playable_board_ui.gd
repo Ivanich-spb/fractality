@@ -176,6 +176,12 @@ func test_board_access_state_can_be_toggled() -> void:
 	assert_false(board.has_frozen_overlay_for_test(),
 		"Обычная доска скрывает frozen overlay")
 
+	board.play_access_feedback("soul")
+	assert_true(board.has_feedback_overlay_for_test(),
+		"Soul Erase включает отдельный feedback overlay")
+	assert_eq(board.get_feedback_overlay_sprite_path_for_test(),
+		"res://assets/sprites/effects/shang_tsung_soul_erase_v2.png")
+
 
 func test_frozen_board_overlay_keeps_marks_available() -> void:
 	var board: Control = Board.new()
@@ -279,6 +285,15 @@ func test_player_panel_uses_new_roster_sprite_and_ability_labels() -> void:
 		"Clear one horizontal row across the whole field.")
 	assert_eq(panel.get_active_sprite_path_for_test(),
 		"res://assets/sprites/characters/raiden/idle_v1.png")
+
+	panel.set_character(ShangTsungCharacter, "O")
+	panel.set_ability_state(true, false)
+	assert_eq(panel.get_character_text(), "Shawmancer")
+	assert_eq(panel.get_ability_button_text(), "Soul Erase")
+	assert_eq(panel.get_ability_tooltip_text(),
+		"Erase one enemy mark on an open board.")
+	assert_eq(panel.get_active_sprite_path_for_test(),
+		"res://assets/sprites/characters/shang_tsung/idle_v2.png")
 
 
 func test_player_panel_falls_back_to_symbol_without_portrait() -> void:

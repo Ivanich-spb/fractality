@@ -8,13 +8,14 @@ const FinisherScene := preload("res://scenes/ui/finisher_scene.tscn")
 const DrawScene := preload("res://scenes/ui/draw_scene.tscn")
 const ResultOverlayScript := preload("res://scripts/ui/result_overlay.gd")
 const CenterBannerScript := preload("res://scripts/ui/center_banner.gd")
-const META_BOARD_BACKDROP := "res://assets/sprites/ui/meta_board_frame_v3b.png"
-const META_BOARD_FRAME_SIZE := Vector2(592, 592)
-# Per-side отступы под асимметричный grid hole нового ассета (морда сверху → top больше).
-const META_BOARD_CONTENT_MARGIN_LEFT := 93
-const META_BOARD_CONTENT_MARGIN_TOP := 104
-const META_BOARD_CONTENT_MARGIN_RIGHT := 94
-const META_BOARD_CONTENT_MARGIN_BOTTOM := 82
+const META_BOARD_BACKDROP := "res://assets/sprites/ui/meta_board_frame_v5b.png"
+const META_BOARD_FRAME_SIZE := Vector2(466, 466)
+# Per-side отступы под асимметричный grid hole ассета (морда сверху → top больше).
+# Подобраны для ассета 1254x1254 при отображении 466x466 (scale ≈ 0.372).
+const META_BOARD_CONTENT_MARGIN_LEFT := 66
+const META_BOARD_CONTENT_MARGIN_TOP := 82
+const META_BOARD_CONTENT_MARGIN_RIGHT := 66
+const META_BOARD_CONTENT_MARGIN_BOTTOM := 64
 
 
 static func build(owner: Control) -> Dictionary:

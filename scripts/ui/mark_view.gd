@@ -122,7 +122,7 @@ func _draw_frost_o(rect: Rect2, stroke: float) -> void:
 
 
 func _refresh_size() -> void:
-	custom_minimum_size = Vector2(104, 104) if large else Vector2(34, 34)
+	custom_minimum_size = Vector2(80, 80) if large else Vector2(26, 26)
 
 
 func _ensure_sprite_player() -> void:

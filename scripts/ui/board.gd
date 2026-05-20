@@ -14,8 +14,10 @@ const MarkViewScript := preload("res://scripts/ui/mark_view.gd")
 const SpriteStripPlayerScript := preload("res://scripts/ui/sprite_strip_player.gd")
 const FROZEN_OVERLAY_STRIP := "res://assets/sprites/effects/sub_zero_frozen_board_v5.png"
 const SPEAR_FEEDBACK_OVERLAY_STRIP := "res://assets/sprites/effects/scorpion_spear_target_board.png"
+const SOUL_FEEDBACK_OVERLAY_STRIP := "res://assets/sprites/effects/shang_tsung_soul_erase_v2.png"
 const FROZEN_OVERLAY_FPS := 1.4
 const SPEAR_FEEDBACK_FPS := 1.6
+const SOUL_FEEDBACK_FPS := 1.4
 
 var board_idx: int = -1
 var winner_player: int = EMPTY
@@ -156,12 +158,12 @@ func set_ability_cell_targets(kind: String, target_cells: Array[int]) -> void:
 
 
 func play_access_feedback(kind: String) -> void:
-	if not ["active", "attention", "freeze", "spear"].has(kind):
+	if not ["active", "attention", "freeze", "spear", "soul"].has(kind):
 		return
 	_feedback_kind = kind
 	_last_feedback_kind = kind
 	_refresh_style()
-	if kind == "spear":
+	if ["spear", "soul"].has(kind):
 		return
 	if not is_inside_tree():
 		return
@@ -236,6 +238,11 @@ func has_feedback_overlay_for_test() -> bool:
 	return _feedback_overlay.visible
 
 
+func get_feedback_overlay_sprite_path_for_test() -> String:
+	_ensure_layout()
+	return _feedback_overlay.strip_path if _feedback_overlay.visible else ""
+
+
 func get_cell(cell_idx: int) -> Button:
 	_ensure_layout()
 	return cells[cell_idx]
@@ -253,7 +260,7 @@ func _ensure_layout() -> void:
 	if _grid != null:
 		return
 
-	custom_minimum_size = Vector2(130, 130)
+	custom_minimum_size = Vector2(101, 101)
 
 	var margin := MarginContainer.new()
 	margin.add_theme_constant_override("margin_left", 5)
@@ -400,11 +407,15 @@ func _refresh_style() -> void:
 func _sync_feedback_overlay() -> void:
 	if _feedback_overlay == null:
 		return
-	if _feedback_kind == "spear" and not _fractality_mode:
+	if ["spear", "soul"].has(_feedback_kind) and not _fractality_mode:
 		var was_hidden: bool = not _feedback_overlay.visible
-		if _feedback_overlay.strip_path != SPEAR_FEEDBACK_OVERLAY_STRIP:
-			_feedback_overlay.load_strip(SPEAR_FEEDBACK_OVERLAY_STRIP, Vector2i(128, 128), 4,
-				SPEAR_FEEDBACK_FPS, true)
+		var strip_path := SPEAR_FEEDBACK_OVERLAY_STRIP
+		var fps := SPEAR_FEEDBACK_FPS
+		if _feedback_kind == "soul":
+			strip_path = SOUL_FEEDBACK_OVERLAY_STRIP
+			fps = SOUL_FEEDBACK_FPS
+		if _feedback_overlay.strip_path != strip_path:
+			_feedback_overlay.load_strip(strip_path, Vector2i(128, 128), 4, fps, true)
 		_feedback_overlay.visible = not _feedback_overlay.strip_path.is_empty()
 		if was_hidden and _feedback_overlay.visible:
 			_feedback_overlay.play_from_start()
@@ -453,6 +464,8 @@ func _state_border_color() -> Color:
 			return Color("#fff1a8")
 		"spear":
 			return Color("#ff7b32")
+		"soul":
+			return Color("#75ffad")
 	if _active_highlighted:
 		return Color("#f6c453")
 	match _access_state:

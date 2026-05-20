@@ -25,7 +25,7 @@ var _ability_targeted: bool = false
 
 func _ready() -> void:
 	focus_mode = Control.FOCUS_NONE
-	custom_minimum_size = Vector2(38, 38)
+	custom_minimum_size = Vector2(28, 28)
 	_ensure_mark_view()
 	if not pressed.is_connected(_on_pressed):
 		pressed.connect(_on_pressed)
