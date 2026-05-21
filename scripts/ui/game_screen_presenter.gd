@@ -51,12 +51,16 @@ static func refresh_player_panels(screen) -> void:
 	screen.player2_panel.set_ai_controlled(screen.game_state.mode == GameState.Mode.PVE)
 
 	var active_player: int = screen.game_state.current_player
+	var is_draw_result: bool = not screen.game_state.game_active \
+		and screen.game_state.game_won_by == BoardLogic.EMPTY
 	screen.player1_panel.set_active(screen.game_state.game_active and active_player == BoardLogic.PLAYER1)
 	screen.player2_panel.set_active(screen.game_state.game_active and active_player == BoardLogic.PLAYER2)
 	screen.player1_panel.set_result_state(screen.game_state.game_won_by == BoardLogic.PLAYER1,
 		not screen.game_state.game_active)
 	screen.player2_panel.set_result_state(screen.game_state.game_won_by == BoardLogic.PLAYER2,
 		not screen.game_state.game_active)
+	screen.player1_panel.set_draw_state(is_draw_result)
+	screen.player2_panel.set_draw_state(is_draw_result)
 	screen.player1_panel.set_ability_interactive(screen.game_state.game_active
 		and active_player == BoardLogic.PLAYER1 and not screen._is_waiting_for_ai())
 	screen.player2_panel.set_ability_interactive(screen.game_state.game_active

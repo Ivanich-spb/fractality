@@ -35,6 +35,7 @@ var draw_scene: PanelContainer
 var result_overlay
 var center_banner
 var transition_dip: ColorRect
+var eye_blink
 var fractality_flow
 var ai_turn_controller
 var onboarding
@@ -75,6 +76,24 @@ func _ready() -> void:
 	start_new_game(current_mode)
 
 
+## Debug-хоткеи только для редактора/debug-сборки (в release Web-экспорт не активны):
+## F9 — форсировать ничью, F10 — победа X (PLAYER1), F8 — победа O (PLAYER2).
+func _unhandled_input(event: InputEvent) -> void:
+	if not OS.is_debug_build():
+		return
+	if not (event is InputEventKey and event.pressed and not event.echo):
+		return
+	if game_state == null or not game_state.game_active:
+		return
+	match event.keycode:
+		KEY_F9:
+			_on_game_draw()
+		KEY_F10:
+			_on_game_won(BoardLogic.PLAYER1)
+		KEY_F8:
+			_on_game_won(BoardLogic.PLAYER2)
+
+
 func start_new_game(game_mode: int = -1) -> void:
 	_ensure_game_state()
 	if game_mode == -1:
@@ -91,6 +110,8 @@ func start_new_game(game_mode: int = -1) -> void:
 	_last_freeze_user_player = BoardLogic.EMPTY
 	_last_freeze_board_idx = -1
 	_audio.stop_draw_loop(self)
+	if eye_blink != null:
+		eye_blink.stop_blinking()
 	_clear_sticky_hint()
 	_hide_center_banner()
 	_hide_payoff_layers()
@@ -230,6 +251,7 @@ func _ensure_layout() -> void:
 	center_banner = nodes["center_banner"]
 	result_overlay = nodes["result_overlay"]
 	transition_dip = nodes["transition_dip"]
+	eye_blink = nodes["eye_blink"]
 
 	fractality_flow = FractalityFlowScript.new()
 	fractality_flow.ai_click_delay = ai_fractality_click_delay
@@ -469,7 +491,8 @@ func _show_draw_result_after_delay(run_id: int) -> void:
 	if draw_scene == null or not draw_scene.is_showing():
 		return
 	draw_scene.hide_draw()
-	_audio.stop_draw_loop(self)
+	# Молочный loop продолжает играть под result overlay, пока висит меню;
+	# останавливается только на restart / menu.
 	_show_result_overlay()
 
 
@@ -625,6 +648,8 @@ func _on_locale_changed(locale: String) -> void:
 func _on_menu_requested() -> void:
 	_audio.play_ui(self, "click")
 	_audio.stop_draw_loop(self)
+	if eye_blink != null:
+		eye_blink.stop_blinking()
 	_cancel_fractality()
 	_hide_center_banner()
 	_hide_payoff_layers()

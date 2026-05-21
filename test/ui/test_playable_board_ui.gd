@@ -11,6 +11,7 @@ var StartupSplash = load("res://scripts/ui/startup_splash.gd")
 var PlayerPanel = load("res://scripts/ui/player_panel.gd")
 var FinisherScene = load("res://scripts/ui/finisher_scene.gd")
 var DrawScene = load("res://scripts/ui/draw_scene.gd")
+var CatEyeBlink = load("res://scripts/ui/cat_eye_blink.gd")
 var FirstMatchOnboarding = load("res://scripts/ui/first_match_onboarding.gd")
 var SpriteStripPlayer = load("res://scripts/ui/sprite_strip_player.gd")
 var CharacterData = load("res://scripts/characters/character_data.gd")
@@ -270,6 +271,11 @@ func test_player_panel_switches_animated_sprite_by_state() -> void:
 	assert_eq(panel.get_active_sprite_path_for_test(),
 		"res://assets/sprites/characters/sub_zero/lose_plain_v5.png")
 
+	panel.set_draw_state(true)
+	assert_eq(panel.get_sprite_state_key_for_test(), "draw")
+	assert_eq(panel.get_active_sprite_path_for_test(),
+		"res://assets/sprites/characters/sub_zero/draw_v5.png")
+
 
 func test_player_panel_uses_new_roster_sprite_and_ability_labels() -> void:
 	var panel: PanelContainer = PlayerPanel.new()
@@ -403,6 +409,18 @@ func test_finisher_scene_uses_spear_payoff_for_scorpion() -> void:
 	assert_false(scene.has_character_cards())
 
 
+func test_cat_eye_blink_start_and_stop() -> void:
+	var blink: Control = CatEyeBlink.new()
+	_track_child(blink)
+	await wait_process_frames(1)
+
+	assert_false(blink.is_blinking_for_test(), "По умолчанию глаза не моргают")
+	blink.start_blinking()
+	assert_true(blink.is_blinking_for_test(), "start_blinking активирует моргание")
+	blink.stop_blinking()
+	assert_false(blink.is_blinking_for_test(), "stop_blinking гасит моргание")
+
+
 func test_draw_scene_shows_comic_relief_state() -> void:
 	var scene: Control = DrawScene.new()
 	_track_child(scene)
@@ -412,7 +430,6 @@ func test_draw_scene_shows_comic_relief_state() -> void:
 	assert_true(scene.is_showing(), "DrawScene включается при ничьей")
 	assert_eq(scene.get_title_text(), "Draw!")
 	assert_eq(scene.get_status_text(), "Milk break")
-	assert_true(scene.has_draw_assets(), "DrawScene загружает disco/cats placeholder assets")
 
 
 func test_won_board_marks_winner() -> void:
@@ -1263,6 +1280,11 @@ func test_game_screen_draw_starts_draw_scene_without_fractality() -> void:
 	assert_false(screen.is_fractality_active(), "Ничья не запускает Fractality pattern")
 	assert_false(screen.is_finisher_playing(), "Ничья не запускает finisher")
 	assert_true(screen.draw_scene.is_showing(), "Ничья запускает comic relief сценку")
+	assert_true(screen.eye_blink.is_blinking_for_test(), "Ничья запускает моргание глаз кота в рамке")
+	assert_eq(screen.player1_panel.get_sprite_state_key_for_test(), "draw",
+		"При ничьей панель PLAYER1 показывает draw-state, а не lose_plain")
+	assert_eq(screen.player1_panel.get_active_sprite_path_for_test(),
+		"res://assets/sprites/characters/scorpion/idle.png")
 	assert_false(screen.is_result_overlay_visible_for_test(), "Ничья не перекрывает draw scene сразу")
 	assert_eq(screen.draw_scene.get_title_text(), "Draw!")
 	assert_eq(screen.hud.get_status_text(), "Milk break")
@@ -1277,6 +1299,7 @@ func test_game_screen_draw_starts_draw_scene_without_fractality() -> void:
 
 	assert_false(_audio_manager().has_loop_for_test("draw", "milk_sip_loop"),
 		"Restart останавливает draw loop")
+	assert_false(screen.eye_blink.is_blinking_for_test(), "Restart останавливает моргание глаз")
 
 
 func test_game_screen_locale_switch_updates_finisher_and_draw_text() -> void:

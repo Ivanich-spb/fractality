@@ -75,7 +75,8 @@ func _ensure_layout() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	var overlay_style := StyleBoxFlat.new()
-	overlay_style.bg_color = Color(0.02, 0.025, 0.035, 0.82)
+	# Лёгкое затемнение: боковые котики-бойцы остаются видны рядом с меню.
+	overlay_style.bg_color = Color(0.02, 0.025, 0.035, 0.40)
 	overlay_style.border_color = Color("#f6c453")
 	overlay_style.set_border_width_all(0)
 	overlay_style.set_corner_radius_all(0)

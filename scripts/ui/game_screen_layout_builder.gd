@@ -8,6 +8,7 @@ const FinisherScene := preload("res://scenes/ui/finisher_scene.tscn")
 const DrawScene := preload("res://scenes/ui/draw_scene.tscn")
 const ResultOverlayScript := preload("res://scripts/ui/result_overlay.gd")
 const CenterBannerScript := preload("res://scripts/ui/center_banner.gd")
+const CatEyeBlinkScript := preload("res://scripts/ui/cat_eye_blink.gd")
 const META_BOARD_BACKDROP := "res://assets/sprites/ui/meta_board_frame_v5b.png"
 const META_BOARD_FRAME_SIZE := Vector2(466, 466)
 # Per-side отступы под асимметричный grid hole ассета (морда сверху → top больше).
@@ -50,6 +51,11 @@ static func build(owner: Control) -> Dictionary:
 
 	var field_frame := _make_meta_board_frame()
 	board_wrap.add_child(field_frame)
+
+	# Моргающие глаза кота в рамке (анимируются в сцене ничьей).
+	var eye_blink = CatEyeBlinkScript.new()
+	eye_blink.name = "CatEyeBlink"
+	field_frame.add_child(eye_blink)
 
 	var field_margin := MarginContainer.new()
 	field_margin.name = "MetaBoardContent"
@@ -116,6 +122,7 @@ static func build(owner: Control) -> Dictionary:
 		"center_banner": center_banner,
 		"result_overlay": result_overlay,
 		"transition_dip": transition_dip,
+		"eye_blink": eye_blink,
 	}
 
 

@@ -23,6 +23,7 @@ var _last_ability_interactive: bool = false
 var _last_ai_controlled: bool = false
 var _last_match_ended: bool = false
 var _last_is_winner: bool = false
+var _last_draw: bool = false
 var _finisher_role: String = ""
 var _finisher_kind: String = ""
 var _accent_color: Color = Color("#f7f1de")
@@ -88,6 +89,14 @@ func set_result_state(is_winner: bool, match_ended: bool) -> void:
 	_ensure_layout()
 	_last_is_winner = is_winner
 	_last_match_ended = match_ended
+	_refresh_texts()
+	_refresh_style()
+	_refresh_sprite_state()
+
+
+func set_draw_state(is_draw: bool) -> void:
+	_ensure_layout()
+	_last_draw = is_draw
 	_refresh_texts()
 	_refresh_style()
 	_refresh_sprite_state()
@@ -494,6 +503,8 @@ func _refresh_sprite_state() -> void:
 func _sprite_state_key() -> String:
 	if _finisher_role == "winner":
 		return "win_fractality" if _finisher_kind != "plain" else "win_plain"
+	if _last_draw:
+		return "draw"
 	if _finisher_role == "loser" or (_last_match_ended and not _last_is_winner):
 		if _finisher_kind == "spear":
 			return "status_burned"
@@ -519,6 +530,8 @@ func _sprite_state_candidates() -> Array[String]:
 			result = ["status_burned", "lose_fractality_victim", "hurt", "lose_plain", "idle"]
 		"status_frozen":
 			result = ["status_frozen", "lose_fractality_victim", "hurt", "lose_plain", "idle"]
+		"draw":
+			result = ["draw", "idle"]
 		_:
 			if primary != "idle":
 				result = [primary, "idle"]
