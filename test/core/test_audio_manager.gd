@@ -50,7 +50,11 @@ func test_audio_manager_records_ui_finisher_and_draw_keys() -> void:
 	assert_eq(audio.last_scope, "announcer")
 	assert_eq(audio.last_key, "finish_him")
 	assert_eq(audio.last_path, "res://assets/audio/announcer/finish_him.ogg")
-	assert_eq(audio.request_count, 6)
+
+	audio.play_ui("match_start")
+	assert_eq(audio.last_key, "match_start")
+	assert_eq(audio.last_path, "res://assets/audio/ui/match_start.ogg")
+	assert_eq(audio.request_count, 7)
 	audio.free()
 
 

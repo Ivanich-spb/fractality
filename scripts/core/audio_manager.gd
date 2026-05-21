@@ -16,7 +16,7 @@ const UI_AUDIO_REFS := {
 	"fractality_prompt": "res://assets/audio/ui/fractality_prompt.ogg",
 	"fractality_success": "res://assets/audio/ui/fractality_success.ogg",
 	"fractality_fail": "res://assets/audio/ui/fractality_fail.ogg",
-	"match_start": "",
+	"match_start": "res://assets/audio/ui/match_start.ogg",
 	"match_win": "",
 }
 

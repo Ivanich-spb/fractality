@@ -159,7 +159,7 @@ func handle_cell_selected(board_idx: int, cell_idx: int) -> bool:
 			hud.show_hint("UI_HINT_TARGET_BLOCKED")
 		return ability_accepted
 
-	_audio.play_ui(self, "click")
+	# Звук хода — character mark_place (в _on_move_made), без общего click.
 	var accepted: bool = game_state.make_move(board_idx, cell_idx)
 	if accepted:
 		_clear_sticky_hint()

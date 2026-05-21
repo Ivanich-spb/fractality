@@ -7,7 +7,7 @@ const Presenter := preload("res://scripts/ui/game_screen_presenter.gd")
 
 
 static func on_ability_used(screen, player: int, ability_id: String, target_board_idx: int) -> void:
-	screen._audio.play_ui(screen, "click")
+	screen._audio.play_character(screen, screen.game_state.get_character_for_player(player), "ability_start")
 	if screen.ability_targeting:
 		screen._ui_state = "normal"
 	var feedback_kind := _feedback_kind(ability_id)

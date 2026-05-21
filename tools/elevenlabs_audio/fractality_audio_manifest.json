@@ -236,6 +236,82 @@
       "music_length_ms": 28000,
       "force_instrumental": true,
       "prompt": "Instrumental fast arcade tactical battle loop for a feline board-fighting game, punchy chiptune drums, bright synth stabs, playful tension, 138 BPM, no vocals, no artist references, no copyrighted soundtrack references."
+    },
+    {
+      "id": "ui_match_start",
+      "kind": "sfx",
+      "target_path": "assets/audio/ui/match_start.ogg",
+      "ref_scope": "ui",
+      "ref_key": "match_start",
+      "duration_seconds": 0.8,
+      "loop": false,
+      "prompt": "Short confident arcade match-start confirm chime, upbeat positive whoosh stinger, one-shot, no melody copy."
+    },
+    {
+      "id": "raiden_mark_place",
+      "kind": "sfx",
+      "target_path": "assets/audio/characters/raiden/mark_place.ogg",
+      "ref_scope": "character",
+      "character_id": "raiden",
+      "ref_key": "mark_place",
+      "duration_seconds": 0.6,
+      "loop": false,
+      "prompt": "Short electric spark snap, tiny lightning zap as a mark is placed, comic arcade, one-shot."
+    },
+    {
+      "id": "shang_tsung_mark_place",
+      "kind": "sfx",
+      "target_path": "assets/audio/characters/shang_tsung/mark_place.ogg",
+      "ref_scope": "character",
+      "character_id": "shang_tsung",
+      "ref_key": "mark_place",
+      "duration_seconds": 0.6,
+      "loop": false,
+      "prompt": "Short eerie green soul whoosh, soft spectral shimmer as a mark is placed, comic arcade, one-shot."
+    },
+    {
+      "id": "scorpion_ability_start",
+      "kind": "sfx",
+      "target_path": "assets/audio/characters/scorpion/ability_start.ogg",
+      "ref_scope": "character",
+      "character_id": "scorpion",
+      "ref_key": "ability_start",
+      "duration_seconds": 1.0,
+      "loop": false,
+      "prompt": "Fiery hook chain launch, metallic spear whoosh with ember trail, arcade fighter ability, one-shot."
+    },
+    {
+      "id": "sub_zero_ability_start",
+      "kind": "sfx",
+      "target_path": "assets/audio/characters/sub_zero/ability_start.ogg",
+      "ref_scope": "character",
+      "character_id": "sub_zero",
+      "ref_key": "ability_start",
+      "duration_seconds": 1.0,
+      "loop": false,
+      "prompt": "Icy freeze burst, frost whoosh with crystallizing crackle, arcade fighter ability, one-shot."
+    },
+    {
+      "id": "raiden_ability_start",
+      "kind": "sfx",
+      "target_path": "assets/audio/characters/raiden/ability_start.ogg",
+      "ref_scope": "character",
+      "character_id": "raiden",
+      "ref_key": "ability_start",
+      "duration_seconds": 1.0,
+      "loop": false,
+      "prompt": "Powerful thunder zap, electric lightning strike crack, arcade fighter ability, one-shot."
+    },
+    {
+      "id": "shang_tsung_ability_start",
+      "kind": "sfx",
+      "target_path": "assets/audio/characters/shang_tsung/ability_start.ogg",
+      "ref_scope": "character",
+      "character_id": "shang_tsung",
+      "ref_key": "ability_start",
+      "duration_seconds": 1.0,
+      "loop": false,
+      "prompt": "Eerie soul drain, spectral wail whoosh sucking energy, dark arcade fighter ability, one-shot."
     }
   ]
 }

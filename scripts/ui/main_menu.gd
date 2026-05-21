@@ -113,6 +113,16 @@ func get_title_text() -> String:
 	return _title_label.text
 
 
+func get_left_preview_sprite_path_for_test() -> String:
+	_ensure_layout()
+	return _left_preview.get_active_sprite_path_for_test()
+
+
+func get_right_preview_sprite_path_for_test() -> String:
+	_ensure_layout()
+	return _right_preview.get_active_sprite_path_for_test()
+
+
 func _ensure_layout() -> void:
 	if _menu_layer != null:
 		return
@@ -244,6 +254,7 @@ func _make_character_selector(left_side: bool) -> VBoxContainer:
 	selector.add_child(up_button)
 
 	var preview = PlayerPanelScene.instantiate()
+	preview.set_menu_preview_mode(true)
 	preview.set_active(true)
 	selector.add_child(preview)
 
@@ -357,7 +368,7 @@ func _on_pve_pressed() -> void:
 
 
 func _on_start_pressed() -> void:
-	_audio.play_ui(self, "click")
+	_audio.play_ui(self, "match_start")
 	_start_mode(selected_mode)
 
 
