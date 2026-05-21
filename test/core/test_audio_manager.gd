@@ -40,10 +40,17 @@ func test_audio_manager_records_ui_finisher_and_draw_keys() -> void:
 	assert_eq(audio.last_key, "fractality_title")
 	assert_eq(audio.last_path, "res://assets/audio/announcer/fractality_title.ogg")
 
-	audio.play_announcer("scorpion_wins_plain")
-	assert_eq(audio.last_key, "scorpion_wins_plain")
-	assert_eq(audio.last_path, "res://assets/audio/announcer/scorpion_wins_plain.ogg")
-	assert_eq(audio.request_count, 5)
+	audio.play_character(ScorpionCharacter, "voice_fractality")
+	assert_eq(audio.last_scope, "character")
+	assert_eq(audio.last_key, "voice_fractality")
+	assert_eq(audio.last_path, "res://assets/audio/announcer/scorpion_wins.ogg",
+		"Победная линия — единый character-scoped {char}_wins.ogg")
+
+	audio.play_announcer("finish_him")
+	assert_eq(audio.last_scope, "announcer")
+	assert_eq(audio.last_key, "finish_him")
+	assert_eq(audio.last_path, "res://assets/audio/announcer/finish_him.ogg")
+	assert_eq(audio.request_count, 6)
 	audio.free()
 
 

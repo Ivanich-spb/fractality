@@ -15,16 +15,16 @@ fractality_pattern = Array[Vector2i]([Vector2i(0, 2), Vector2i(1, 1), Vector2i(2
 audio_refs = {
 "ability_hit": "",
 "ability_start": "",
-"finisher_announcer": "res://assets/audio/announcer/sub_zero_wins_fractality.ogg",
+"finisher_announcer": "res://assets/audio/announcer/sub_zero_wins.ogg",
 "finisher_impact": "res://assets/audio/finishers/sub_zero/impact.ogg",
 "finisher_setup": "",
 "finisher_victim_meow": "res://assets/audio/finishers/sub_zero/victim_meow.ogg",
 "mark_place": "res://assets/audio/characters/sub_zero/mark_place.ogg",
 "voice_draw": "",
-"voice_fractality": "res://assets/audio/announcer/sub_zero_wins_fractality.ogg",
+"voice_fractality": "res://assets/audio/announcer/sub_zero_wins.ogg",
 "voice_hurt": "",
 "voice_lose": "",
-"voice_win_plain": "res://assets/audio/announcer/sub_zero_wins_plain.ogg"
+"voice_win_plain": "res://assets/audio/announcer/sub_zero_wins.ogg"
 }
 sprite_refs = {
 "ability_start": "res://assets/sprites/characters/sub_zero/ability_start_v5.png",

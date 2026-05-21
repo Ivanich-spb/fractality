@@ -25,6 +25,8 @@ static func start_finisher_payoff(screen) -> void:
 	winner_panel.set_finisher_state("winner", finisher_kind)
 	loser_panel.set_finisher_state("loser", finisher_kind)
 	screen.finisher_scene.play_finisher(winner_character, loser_character, side_for_player(loser))
+	# «FRACTALITY!» announcer звучит здесь — после успешного паттерна, а не на win-beat.
+	screen._audio.play_announcer(screen, "fractality_title")
 	screen._audio.play_finisher(screen, winner_character, "finisher_impact")
 	screen._audio.play_finisher(screen, winner_character, "finisher_victim_meow")
 	screen.hud.show_hint("UI_FINISHER_PLAYING", {
@@ -63,8 +65,15 @@ static func apply_fractality_outcome(screen, success: bool) -> void:
 		screen._audio.play_character(screen, winner_character, "voice_win_plain")
 	if screen.finisher_scene != null:
 		screen.finisher_scene.hide_finisher()
-	screen._play_dip()
-	screen._show_result_overlay()
+	if success:
+		# Финишер уже отыграл — сразу к result overlay.
+		screen._play_dip()
+		screen._show_result_overlay()
+	else:
+		# Провал Fractality получает короткий plain-win бит (винер скромно
+		# торжествует, проигравший грустно умывается) перед result overlay.
+		screen._ui_state = "match_ended"
+		screen._schedule_plain_win_result_overlay()
 	screen._fractality_winner = BoardLogic.EMPTY
 
 

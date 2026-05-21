@@ -14,6 +14,7 @@ var _portrait_label: Label
 var _name_label: Label
 var _ability_button: Button
 var _portrait_frame: PanelContainer
+var _impact_overlay: ColorRect
 var _last_character = null
 var _last_active: bool = false
 var _last_can_use_ability: bool = true
@@ -109,6 +110,11 @@ func clear_finisher_state() -> void:
 	_finisher_kind = ""
 	rotation = 0.0
 	scale = Vector2.ONE
+	if _portrait_frame != null:
+		_portrait_frame.rotation = 0.0
+		_portrait_frame.scale = Vector2.ONE
+	if _impact_overlay != null:
+		_impact_overlay.color.a = 0.0
 	_refresh_texts()
 	_refresh_style()
 	_refresh_sprite_state()
@@ -285,6 +291,12 @@ func _ensure_layout() -> void:
 	_portrait_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_portrait_label.add_theme_font_size_override("font_size", 34)
 	portrait_stack.add_child(_portrait_label)
+
+	_impact_overlay = ColorRect.new()
+	_impact_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_impact_overlay.color = Color(1, 1, 1, 0.0)
+	_impact_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	portrait_stack.add_child(_impact_overlay)
 
 	_symbol_label = _make_label("?")
 	_symbol_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -515,28 +527,94 @@ func _sprite_state_candidates() -> Array[String]:
 	return result
 
 
+## Многофазная in-panel расправа (~3 с): винер кастует в своей панели, жертва
+## получает эффект в своей. Трансформируем квадратный _portrait_frame (rotation/
+## scale — post-layout, не конфликтуют с HBox), а не position панели.
 func _play_finisher_motion() -> void:
 	_kill_motion_tween()
 	if not is_inside_tree():
 		return
+	_reset_finisher_transforms()
+	if _finisher_role == "winner":
+		_play_winner_motion()
+	elif _finisher_role == "loser":
+		_play_loser_motion()
+
+
+func _reset_finisher_transforms() -> void:
 	pivot_offset = size * 0.5
-	if _finisher_role == "winner" and _finisher_kind != "plain":
-		_motion_tween = create_tween()
-		_motion_tween.tween_property(self, "scale", Vector2(1.06, 1.06), 0.12)
-		_motion_tween.tween_property(self, "scale", Vector2.ONE, 0.18)
-	elif _finisher_role == "loser" and _finisher_kind == "freeze":
-		_motion_tween = create_tween()
-		_motion_tween.tween_property(self, "rotation", deg_to_rad(-5.0), 0.10)
-		_motion_tween.tween_property(self, "rotation", deg_to_rad(7.0), 0.12)
-		_motion_tween.tween_property(self, "rotation", deg_to_rad(-9.0), 0.12)
-	elif _finisher_role == "loser" and _finisher_kind == "spear":
-		_motion_tween = create_tween()
-		_motion_tween.tween_property(self, "rotation", deg_to_rad(-3.0), 0.08)
-		_motion_tween.parallel().tween_property(self, "scale", Vector2(1.03, 1.03), 0.08)
-		_motion_tween.tween_property(self, "rotation", deg_to_rad(2.5), 0.10)
-		_motion_tween.parallel().tween_property(self, "scale", Vector2(0.98, 0.98), 0.10)
-		_motion_tween.tween_property(self, "rotation", 0.0, 0.10)
-		_motion_tween.parallel().tween_property(self, "scale", Vector2.ONE, 0.10)
+	scale = Vector2.ONE
+	rotation = 0.0
+	if _portrait_frame != null:
+		_portrait_frame.pivot_offset = _portrait_frame.size * 0.5
+		_portrait_frame.rotation = 0.0
+		_portrait_frame.scale = Vector2.ONE
+	if _impact_overlay != null:
+		_impact_overlay.color.a = 0.0
+
+
+func _play_winner_motion() -> void:
+	_motion_tween = create_tween()
+	if _finisher_kind == "plain":
+		# Скромное торжество для обычной победы (провал Fractality).
+		_motion_tween.tween_property(self, "scale", Vector2(1.05, 1.05), 0.14)
+		_motion_tween.tween_property(self, "scale", Vector2.ONE, 0.2)
+		return
+	if _portrait_frame == null:
+		return
+	# Замах → каст-вспышка лапы → удержание.
+	_motion_tween.tween_property(_portrait_frame, "scale", Vector2(1.08, 1.08), 0.5) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_motion_tween.parallel().tween_property(self, "scale", Vector2(1.03, 1.03), 0.5)
+	_motion_tween.tween_property(_portrait_frame, "scale", Vector2(1.18, 1.18), 0.18) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	if _impact_overlay != null:
+		_impact_overlay.color = Color(1, 1, 1, 0.0)
+		_motion_tween.parallel().tween_property(_impact_overlay, "color:a", 0.85, 0.12)
+		_motion_tween.tween_property(_impact_overlay, "color:a", 0.0, 0.45)
+	_motion_tween.tween_property(_portrait_frame, "scale", Vector2(1.06, 1.06), 0.35) \
+		.set_trans(Tween.TRANS_SINE)
+	_motion_tween.tween_interval(2.0)
+
+
+func _play_loser_motion() -> void:
+	_motion_tween = create_tween()
+	if _portrait_frame == null:
+		return
+	if _finisher_kind == "plain":
+		# «Грустно умывается»: лёгкое покачивание без расправы.
+		_motion_tween.tween_property(_portrait_frame, "rotation", deg_to_rad(-4.0), 0.5) \
+			.set_trans(Tween.TRANS_SINE)
+		_motion_tween.tween_property(_portrait_frame, "rotation", deg_to_rad(3.0), 0.6)
+		_motion_tween.tween_property(_portrait_frame, "rotation", 0.0, 0.5)
+		return
+	# Фаза 1 — brace.
+	_motion_tween.tween_property(_portrait_frame, "scale", Vector2(0.95, 0.95), 0.5)
+	# Фаза 2 — impact: тряска + локальная вспышка эффекта (лёд/огонь).
+	var flash := Color("#6ad9ff") if _finisher_kind == "freeze" else Color("#ff7820")
+	if _impact_overlay != null:
+		_impact_overlay.color = Color(flash.r, flash.g, flash.b, 0.0)
+		_motion_tween.parallel().tween_property(_impact_overlay, "color:a", 0.7, 0.12)
+	_motion_tween.tween_property(_portrait_frame, "rotation", deg_to_rad(7.0), 0.07)
+	_motion_tween.tween_property(_portrait_frame, "rotation", deg_to_rad(-7.0), 0.07)
+	_motion_tween.tween_property(_portrait_frame, "rotation", deg_to_rad(4.0), 0.07)
+	if _impact_overlay != null:
+		_motion_tween.parallel().tween_property(_impact_overlay, "color:a", 0.28, 0.2)
+	# Фаза 3 — реакция жертвы.
+	if _finisher_kind == "freeze":
+		_motion_tween.tween_property(_portrait_frame, "rotation", deg_to_rad(-11.0), 1.0) \
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+		_motion_tween.parallel().tween_property(_portrait_frame, "scale", Vector2(1.0, 0.9), 1.0)
+		_motion_tween.tween_interval(1.0)
+	else:
+		_motion_tween.tween_property(_portrait_frame, "rotation", deg_to_rad(10.0), 0.35) \
+			.set_trans(Tween.TRANS_BACK)
+		_motion_tween.parallel().tween_property(_portrait_frame, "scale", Vector2(0.96, 0.96), 0.35)
+		_motion_tween.tween_interval(1.4)
+
+
+func has_finisher_motion_for_test() -> bool:
+	return _motion_tween != null and is_instance_valid(_motion_tween)
 
 
 func _kill_motion_tween() -> void:

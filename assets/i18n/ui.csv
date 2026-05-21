@@ -32,7 +32,8 @@ UI_FRACTALITY_TIMEOUT,Too slow,Не успел
 UI_FRACTALITY_WRONG,Wrong cell,Не та клетка
 UI_FRACTALITY_FINISH_TIMER_URGENT,Hurry! {time}s,Скорее! {time}с
 UI_FRACTALITY_MISS,Wrong cell! -2s,Не та клетка! -2с
-UI_WIN_BEAT,{name} wins! Fractality!,{name} побеждает! Фракталити!
+UI_WIN_BEAT,{name} - FINISH HIM!,{name} - ДОБЕЙ ЕГО!
+UI_FRACTALITY_BANNER,FRACTALITY!,ФРАКТАЛИТИ!
 UI_FINISHER_PLAYING,{name} finisher,{name}: финишер
 UI_FINISHER_FREEZE_PAYOFF,Ice rink!,Ледяной каток!
 UI_FINISHER_SPEAR_PAYOFF,Hook pull!,Рывок гарпуном!

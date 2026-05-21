@@ -56,9 +56,9 @@ func test_vertical_slice_resources_define_expected_characters() -> void:
 	assert_eq(scorpion.audio_refs["mark_place"],
 		"res://assets/audio/characters/scorpion/mark_place.ogg")
 	assert_eq(scorpion.audio_refs["voice_fractality"],
-		"res://assets/audio/announcer/scorpion_wins_fractality.ogg")
+		"res://assets/audio/announcer/scorpion_wins.ogg")
 	assert_eq(scorpion.audio_refs["voice_win_plain"],
-		"res://assets/audio/announcer/scorpion_wins_plain.ogg")
+		"res://assets/audio/announcer/scorpion_wins.ogg")
 
 	assert_eq(sub_zero.internal_id, "sub_zero")
 	assert_eq(sub_zero.display_name, "Sub-Furro")
@@ -77,9 +77,9 @@ func test_vertical_slice_resources_define_expected_characters() -> void:
 	assert_eq(sub_zero.audio_refs["mark_place"],
 		"res://assets/audio/characters/sub_zero/mark_place.ogg")
 	assert_eq(sub_zero.audio_refs["voice_fractality"],
-		"res://assets/audio/announcer/sub_zero_wins_fractality.ogg")
+		"res://assets/audio/announcer/sub_zero_wins.ogg")
 	assert_eq(sub_zero.audio_refs["voice_win_plain"],
-		"res://assets/audio/announcer/sub_zero_wins_plain.ogg")
+		"res://assets/audio/announcer/sub_zero_wins.ogg")
 
 	assert_eq(raiden.internal_id, "raiden")
 	assert_eq(raiden.display_name, "Raithunder")

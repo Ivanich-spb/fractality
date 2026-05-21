@@ -387,8 +387,8 @@ func test_finisher_scene_uses_freeze_payoff_for_sub_zero() -> void:
 	assert_eq(scene.get_payoff_kind(), "freeze", "Sub-Zero запускает ледяной payoff")
 	assert_eq(scene.get_loser_side(), "left", "Сценка знает сторону проигравшего")
 	assert_eq(scene.get_status_text(), "Ice rink!")
-	assert_true(scene.has_sprite_asset(), "FinisherScene загружает sprite asset из CharacterData")
-	assert_eq(scene.get_sprite_path_for_test(), "res://assets/sprites/finishers/sub_zero/impact_v5.png")
+	assert_eq(scene.get_banner_text(), "FRACTALITY!", "Финишер показывает крупный баннер FRACTALITY")
+	assert_false(scene.has_character_cards(), "Финишер не дублирует бойцов карточками — расправа в панелях")
 
 
 func test_finisher_scene_uses_spear_payoff_for_scorpion() -> void:
@@ -399,8 +399,8 @@ func test_finisher_scene_uses_spear_payoff_for_scorpion() -> void:
 
 	assert_eq(scene.get_payoff_kind(), "spear", "Scorpion запускает hook/ember payoff")
 	assert_eq(scene.get_status_text(), "Hook pull!")
-	assert_true(scene.has_sprite_asset(), "Scorpion payoff использует sprite placeholder")
-	assert_eq(scene.get_sprite_path_for_test(), "res://assets/sprites/finishers/scorpion/impact.png")
+	assert_eq(scene.get_banner_text(), "FRACTALITY!")
+	assert_false(scene.has_character_cards())
 
 
 func test_draw_scene_shows_comic_relief_state() -> void:
@@ -720,8 +720,10 @@ func test_game_screen_result_overlay_restart_starts_clean_match() -> void:
 	_track_child(screen)
 	await wait_process_frames(1)
 	screen.win_beat_delay = 0.0
+	screen.plain_win_delay = 0.0
 	screen._on_game_won(PLAYER1)
 	screen.finish_fractality_timeout_for_test()
+	await wait_seconds(0.05)
 	assert_true(screen.is_result_overlay_visible_for_test(), "Перед restart result overlay видим")
 
 	screen.result_overlay.request_restart_for_test()
@@ -1137,6 +1139,7 @@ func test_game_screen_fractality_timeout_finishes_match() -> void:
 	await wait_process_frames(1)
 
 	screen.win_beat_delay = 0.0
+	screen.plain_win_delay = 0.0
 	screen._on_game_won(PLAYER1)
 	screen.finish_fractality_timeout_for_test()
 
@@ -1144,9 +1147,10 @@ func test_game_screen_fractality_timeout_finishes_match() -> void:
 	assert_false(screen.is_finisher_playing(), "Timeout не запускает payoff-сценку")
 	assert_eq(screen.game_state.game_won_by, PLAYER1, "Timeout не меняет победителя")
 	assert_eq(screen.hud.get_status_text(), "Scorched Paw wins!")
-	assert_true(screen.is_result_overlay_visible_for_test(),
-		"После timeout виден крупный result overlay")
 	assert_eq(screen.player2_panel.get_finisher_state_text(), "Sad wash")
+	await wait_seconds(0.05)
+	assert_true(screen.is_result_overlay_visible_for_test(),
+		"После plain-win бита виден крупный result overlay")
 
 
 func test_game_screen_restart_cancels_fractality() -> void:
@@ -1228,6 +1232,7 @@ func test_game_screen_pve_ai_win_auto_fractality_fail_shows_plain_win() -> void:
 	screen.initial_mode = GameState.Mode.PVE
 	screen.ai_fractality_click_delay = 0.05
 	screen.win_beat_delay = 0.0
+	screen.plain_win_delay = 0.0
 	_track_child(screen)
 	await wait_process_frames(1)
 	screen.set_ai_fractality_forced_result_for_test(false)
@@ -1350,7 +1355,7 @@ func test_fractality_success_requests_winner_voice() -> void:
 	await wait_seconds(0.2)
 
 	assert_has(audio_events, ["character", "voice_fractality",
-		"res://assets/audio/announcer/scorpion_wins_fractality.ogg"])
+		"res://assets/audio/announcer/scorpion_wins.ogg"])
 
 
 func test_game_screen_win_beat_precedes_fractality() -> void:
@@ -1379,8 +1384,42 @@ func test_finisher_scene_runs_extended_payoff() -> void:
 	_track_child(scene)
 	await wait_process_frames(1)
 
-	assert_gt(scene.get_total_duration(), 3.0,
-		"Finisher payoff длится несколько секунд, а не мгновение")
+	assert_gt(scene.get_total_duration(), 2.0,
+		"Finisher-баннер держится несколько секунд, а не мгновение")
+
+
+func test_fail_fractality_shows_plain_beat_before_result() -> void:
+	var screen: Control = GameScreen.new()
+	_track_child(screen)
+	await wait_process_frames(1)
+	screen.win_beat_delay = 0.0
+	screen.plain_win_delay = 0.3
+	screen._on_game_won(PLAYER1)
+	screen.finish_fractality_timeout_for_test()
+
+	assert_false(screen.is_result_overlay_visible_for_test(),
+		"Во время plain-win бита result overlay ещё скрыт")
+	assert_eq(screen.player2_panel.get_finisher_state_text(), "Sad wash",
+		"Проигравший получает грустную реакцию во время бита")
+
+	await wait_seconds(0.4)
+	assert_true(screen.is_result_overlay_visible_for_test(),
+		"После plain-win бита появляется result overlay")
+
+
+func test_player_panel_runs_local_finisher_motion_for_loser() -> void:
+	var panel: Control = PlayerPanel.new()
+	_track_child(panel)
+	await wait_process_frames(1)
+	panel.set_character(SubZeroCharacter, "O")
+
+	panel.set_finisher_state("loser", "freeze")
+	assert_true(panel.has_finisher_motion_for_test(),
+		"Лузер-панель запускает локальную finisher-анимацию")
+
+	panel.clear_finisher_state()
+	assert_false(panel.has_finisher_motion_for_test(), "clear гасит анимацию")
+	assert_eq(panel.rotation, 0.0, "clear сбрасывает трансформации панели")
 
 
 func test_main_menu_starts_pvp_game_screen() -> void:

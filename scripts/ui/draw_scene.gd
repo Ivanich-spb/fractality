@@ -13,6 +13,7 @@ var _right_label: Label
 var _left_character = null
 var _right_character = null
 var _showing: bool = false
+var _motion_tweens: Array[Tween] = []
 
 const DISCO_PATH := "res://assets/sprites/draw_scene/disco_ball.png"
 const CATS_DRINKING_PATH := "res://assets/sprites/draw_scene/cats_drinking_loop.png"
@@ -37,6 +38,7 @@ func hide_draw() -> void:
 	_ensure_layout()
 	_showing = false
 	visible = false
+	_kill_motion_tweens()
 
 
 func is_showing() -> bool:
@@ -156,9 +158,40 @@ func _refresh_texts() -> void:
 func _play_placeholder_motion() -> void:
 	if not is_inside_tree():
 		return
-	var tween := create_tween()
-	tween.tween_property(_title_label, "scale", Vector2(1.08, 1.08), 0.14)
-	tween.tween_property(_title_label, "scale", Vector2.ONE, 0.18)
+	_kill_motion_tweens()
+
+	# Заголовок: pop + лёгкое покачивание.
+	_title_label.pivot_offset = _title_label.size * 0.5
+	var title_tween := create_tween()
+	title_tween.tween_property(_title_label, "scale", Vector2(1.12, 1.12), 0.16) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	title_tween.tween_property(_title_label, "scale", Vector2.ONE, 0.2)
+	_motion_tweens.append(title_tween)
+
+	# Дискошар: непрерывное вращение.
+	if _disco_texture != null:
+		_disco_texture.pivot_offset = _disco_texture.size * 0.5
+		var disco_tween := create_tween().set_loops()
+		disco_tween.tween_property(_disco_texture, "rotation", TAU, 2.4) \
+			.from(0.0).set_trans(Tween.TRANS_LINEAR)
+		_motion_tweens.append(disco_tween)
+
+	# Котики пьют молочко: мягкое покачивание.
+	if _cats_texture != null:
+		_cats_texture.pivot_offset = _cats_texture.size * 0.5
+		var sway := create_tween().set_loops()
+		sway.tween_property(_cats_texture, "rotation", deg_to_rad(2.5), 0.9) \
+			.set_trans(Tween.TRANS_SINE)
+		sway.tween_property(_cats_texture, "rotation", deg_to_rad(-2.5), 0.9) \
+			.set_trans(Tween.TRANS_SINE)
+		_motion_tweens.append(sway)
+
+
+func _kill_motion_tweens() -> void:
+	for tween: Tween in _motion_tweens:
+		if tween != null and is_instance_valid(tween):
+			tween.kill()
+	_motion_tweens.clear()
 
 
 func _character_name(character) -> String:

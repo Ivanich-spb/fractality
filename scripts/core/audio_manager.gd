@@ -33,12 +33,11 @@ const MUSIC_REFS := {
 	"battle_loop": "res://assets/audio/music/battle_loop.ogg",
 }
 
+## Только реально проигрываемые через play_announcer ключи.
+## Линии «{cat} wins!» — character-scoped (play_character → audio_refs из .tres).
 const ANNOUNCER_REFS := {
 	"fractality_title": "res://assets/audio/announcer/fractality_title.ogg",
-	"scorpion_wins_plain": "res://assets/audio/announcer/scorpion_wins_plain.ogg",
-	"scorpion_wins_fractality": "res://assets/audio/announcer/scorpion_wins_fractality.ogg",
-	"sub_zero_wins_plain": "res://assets/audio/announcer/sub_zero_wins_plain.ogg",
-	"sub_zero_wins_fractality": "res://assets/audio/announcer/sub_zero_wins_fractality.ogg",
+	"finish_him": "res://assets/audio/announcer/finish_him.ogg",
 }
 
 var last_scope: String = ""

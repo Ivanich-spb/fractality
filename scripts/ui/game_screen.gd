@@ -47,7 +47,8 @@ var ai_fractality_click_delay: float = 0.3
 ## Пауза «момент победы» перед запуском Fractality-челленджа.
 var win_beat_delay: float = 2.0
 var finisher_result_delay: float = 0.8
-var draw_result_delay: float = 5.0
+var draw_result_delay: float = 3.0
+var plain_win_delay: float = 2.0
 var ai_thinking: bool = false
 var _sticky_hint_key: String = ""
 var _sticky_hint_values: Dictionary = {}
@@ -437,6 +438,23 @@ func _show_fractality_result_after_delay(run_id: int) -> void:
 	MatchEndControllerScript.apply_fractality_outcome(self, true)
 
 
+## Провал/таймаут Fractality: дать «plain win»-биту проиграться, прежде чем
+## показать result overlay.
+func _schedule_plain_win_result_overlay() -> void:
+	var run_id := _match_run_id
+	call_deferred("_show_plain_win_result_after_delay", run_id)
+
+
+func _show_plain_win_result_after_delay(run_id: int) -> void:
+	if not is_inside_tree():
+		return
+	await get_tree().create_timer(maxf(plain_win_delay, 0.0)).timeout
+	if _match_run_id != run_id or _ui_state != UI_STATE_MATCH_ENDED:
+		return
+	_play_dip()
+	_show_result_overlay()
+
+
 func _schedule_draw_result_overlay() -> void:
 	var run_id := _match_run_id
 	call_deferred("_show_draw_result_after_delay", run_id)
@@ -539,7 +557,7 @@ func _play_win_beat(player: int) -> void:
 	_show_center_banner("UI_WIN_BEAT", {
 		"name": _character_display_name(winner_character),
 	}, maxf(win_beat_delay, 0.1))
-	_audio.play_announcer(self, "fractality_title")
+	_audio.play_announcer(self, "finish_him")
 
 
 func _start_fractality_after_win_beat(run_id: int, player: int) -> void:
