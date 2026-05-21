@@ -171,44 +171,49 @@
       "prompt": "Low dark theatrical arcade announcer, original voice, dramatic but clean pronunciation, says: \"Fractality!\""
     },
     {
-      "id": "announcer_scorpion_wins_plain",
+      "id": "announcer_finish_him",
       "kind": "tts",
-      "target_path": "assets/audio/announcer/scorpion_wins_plain.ogg",
-      "ref_scope": "character",
-      "character_id": "scorpion",
-      "ref_key": "voice_win_plain",
-      "text": "Scorpion wins!",
-      "prompt": "Low dark theatrical arcade announcer, original voice, says: \"Scorpion wins!\""
+      "target_path": "assets/audio/announcer/finish_him.ogg",
+      "ref_scope": "announcer",
+      "ref_key": "finish_him",
+      "text": "Finish him!",
+      "prompt": "Low dark theatrical arcade announcer, original voice, commanding pre-finisher call, says: \"Finish him!\""
     },
     {
-      "id": "announcer_scorpion_wins_fractality",
+      "id": "announcer_scorpion_wins",
       "kind": "tts",
-      "target_path": "assets/audio/announcer/scorpion_wins_fractality.ogg",
-      "ref_scope": "character",
-      "character_id": "scorpion",
-      "ref_key": "voice_fractality",
-      "text": "Scorpion wins! Fractality!",
-      "prompt": "Low dark theatrical arcade announcer, original voice, heightened finisher energy, says: \"Scorpion wins! Fractality!\""
+      "target_path": "assets/audio/announcer/scorpion_wins.ogg",
+      "ref_scope": "announcer",
+      "ref_key": "scorpion_wins",
+      "text": "Scorched Paw wins!",
+      "prompt": "Low dark theatrical arcade announcer, original voice, says: \"Scorched Paw wins!\""
     },
     {
-      "id": "announcer_sub_zero_wins_plain",
+      "id": "announcer_sub_zero_wins",
       "kind": "tts",
-      "target_path": "assets/audio/announcer/sub_zero_wins_plain.ogg",
-      "ref_scope": "character",
-      "character_id": "sub_zero",
-      "ref_key": "voice_win_plain",
-      "text": "Sub-Zero wins!",
-      "prompt": "Low dark theatrical arcade announcer, original voice, says: \"Sub-Zero wins!\""
+      "target_path": "assets/audio/announcer/sub_zero_wins.ogg",
+      "ref_scope": "announcer",
+      "ref_key": "sub_zero_wins",
+      "text": "Sub-Furro wins!",
+      "prompt": "Low dark theatrical arcade announcer, original voice, says: \"Sub-Furro wins!\""
     },
     {
-      "id": "announcer_sub_zero_wins_fractality",
+      "id": "announcer_raiden_wins",
       "kind": "tts",
-      "target_path": "assets/audio/announcer/sub_zero_wins_fractality.ogg",
-      "ref_scope": "character",
-      "character_id": "sub_zero",
-      "ref_key": "voice_fractality",
-      "text": "Sub-Zero wins! Fractality!",
-      "prompt": "Low dark theatrical arcade announcer, original voice, heightened finisher energy, says: \"Sub-Zero wins! Fractality!\""
+      "target_path": "assets/audio/announcer/raiden_wins.ogg",
+      "ref_scope": "announcer",
+      "ref_key": "raiden_wins",
+      "text": "Raithunder wins!",
+      "prompt": "Low dark theatrical arcade announcer, original voice, says: \"Raithunder wins!\""
+    },
+    {
+      "id": "announcer_shang_tsung_wins",
+      "kind": "tts",
+      "target_path": "assets/audio/announcer/shang_tsung_wins.ogg",
+      "ref_scope": "announcer",
+      "ref_key": "shang_tsung_wins",
+      "text": "Shawmancer wins!",
+      "prompt": "Low dark theatrical arcade announcer, original voice, says: \"Shawmancer wins!\""
     },
     {
       "id": "music_menu_loop",
