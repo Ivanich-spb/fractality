@@ -50,6 +50,12 @@ func stop_music(owner: Node) -> void:
 		audio.stop_music()
 
 
+func duck_music(owner: Node, ducked: bool) -> void:
+	var audio = _audio_manager(owner)
+	if audio != null and audio.has_method("duck_music"):
+		audio.duck_music(ducked)
+
+
 func set_music_enabled(owner: Node, enabled: bool) -> void:
 	var audio = _audio_manager(owner)
 	if audio != null and audio.has_method("set_music_enabled"):

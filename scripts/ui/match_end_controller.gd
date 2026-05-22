@@ -88,6 +88,7 @@ static func handle_draw(screen) -> void:
 		screen.game_state.get_character_for_player(BoardLogic.PLAYER1),
 		screen.game_state.get_character_for_player(BoardLogic.PLAYER2))
 	screen._audio.play_draw(screen, "milk_sip_loop")
+	screen._audio.duck_music(screen, true)
 	if screen.eye_blink != null:
 		screen.eye_blink.start_blinking()
 	screen.hud.show_draw()

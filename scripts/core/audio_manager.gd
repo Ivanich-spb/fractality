@@ -50,6 +50,10 @@ var settings_path: String = "user://settings.cfg"
 
 var _music_player: AudioStreamPlayer
 var _last_music_key: String = ""
+var _music_base_db: float = 0.0
+const MUSIC_LOOP_VOLUME_DB := -13.0
+const MUSIC_INTRO_VOLUME_DB := -4.0
+const MUSIC_DUCK_OFFSET_DB := -14.0
 var _announcer_player: AudioStreamPlayer
 var _loop_players: Dictionary = {}
 var _last_playback_frame_by_id: Dictionary = {}
@@ -132,10 +136,21 @@ func play_music(key: String) -> bool:
 	if _music_player == null:
 		_music_player = AudioStreamPlayer.new()
 		add_child(_music_player)
-	_music_player.volume_db = 0.0
+	# Фоновые лупы тише, чем заставочный intro; запоминаем базу для дакинга.
+	_music_base_db = MUSIC_LOOP_VOLUME_DB if key.ends_with("_loop") else MUSIC_INTRO_VOLUME_DB
+	_music_player.volume_db = _music_base_db
 	_music_player.stream = stream
 	_music_player.play()
 	return true
+
+
+## Приглушает музыку на концовках (win/draw), чтобы были слышны SFX и голоса.
+func duck_music(ducked: bool) -> void:
+	if _music_player == null:
+		return
+	var target := (_music_base_db + MUSIC_DUCK_OFFSET_DB) if ducked else _music_base_db
+	var tween := create_tween()
+	tween.tween_property(_music_player, "volume_db", target, 0.4)
 
 
 func stop_music() -> void:

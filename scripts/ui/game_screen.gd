@@ -112,6 +112,7 @@ func start_new_game(game_mode: int = -1) -> void:
 	_last_freeze_user_player = BoardLogic.EMPTY
 	_last_freeze_board_idx = -1
 	_audio.stop_draw_loop(self)
+	_audio.duck_music(self, false)
 	if eye_blink != null:
 		eye_blink.stop_blinking()
 	_clear_sticky_hint()
@@ -589,6 +590,7 @@ func _play_win_beat(player: int) -> void:
 	}, maxf(win_beat_delay, 0.1))
 	_audio.play_ui(self, "match_win")
 	_audio.play_announcer(self, "finish_him")
+	_audio.duck_music(self, true)
 
 
 func _start_fractality_after_win_beat(run_id: int, player: int) -> void:

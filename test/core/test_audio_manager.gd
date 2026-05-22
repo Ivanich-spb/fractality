@@ -107,24 +107,27 @@ func test_audio_manager_draw_loop_can_stop_safely() -> void:
 	audio.free()
 
 
-func test_audio_manager_music_methods_are_safe_without_files() -> void:
+func test_audio_manager_music_methods_are_safe() -> void:
+	var temp := "user://test_audio_methods.cfg"
 	var audio: Node = AudioManagerScript.new()
+	# Temp settings_path: тест не должен перезаписывать реальный user cfg.
+	audio.settings_path = temp
 	add_child(audio)
 
 	var played: bool = audio.play_music("menu_loop")
-
-	assert_false(played, "Отсутствующий music loop безопасно пропускается")
+	assert_true(played, "Существующий music loop проигрывается")
 	assert_eq(audio.last_scope, "music")
 	assert_eq(audio.last_key, "menu_loop")
 	assert_eq(audio.last_path, "res://assets/audio/music/menu_loop.ogg")
 
 	audio.set_music_enabled(false)
-	audio.play_music("splash_intro")
-	assert_eq(audio.last_path, "res://assets/audio/music/splash_intro.ogg")
-	audio.play_music("battle_loop")
+	var played_off: bool = audio.play_music("battle_loop")
+	assert_false(played_off, "При выключенной музыке play_music не запускает звук")
 	assert_eq(audio.last_path, "res://assets/audio/music/battle_loop.ogg")
 	audio.stop_music()
 	audio.free()
+	if FileAccess.file_exists(temp):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(temp))
 
 
 func test_audio_manager_sfx_toggle_records_without_playing() -> void:
