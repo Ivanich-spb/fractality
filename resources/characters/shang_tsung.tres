@@ -52,6 +52,6 @@ sprite_refs = {
 "status_shocked": "res://assets/sprites/characters/shang_tsung/status_shocked_v2.png",
 "status_soul_drained": "res://assets/sprites/characters/shang_tsung/status_soul_drained_v2.png",
 "thinking": "res://assets/sprites/characters/shang_tsung/thinking_v2.png",
-"win_fractality": "res://assets/sprites/characters/shang_tsung/win_fractality_v2.png",
+"win_fractality": "res://assets/sprites/characters/shang_tsung/win_fractality_v3.png",
 "win_plain": "res://assets/sprites/characters/shang_tsung/win_plain_v2.png"
 }

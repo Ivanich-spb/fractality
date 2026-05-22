@@ -113,9 +113,17 @@ static func handle_finisher_finished(screen) -> void:
 
 static func fractality_kind_for_player(screen, player: int) -> String:
 	var character = screen.game_state.get_character_for_player(player)
-	if character != null and character.ability_id == "freeze_board":
-		return "freeze"
-	return "spear"
+	if character == null:
+		return "spear"
+	match character.ability_id:
+		"freeze_board":
+			return "freeze"
+		"clear_horizontal_line":
+			return "lightning"
+		"erase_symbol":
+			return "soul"
+		_:
+			return "spear"
 
 
 static func panel_for_player(screen, player: int):

@@ -356,6 +356,10 @@ func _refresh_texts() -> void:
 				_state_text = tr("UI_FINISHER_FROZEN_SLIP")
 			"spear":
 				_state_text = tr("UI_FINISHER_HOOKED")
+			"lightning":
+				_state_text = tr("UI_FINISHER_SHOCKED")
+			"soul":
+				_state_text = tr("UI_FINISHER_SOUL_DRAINED")
 			_:
 				_state_text = tr("UI_FINISHER_SAD")
 	elif _last_match_ended:
@@ -375,10 +379,14 @@ func _refresh_style() -> void:
 		panel_style.bg_color = Color("#0b2630")
 	elif _finisher_role == "loser" and _finisher_kind == "spear":
 		panel_style.bg_color = Color("#2a140d")
+	elif _finisher_role == "loser" and _finisher_kind == "lightning":
+		panel_style.bg_color = Color("#182126")
+	elif _finisher_role == "loser" and _finisher_kind == "soul":
+		panel_style.bg_color = Color("#102019")
 	elif _finisher_role == "loser" and _finisher_kind == "plain":
 		panel_style.bg_color = Color("#11141c")
 	if _last_match_ended and _last_is_winner:
-		panel_style.bg_color = _accent_color.darkened(0.82)
+		panel_style.bg_color = Color("#10141d")
 	panel_style.border_color = Color("#252b38")
 	panel_style.set_border_width_all(0)
 	panel_style.set_corner_radius_all(0)
@@ -507,9 +515,13 @@ func _sprite_state_key() -> String:
 		return "draw"
 	if _finisher_role == "loser" or (_last_match_ended and not _last_is_winner):
 		if _finisher_kind == "spear":
-			return "status_burned"
+			return "status_pulled"
 		if _finisher_kind == "freeze":
 			return "status_frozen"
+		if _finisher_kind == "lightning":
+			return "status_shocked"
+		if _finisher_kind == "soul":
+			return "status_soul_drained"
 		return "lose_plain"
 	if _last_match_ended and _last_is_winner:
 		return "win_plain"
@@ -528,8 +540,14 @@ func _sprite_state_candidates() -> Array[String]:
 			result = ["win_fractality", "win_plain", "active_turn", "idle"]
 		"status_burned":
 			result = ["status_burned", "lose_fractality_victim", "hurt", "lose_plain", "idle"]
+		"status_pulled":
+			result = ["status_pulled", "status_burned", "lose_fractality_victim", "hurt", "lose_plain", "idle"]
 		"status_frozen":
 			result = ["status_frozen", "lose_fractality_victim", "hurt", "lose_plain", "idle"]
+		"status_shocked":
+			result = ["status_shocked", "lose_fractality_victim", "hurt", "lose_plain", "idle"]
+		"status_soul_drained":
+			result = ["status_soul_drained", "lose_fractality_victim", "hurt", "lose_plain", "idle"]
 		"draw":
 			result = ["draw", "idle"]
 		_:
@@ -541,8 +559,8 @@ func _sprite_state_candidates() -> Array[String]:
 
 
 ## Многофазная in-panel расправа (~3 с): винер кастует в своей панели, жертва
-## получает эффект в своей. Трансформируем квадратный _portrait_frame (rotation/
-## scale — post-layout, не конфликтуют с HBox), а не position панели.
+## получает эффект в своей. Рамку/панель не вращаем: действие должно читаться
+## через dedicated sprite-state, а не через поломанный layout.
 func _play_finisher_motion() -> void:
 	_kill_motion_tween()
 	if not is_inside_tree():
@@ -576,16 +594,16 @@ func _play_winner_motion() -> void:
 	if _portrait_frame == null:
 		return
 	# Замах → каст-вспышка лапы → удержание.
-	_motion_tween.tween_property(_portrait_frame, "scale", Vector2(1.08, 1.08), 0.5) \
+	_motion_tween.tween_property(_portrait_frame, "scale", Vector2(1.05, 1.05), 0.5) \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	_motion_tween.parallel().tween_property(self, "scale", Vector2(1.03, 1.03), 0.5)
-	_motion_tween.tween_property(_portrait_frame, "scale", Vector2(1.18, 1.18), 0.18) \
+	_motion_tween.tween_property(_portrait_frame, "scale", Vector2(1.1, 1.1), 0.18) \
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	if _impact_overlay != null:
 		_impact_overlay.color = Color(1, 1, 1, 0.0)
 		_motion_tween.parallel().tween_property(_impact_overlay, "color:a", 0.85, 0.12)
 		_motion_tween.tween_property(_impact_overlay, "color:a", 0.0, 0.45)
-	_motion_tween.tween_property(_portrait_frame, "scale", Vector2(1.06, 1.06), 0.35) \
+	_motion_tween.tween_property(_portrait_frame, "scale", Vector2(1.02, 1.02), 0.35) \
 		.set_trans(Tween.TRANS_SINE)
 	_motion_tween.tween_interval(2.0)
 
@@ -595,35 +613,36 @@ func _play_loser_motion() -> void:
 	if _portrait_frame == null:
 		return
 	if _finisher_kind == "plain":
-		# «Грустно умывается»: лёгкое покачивание без расправы.
-		_motion_tween.tween_property(_portrait_frame, "rotation", deg_to_rad(-4.0), 0.5) \
+		# «Грустно умывается»: лёгкий pulse без поворота карточки.
+		_motion_tween.tween_property(_portrait_frame, "scale", Vector2(0.96, 0.96), 0.45) \
 			.set_trans(Tween.TRANS_SINE)
-		_motion_tween.tween_property(_portrait_frame, "rotation", deg_to_rad(3.0), 0.6)
-		_motion_tween.tween_property(_portrait_frame, "rotation", 0.0, 0.5)
+		_motion_tween.tween_property(_portrait_frame, "scale", Vector2.ONE, 0.45)
 		return
-	# Фаза 1 — brace.
-	_motion_tween.tween_property(_portrait_frame, "scale", Vector2(0.95, 0.95), 0.5)
-	# Фаза 2 — impact: тряска + локальная вспышка эффекта (лёд/огонь).
-	var flash := Color("#6ad9ff") if _finisher_kind == "freeze" else Color("#ff7820")
+	# Фаза 1 — brace. Без rotation: визуал жертвы должен идти из sprite-state.
+	_motion_tween.tween_property(_portrait_frame, "scale", Vector2(0.98, 0.98), 0.35)
+	# Фаза 2 — impact: локальная вспышка под тип финишера.
+	var flash := _finisher_flash_color()
 	if _impact_overlay != null:
 		_impact_overlay.color = Color(flash.r, flash.g, flash.b, 0.0)
 		_motion_tween.parallel().tween_property(_impact_overlay, "color:a", 0.7, 0.12)
-	_motion_tween.tween_property(_portrait_frame, "rotation", deg_to_rad(7.0), 0.07)
-	_motion_tween.tween_property(_portrait_frame, "rotation", deg_to_rad(-7.0), 0.07)
-	_motion_tween.tween_property(_portrait_frame, "rotation", deg_to_rad(4.0), 0.07)
 	if _impact_overlay != null:
-		_motion_tween.parallel().tween_property(_impact_overlay, "color:a", 0.28, 0.2)
-	# Фаза 3 — реакция жертвы.
-	if _finisher_kind == "freeze":
-		_motion_tween.tween_property(_portrait_frame, "rotation", deg_to_rad(-11.0), 1.0) \
-			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-		_motion_tween.parallel().tween_property(_portrait_frame, "scale", Vector2(1.0, 0.9), 1.0)
-		_motion_tween.tween_interval(1.0)
-	else:
-		_motion_tween.tween_property(_portrait_frame, "rotation", deg_to_rad(10.0), 0.35) \
-			.set_trans(Tween.TRANS_BACK)
-		_motion_tween.parallel().tween_property(_portrait_frame, "scale", Vector2(0.96, 0.96), 0.35)
-		_motion_tween.tween_interval(1.4)
+		_motion_tween.tween_property(_impact_overlay, "color:a", 0.25, 0.25)
+	# Фаза 3 — удержание victim-state.
+	_motion_tween.tween_property(_portrait_frame, "scale", Vector2.ONE, 0.25) \
+		.set_trans(Tween.TRANS_SINE)
+	_motion_tween.tween_interval(1.55)
+
+
+func _finisher_flash_color() -> Color:
+	match _finisher_kind:
+		"freeze":
+			return Color("#6ad9ff")
+		"lightning":
+			return Color("#ffe760")
+		"soul":
+			return Color("#39ff9b")
+		_:
+			return Color("#ff7820")
 
 
 func has_finisher_motion_for_test() -> bool:

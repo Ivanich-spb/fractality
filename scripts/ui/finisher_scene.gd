@@ -9,6 +9,8 @@ signal finished()
 
 const PAYOFF_FREEZE := "freeze"
 const PAYOFF_SPEAR := "spear"
+const PAYOFF_LIGHTNING := "lightning"
+const PAYOFF_SOUL := "soul"
 ## Баннер короче самого каста в панелях: intro-pop → hold → outro-fade.
 const INTRO := 0.4
 const HOLD := 2.0
@@ -152,6 +154,10 @@ func _refresh_texts() -> void:
 	_title_label.text = tr("UI_FRACTALITY_BANNER")
 	if _payoff_kind == PAYOFF_FREEZE:
 		_status_label.text = tr("UI_FINISHER_FREEZE_PAYOFF")
+	elif _payoff_kind == PAYOFF_LIGHTNING:
+		_status_label.text = tr("UI_FINISHER_LIGHTNING_PAYOFF")
+	elif _payoff_kind == PAYOFF_SOUL:
+		_status_label.text = tr("UI_FINISHER_SOUL_PAYOFF")
 	else:
 		_status_label.text = tr("UI_FINISHER_SPEAR_PAYOFF")
 
@@ -168,6 +174,10 @@ func _refresh_style() -> void:
 	_title_label.add_theme_color_override("font_color", accent.lightened(0.25))
 	if _payoff_kind == PAYOFF_FREEZE:
 		_status_label.add_theme_color_override("font_color", Color("#b9f7ff"))
+	elif _payoff_kind == PAYOFF_LIGHTNING:
+		_status_label.add_theme_color_override("font_color", Color("#fff29a"))
+	elif _payoff_kind == PAYOFF_SOUL:
+		_status_label.add_theme_color_override("font_color", Color("#92ffc3"))
 	else:
 		_status_label.add_theme_color_override("font_color", Color("#ffd08a"))
 
@@ -195,8 +205,15 @@ func _on_timer_timeout() -> void:
 
 
 func _payoff_kind_for(character) -> String:
-	if character != null and character.ability_id == "freeze_board":
-		return PAYOFF_FREEZE
+	if character == null:
+		return PAYOFF_SPEAR
+	match character.ability_id:
+		"freeze_board":
+			return PAYOFF_FREEZE
+		"clear_horizontal_line":
+			return PAYOFF_LIGHTNING
+		"erase_symbol":
+			return PAYOFF_SOUL
 	return PAYOFF_SPEAR
 
 

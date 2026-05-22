@@ -457,6 +457,10 @@ Production notes:
   0 and shrank the character. Runtime `*_v2` panel strips were rebuilt with
   connected-component cleanup so only the main cat silhouette stays in panel
   states; caster effects stay in dedicated ability/finisher assets.
+- Fractality winner correction: `assets/sprites/characters/shang_tsung/win_fractality_v3.png`
+  rebuilds the caster strip from the full-body `win_plain_v2` pose plus the
+  green soul-wisp layer from the rejected cropped `win_fractality_v2`, keeping
+  all four `96x96` frames transparent and inside safe area.
 
 Repo source sheets:
 - `assets/sprites/source_sheets/shang_tsung/shawmancer_identity_grid_v2_source.png`
@@ -468,7 +472,9 @@ Repo source sheets:
 
 Runtime groups:
 - Identity: `assets/sprites/portraits/shawmancer_portrait_v2.png`.
-- Player states: `assets/sprites/characters/shang_tsung/*_v2.png`.
+- Player states: `assets/sprites/characters/shang_tsung/*_v2.png`; corrected
+  Fractality caster strip:
+  `assets/sprites/characters/shang_tsung/win_fractality_v3.png`.
 - Marks/effects: `assets/sprites/marks/shang_tsung/*_v2.png` and
   `assets/sprites/effects/shang_tsung_soul_erase_v2.png`.
 - Finisher phases: `assets/sprites/finishers/shang_tsung/setup_v2.png`,

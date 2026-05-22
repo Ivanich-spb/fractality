@@ -37,6 +37,8 @@ UI_FRACTALITY_BANNER,FRACTALITY!,ФРАКТАЛИТИ!
 UI_FINISHER_PLAYING,{name} finisher,{name}: финишер
 UI_FINISHER_FREEZE_PAYOFF,Ice rink!,Ледяной каток!
 UI_FINISHER_SPEAR_PAYOFF,Hook pull!,Рывок гарпуном!
+UI_FINISHER_LIGHTNING_PAYOFF,Nine-volt storm!,Девятивольтная буря!
+UI_FINISHER_SOUL_PAYOFF,Nine lives tax!,Налог на девять жизней!
 UI_WIN,Victory {player},Победа {player}
 UI_DRAW,Draw,Ничья
 UI_DRAW_SCENE_TITLE,Draw!,Ничья!
@@ -46,6 +48,8 @@ UI_RESULT_ENDED,Ended,Конец
 UI_RESULT_FRACTALITY,Fractality!,Фракталити!
 UI_FINISHER_FROZEN_SLIP,Frozen slip,Лёд под лапами
 UI_FINISHER_HOOKED,Hooked,Притянут
+UI_FINISHER_SHOCKED,Shocked,Под током
+UI_FINISHER_SOUL_DRAINED,Soul drained,Душа вытянута
 UI_FINISHER_SAD,Sad wash,Грустно умывается
 UI_WIN_RESULT,{player} wins - Restart/Menu,Победа {player} - заново/меню
 UI_DRAW_RESULT,Draw - Restart/Menu,Ничья - заново/меню

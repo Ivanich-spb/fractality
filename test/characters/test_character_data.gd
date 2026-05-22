@@ -100,10 +100,32 @@ func test_vertical_slice_resources_define_expected_characters() -> void:
 	_assert_character_has_asset_ref_keys(shang_tsung)
 	assert_eq(shang_tsung.sprite_refs["idle"],
 		"res://assets/sprites/characters/shang_tsung/idle_v2.png")
+	assert_eq(shang_tsung.sprite_refs["win_fractality"],
+		"res://assets/sprites/characters/shang_tsung/win_fractality_v3.png")
 	assert_eq(shang_tsung.sprite_refs["mark_cell"],
 		"res://assets/sprites/marks/shang_tsung/mark_cell_v2.png")
 	assert_eq(shang_tsung.sprite_refs["finisher_impact"],
 		"res://assets/sprites/finishers/shang_tsung/impact_v2.png")
+
+
+func test_fractality_panel_assets_are_four_frame_strips() -> void:
+	var characters := [
+		load("res://resources/characters/scorpion.tres"),
+		load("res://resources/characters/sub_zero.tres"),
+		load("res://resources/characters/raiden.tres"),
+		load("res://resources/characters/shang_tsung.tres"),
+	]
+	var keys := [
+		"win_fractality",
+		"status_frozen",
+		"status_pulled",
+		"status_shocked",
+		"status_soul_drained",
+		"lose_fractality_victim",
+	]
+	for character in characters:
+		for key: String in keys:
+			_assert_sprite_strip_size(character, key, Vector2i(384, 96))
 
 
 func _assert_character_has_asset_ref_keys(character) -> void:
@@ -113,3 +135,14 @@ func _assert_character_has_asset_ref_keys(character) -> void:
 	for key: String in CharacterData.REQUIRED_AUDIO_REF_KEYS:
 		assert_true(character.audio_refs.has(key),
 			"%s содержит audio_refs[%s]" % [character.internal_id, key])
+
+
+func _assert_sprite_strip_size(character, key: String, expected_size: Vector2i) -> void:
+	var path := str(character.sprite_refs.get(key, ""))
+	assert_false(path.is_empty(), "%s содержит sprite_refs[%s]" % [character.internal_id, key])
+	var texture := load(path) as Texture2D
+	assert_not_null(texture, "%s загружается для %s" % [path, key])
+	if texture == null:
+		return
+	assert_eq(Vector2i(texture.get_width(), texture.get_height()), expected_size,
+		"%s:%s должен быть 4-frame strip %s" % [character.internal_id, key, expected_size])

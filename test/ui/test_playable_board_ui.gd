@@ -382,6 +382,17 @@ func test_player_panel_shows_finisher_victim_state() -> void:
 	assert_true(panel.is_fractality_victim(), "Проигравшая панель получает состояние жертвы finisher")
 	assert_eq(panel.get_finisher_state_text(), "Frozen slip")
 
+	panel.set_character(RaidenCharacter, "X")
+	panel.set_finisher_state("loser", "soul")
+	assert_eq(panel.get_finisher_state_text(), "Soul drained")
+	assert_eq(panel.get_active_sprite_path_for_test(),
+		"res://assets/sprites/characters/raiden/status_soul_drained_v1.png",
+		"Shawmancer Fractality должен показывать victim-state соперника, а не боевую стойку")
+
+	panel.set_finisher_state("loser", "lightning")
+	assert_eq(panel.get_active_sprite_path_for_test(),
+		"res://assets/sprites/characters/raiden/status_shocked_v1.png")
+
 
 func test_finisher_scene_uses_freeze_payoff_for_sub_zero() -> void:
 	var scene: Control = FinisherScene.new()
@@ -407,6 +418,19 @@ func test_finisher_scene_uses_spear_payoff_for_scorpion() -> void:
 	assert_eq(scene.get_status_text(), "Hook pull!")
 	assert_eq(scene.get_banner_text(), "FRACTALITY!")
 	assert_false(scene.has_character_cards())
+
+
+func test_finisher_scene_uses_distinct_roster_payoff_kinds() -> void:
+	var scene: Control = FinisherScene.new()
+	_track_child(scene)
+
+	scene.play_finisher(RaidenCharacter, ShangTsungCharacter, "right")
+	assert_eq(scene.get_payoff_kind(), "lightning")
+	assert_eq(scene.get_status_text(), "Nine-volt storm!")
+
+	scene.play_finisher(ShangTsungCharacter, RaidenCharacter, "left")
+	assert_eq(scene.get_payoff_kind(), "soul")
+	assert_eq(scene.get_status_text(), "Nine lives tax!")
 
 
 func test_cat_eye_blink_start_and_stop() -> void:
