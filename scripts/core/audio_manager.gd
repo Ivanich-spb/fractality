@@ -43,6 +43,7 @@ const ANNOUNCER_REFS := {
 var last_scope: String = ""
 var last_key: String = ""
 var last_path: String = ""
+var last_duck: bool = false
 var request_count: int = 0
 var sfx_enabled: bool = true
 var music_enabled: bool = true
@@ -146,6 +147,7 @@ func play_music(key: String) -> bool:
 
 ## Приглушает музыку на концовках (win/draw), чтобы были слышны SFX и голоса.
 func duck_music(ducked: bool) -> void:
+	last_duck = ducked
 	if _music_player == null:
 		return
 	var target := (_music_base_db + MUSIC_DUCK_OFFSET_DB) if ducked else _music_base_db
@@ -236,6 +238,7 @@ func reset_debug_state() -> void:
 	last_scope = ""
 	last_key = ""
 	last_path = ""
+	last_duck = false
 	request_count = 0
 	_last_playback_frame_by_id.clear()
 

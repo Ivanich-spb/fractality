@@ -29,6 +29,8 @@ var created_nodes: Array[Node] = []
 var localization_manager: Node
 
 const TEST_SETTINGS_PATH := "user://test_playable_ui_settings.cfg"
+const TEST_AUDIO_SETTINGS_PATH := "user://test_playable_ui_audio.cfg"
+var _audio_settings_path_backup := "user://settings.cfg"
 
 
 class FakeAIPlayer:
@@ -66,6 +68,15 @@ func before_each() -> void:
 	var audio = get_node_or_null("/root/AudioManager")
 	if audio != null and audio.has_method("reset_debug_state"):
 		audio.reset_debug_state()
+	# Тесты музыки вызывают set_music_enabled, который персистит в settings_path.
+	# Перенаправляем autoload на временный файл, чтобы не трогать реальный
+	# user://settings.cfg (иначе можно молча выключить музыку сплэша).
+	if audio != null and "settings_path" in audio:
+		_audio_settings_path_backup = audio.settings_path
+		audio.settings_path = TEST_AUDIO_SETTINGS_PATH
+		audio.music_enabled = true
+		if FileAccess.file_exists(TEST_AUDIO_SETTINGS_PATH):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_AUDIO_SETTINGS_PATH))
 	await wait_process_frames(1)
 
 
@@ -76,6 +87,12 @@ func after_each() -> void:
 	created_nodes.clear()
 	if FileAccess.file_exists(TEST_SETTINGS_PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SETTINGS_PATH))
+	var audio = get_node_or_null("/root/AudioManager")
+	if audio != null and "settings_path" in audio:
+		audio.music_enabled = true
+		audio.settings_path = _audio_settings_path_backup
+	if FileAccess.file_exists(TEST_AUDIO_SETTINGS_PATH):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_AUDIO_SETTINGS_PATH))
 	TranslationServer.set_locale("en")
 
 
@@ -1579,6 +1596,146 @@ func test_main_menu_updates_after_language_switch() -> void:
 
 	assert_eq(menu.get_title_text(), "Выбор режима")
 	assert_eq(menu.get_difficulty_text_for_test(), "Средняя")
+
+
+## --- Bucket A: аудио/музыка UI ---
+
+func test_main_menu_plays_menu_loop_on_ready() -> void:
+	var menu: Control = MainMenu.new()
+	_track_child(menu)
+	await wait_process_frames(1)
+
+	assert_eq(_audio_manager().last_scope, "music",
+		"MainMenu на старте запускает музыку меню")
+	assert_eq(_audio_manager().last_key, "menu_loop")
+
+
+func test_main_menu_start_button_plays_match_start_sound() -> void:
+	var menu: Control = MainMenu.new()
+	_track_child(menu)
+	await wait_process_frames(1)
+	var events: Array = []
+	_audio_manager().audio_requested.connect(func(scope: String, key: String, path: String) -> void:
+		events.append([scope, key, path]))
+
+	menu._on_start_pressed()
+	await wait_process_frames(2)
+	if menu.launched_game_screen != null:
+		created_nodes.append(menu.launched_game_screen)
+
+	assert_has(events, ["ui", "match_start", "res://assets/audio/ui/match_start.ogg"],
+		"Кнопка Start играет отдельный confirm-звук перед стартом матча")
+
+
+func test_main_menu_music_toggle_flips_state_and_button() -> void:
+	var menu: Control = MainMenu.new()
+	_track_child(menu)
+	await wait_process_frames(1)
+
+	assert_true(_audio_manager().music_enabled, "По умолчанию музыка включена")
+	assert_eq(menu.get_music_button_text_for_test(), "♪ On")
+
+	menu.request_music_toggle_for_test()
+	assert_false(_audio_manager().music_enabled, "Тумблер в меню выключает музыку")
+	assert_eq(menu.get_music_button_text_for_test(), "♪ Off")
+
+	menu.request_music_toggle_for_test()
+	assert_true(_audio_manager().music_enabled, "Повторный тумблер снова включает музыку")
+	assert_eq(menu.get_music_button_text_for_test(), "♪ On")
+
+
+func test_hud_music_toggle_syncs_shared_music_state() -> void:
+	var screen: Control = GameScreen.new()
+	_track_child(screen)
+	await wait_process_frames(1)
+
+	assert_true(_audio_manager().music_enabled)
+	assert_eq(screen.hud.get_music_button_text_for_test(), "♪ On")
+
+	screen.hud.request_music_toggle_for_test()
+	assert_false(_audio_manager().music_enabled,
+		"Нижний HUD-тумблер выключает общий music state")
+	assert_eq(screen.hud.get_music_button_text_for_test(), "♪ Off")
+
+	screen.hud.request_music_toggle_for_test()
+	assert_true(_audio_manager().music_enabled)
+	assert_eq(screen.hud.get_music_button_text_for_test(), "♪ On")
+
+
+func test_game_screen_fractality_timer_plays_last_second_sound() -> void:
+	var screen: Control = GameScreen.new()
+	screen.win_beat_delay = 0.0
+	_track_child(screen)
+	await wait_process_frames(1)
+
+	screen._on_game_won(PLAYER1)
+	assert_true(screen.is_fractality_active(), "Победа запускает Fractality countdown")
+	assert_eq(_audio_manager().last_key, "fractality_prompt")
+
+	screen._on_fractality_timer_changed(5.0)
+	assert_eq(_audio_manager().last_key, "fractality_prompt",
+		"Вне последних 3с timer-тик не звучит")
+
+	screen._on_fractality_timer_changed(2.5)
+	assert_eq(_audio_manager().last_scope, "ui")
+	assert_eq(_audio_manager().last_key, "timer_last_second",
+		"В последние 3с каждый новый второй играет timer_last_second")
+
+	_audio_manager().reset_debug_state()
+	screen._on_fractality_timer_changed(2.4)
+	assert_eq(_audio_manager().last_key, "",
+		"Тот же оставшийся second не дублирует timer-тик")
+
+	screen._on_fractality_timer_changed(1.5)
+	assert_eq(_audio_manager().last_key, "timer_last_second",
+		"Новый second снова тикает")
+
+
+func test_game_screen_win_beat_plays_match_win_before_announcer() -> void:
+	var screen: Control = GameScreen.new()
+	screen.win_beat_delay = 0.08
+	_track_child(screen)
+	await wait_process_frames(1)
+	var events: Array = []
+	_audio_manager().audio_requested.connect(func(scope: String, key: String, path: String) -> void:
+		events.append([scope, key, path]))
+
+	screen._on_game_won(PLAYER1)
+
+	assert_has(events, ["ui", "match_win", "res://assets/audio/ui/match_win.ogg"],
+		"Win-beat играет match_win стингер до announcer")
+
+
+func test_game_screen_ability_hit_follows_ability_start() -> void:
+	var screen: Control = GameScreen.new()
+	_track_child(screen)
+	await wait_process_frames(1)
+
+	screen.game_state.board.current_player = PLAYER2
+	screen.game_state.use_ability(3)
+	assert_eq(_audio_manager().last_key, "ability_start",
+		"Активация способности сразу играет ability_start")
+
+	await wait_seconds(0.3)
+
+	assert_eq(_audio_manager().last_scope, "character")
+	assert_eq(_audio_manager().last_key, "ability_hit",
+		"Импакт способности (ability_hit) звучит чуть позже каста")
+
+
+func test_game_screen_ducks_music_on_win_beat() -> void:
+	var screen: Control = GameScreen.new()
+	screen.win_beat_delay = 0.0
+	_track_child(screen)
+	await wait_process_frames(1)
+
+	assert_false(_audio_manager().last_duck, "На старте партии музыка не приглушена")
+
+	screen._on_game_won(PLAYER1)
+	assert_true(_audio_manager().last_duck, "Win-beat приглушает музыку под голос/SFX")
+
+	screen.restart_game()
+	assert_false(_audio_manager().last_duck, "Restart снимает приглушение музыки")
 
 
 func _track_child(node: Node) -> void:

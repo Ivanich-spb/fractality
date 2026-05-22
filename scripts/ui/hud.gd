@@ -201,6 +201,15 @@ func request_menu_for_test() -> void:
 	_on_menu_pressed()
 
 
+func request_music_toggle_for_test() -> void:
+	_on_music_toggle_pressed()
+
+
+func get_music_button_text_for_test() -> String:
+	_ensure_layout()
+	return "" if _music_button == null else _music_button.text
+
+
 func request_ability_for_test() -> void:
 	pass
 

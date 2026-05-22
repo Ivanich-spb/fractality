@@ -103,6 +103,16 @@ func start_selected_for_test() -> Control:
 	return _start_mode(selected_mode)
 
 
+func request_music_toggle_for_test() -> void:
+	_ensure_layout()
+	_on_music_toggle_pressed()
+
+
+func get_music_button_text_for_test() -> String:
+	_ensure_layout()
+	return "" if _music_button == null else _music_button.text
+
+
 func select_language(locale: String) -> bool:
 	if not _set_locale(locale):
 		return false
