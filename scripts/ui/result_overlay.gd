@@ -65,6 +65,11 @@ func request_restart_for_test() -> void:
 	_restart_button.pressed.emit()
 
 
+func request_menu_for_test() -> void:
+	_ensure_layout()
+	_menu_button.pressed.emit()
+
+
 func _ensure_layout() -> void:
 	if _title_label != null:
 		return
