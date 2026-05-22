@@ -13,8 +13,8 @@ symbol_style = "hook_flame"
 ability_id = "redirect_target_board"
 fractality_pattern = Array[Vector2i]([Vector2i(0, 0), Vector2i(1, 1), Vector2i(2, 2)])
 audio_refs = {
-"ability_hit": "",
-"ability_start": "",
+"ability_hit": "res://assets/audio/characters/scorpion/ability_hit.ogg",
+"ability_start": "res://assets/audio/characters/scorpion/ability_start.ogg",
 "finisher_announcer": "res://assets/audio/announcer/scorpion_wins.ogg",
 "finisher_impact": "res://assets/audio/finishers/scorpion/impact.ogg",
 "finisher_setup": "",
@@ -30,7 +30,7 @@ sprite_refs = {
 "ability_start": "res://assets/sprites/characters/scorpion/ability_start.png",
 "ability_success": "res://assets/sprites/characters/scorpion/ability_success.png",
 "active_turn": "res://assets/sprites/characters/scorpion/active_turn.png",
-"draw": "res://assets/sprites/characters/scorpion/draw.png",
+"draw": "res://assets/sprites/characters/scorpion/draw_milk_anim_v1.png",
 "finisher_aftermath": "res://assets/sprites/finishers/scorpion/aftermath.png",
 "finisher_impact": "res://assets/sprites/finishers/scorpion/impact.png",
 "finisher_setup": "res://assets/sprites/finishers/scorpion/setup.png",

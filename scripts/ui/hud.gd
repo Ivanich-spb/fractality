@@ -11,12 +11,15 @@ signal menu_requested()
 const PLAYER1 := 1
 const PLAYER2 := 2
 const FREE_CHOICE := -1
+const MatchAudioBridgeScript := preload("res://scripts/ui/match_audio_bridge.gd")
 
 var _status_label: Label
 var _language_select: OptionButton
 var _menu_button: Button
 var _restart_button: Button
+var _music_button: Button
 var _action_bar: HBoxContainer
+var _audio = MatchAudioBridgeScript.new()
 var _last_player: int = PLAYER1
 var _last_character = null
 var _last_active_board: int = FREE_CHOICE
@@ -33,6 +36,18 @@ func _ready() -> void:
 	_ensure_layout()
 	refresh_language_options("en")
 	reset_status()
+	_update_music_button()
+
+
+func _on_music_toggle_pressed() -> void:
+	_audio.set_music_enabled(self, not _audio.is_music_enabled(self))
+	_update_music_button()
+
+
+func _update_music_button() -> void:
+	if _music_button == null:
+		return
+	_music_button.text = tr("UI_MUSIC_ON") if _audio.is_music_enabled(self) else tr("UI_MUSIC_OFF")
 
 
 func update_turn(player: int) -> void:
@@ -103,6 +118,7 @@ func show_hint(key: String, values: Dictionary = {}) -> void:
 func refresh_texts() -> void:
 	_menu_button.text = tr("UI_MENU")
 	_restart_button.text = tr("UI_RESTART")
+	_update_music_button()
 	_language_select.set_item_text(0, tr("LANG_EN"))
 	_language_select.set_item_text(1, tr("LANG_RU"))
 
@@ -244,6 +260,13 @@ func _ensure_layout() -> void:
 	_restart_button.add_theme_font_size_override("font_size", 12)
 	_restart_button.pressed.connect(_on_restart_pressed)
 	_action_bar.add_child(_restart_button)
+
+	_music_button = Button.new()
+	_music_button.focus_mode = Control.FOCUS_NONE
+	_music_button.custom_minimum_size = Vector2(64, 30)
+	_music_button.add_theme_font_size_override("font_size", 12)
+	_music_button.pressed.connect(_on_music_toggle_pressed)
+	_action_bar.add_child(_music_button)
 
 
 func _make_label(label_text: String) -> Label:

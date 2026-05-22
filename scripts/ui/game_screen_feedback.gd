@@ -7,7 +7,17 @@ const Presenter := preload("res://scripts/ui/game_screen_presenter.gd")
 
 
 static func on_ability_used(screen, player: int, ability_id: String, target_board_idx: int) -> void:
-	screen._audio.play_character(screen, screen.game_state.get_character_for_player(player), "ability_start")
+	var ability_character = screen.game_state.get_character_for_player(player)
+	screen._audio.play_character(screen, ability_character, "ability_start")
+	# Импакт способности — чуть позже каста (cast -> hit). Захватываем сам
+	# AudioManager (autoload), а не screen: таймер может сработать после
+	# освобождения экрана (в тестах), и freed-capture ругался бы ошибкой.
+	var audio_node = screen.get_node_or_null("/root/AudioManager")
+	if audio_node != null and audio_node.has_method("play_character"):
+		var hit_timer = screen.get_tree().create_timer(0.25)
+		hit_timer.timeout.connect(func() -> void:
+			if is_instance_valid(audio_node):
+				audio_node.play_character(ability_character, "ability_hit"))
 	if screen.ability_targeting:
 		screen._ui_state = "normal"
 	var feedback_kind := _feedback_kind(ability_id)

@@ -13,13 +13,13 @@ symbol_style = "lightning_cross"
 ability_id = "clear_horizontal_line"
 fractality_pattern = Array[Vector2i]([Vector2i(1, 0), Vector2i(1, 1), Vector2i(1, 2)])
 audio_refs = {
-"ability_hit": "",
-"ability_start": "",
+"ability_hit": "res://assets/audio/characters/raiden/ability_hit.ogg",
+"ability_start": "res://assets/audio/characters/raiden/ability_start.ogg",
 "finisher_announcer": "res://assets/audio/announcer/raiden_wins.ogg",
 "finisher_impact": "res://assets/sprites/finishers/raiden/impact_v1.png",
 "finisher_setup": "res://assets/sprites/finishers/raiden/setup_v1.png",
 "finisher_victim_meow": "",
-"mark_place": "",
+"mark_place": "res://assets/audio/characters/raiden/mark_place.ogg",
 "voice_draw": "",
 "voice_fractality": "res://assets/audio/announcer/raiden_wins.ogg",
 "voice_hurt": "",
@@ -31,7 +31,7 @@ sprite_refs = {
 "ability_start": "res://assets/sprites/characters/raiden/ability_start_v1.png",
 "ability_success": "res://assets/sprites/characters/raiden/ability_success_v1.png",
 "active_turn": "res://assets/sprites/characters/raiden/active_turn_v1.png",
-"draw": "res://assets/sprites/characters/raiden/draw_v1.png",
+"draw": "res://assets/sprites/characters/raiden/draw_milk_anim_v1.png",
 "finisher_aftermath": "res://assets/sprites/finishers/raiden/aftermath_v1.png",
 "finisher_impact": "res://assets/sprites/finishers/raiden/impact_v1.png",
 "finisher_setup": "res://assets/sprites/finishers/raiden/setup_v1.png",

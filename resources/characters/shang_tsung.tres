@@ -13,13 +13,13 @@ symbol_style = "soul_orb"
 ability_id = "erase_symbol"
 fractality_pattern = Array[Vector2i]([Vector2i(0, 1), Vector2i(1, 1), Vector2i(2, 1)])
 audio_refs = {
-"ability_hit": "",
-"ability_start": "",
+"ability_hit": "res://assets/audio/characters/shang_tsung/ability_hit.ogg",
+"ability_start": "res://assets/audio/characters/shang_tsung/ability_start.ogg",
 "finisher_announcer": "res://assets/audio/announcer/shang_tsung_wins.ogg",
 "finisher_impact": "",
 "finisher_setup": "",
 "finisher_victim_meow": "",
-"mark_place": "",
+"mark_place": "res://assets/audio/characters/shang_tsung/mark_place.ogg",
 "voice_draw": "",
 "voice_fractality": "res://assets/audio/announcer/shang_tsung_wins.ogg",
 "voice_hurt": "",
@@ -31,7 +31,7 @@ sprite_refs = {
 "ability_start": "res://assets/sprites/characters/shang_tsung/ability_start_v2.png",
 "ability_success": "res://assets/sprites/characters/shang_tsung/ability_success_v2.png",
 "active_turn": "res://assets/sprites/characters/shang_tsung/active_turn_v2.png",
-"draw": "res://assets/sprites/characters/shang_tsung/draw_v2.png",
+"draw": "res://assets/sprites/characters/shang_tsung/draw_milk_anim_v1.png",
 "finisher_aftermath": "res://assets/sprites/finishers/shang_tsung/aftermath_v2.png",
 "finisher_impact": "res://assets/sprites/finishers/shang_tsung/impact_v2.png",
 "finisher_setup": "res://assets/sprites/finishers/shang_tsung/setup_v2.png",
@@ -44,6 +44,7 @@ sprite_refs = {
 "mark_cell": "res://assets/sprites/marks/shang_tsung/mark_cell_v2.png",
 "mark_cell_pop": "res://assets/sprites/marks/shang_tsung/mark_cell_pop_v2.png",
 "mark_fractality_trace": "res://assets/sprites/marks/shang_tsung/mark_fractality_trace_v2.png",
+"menu_preview": "res://assets/sprites/characters/shang_tsung/menu_preview_v2.png",
 "place_mark": "res://assets/sprites/characters/shang_tsung/place_mark_v2.png",
 "portrait": "res://assets/sprites/portraits/shawmancer_portrait_v2.png",
 "status_burned": "res://assets/sprites/characters/shang_tsung/status_burned_v2.png",

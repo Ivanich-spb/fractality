@@ -31,6 +31,7 @@ var _difficulty_label: Label
 var _difficulty_select: OptionButton
 var _language_select: OptionButton
 var _start_button: Button
+var _music_button: Button
 var _left_preview: PanelContainer
 var _right_preview: PanelContainer
 var _left_prev_button: Button
@@ -44,6 +45,8 @@ func _ready() -> void:
 	_ensure_layout()
 	_connect_locale_signal()
 	_refresh_texts()
+	_audio.play_music(self, "menu_loop")
+	_update_music_button()
 
 
 func start_pvp_for_test() -> Control:
@@ -224,6 +227,13 @@ func _ensure_layout() -> void:
 	_language_select.item_selected.connect(_on_language_item_selected)
 	language_center.add_child(_language_select)
 
+	var music_center := CenterContainer.new()
+	_menu_layer.add_child(music_center)
+	_music_button = _make_button()
+	_music_button.custom_minimum_size = Vector2(180, 32)
+	_music_button.pressed.connect(_on_music_toggle_pressed)
+	music_center.add_child(_music_button)
+
 	_start_button = _make_button()
 	_start_button.custom_minimum_size = Vector2(180, 36)
 	_start_button.pressed.connect(_on_start_pressed)
@@ -293,6 +303,7 @@ func _refresh_texts() -> void:
 	_language_select.set_item_text(0, tr("LANG_EN"))
 	_language_select.set_item_text(1, tr("LANG_RU"))
 	_start_button.text = tr("MENU_START")
+	_update_music_button()
 	_refresh_mode_buttons()
 	if _left_preview != null:
 		_left_preview.refresh_texts()
@@ -365,6 +376,17 @@ func _on_pvp_pressed() -> void:
 func _on_pve_pressed() -> void:
 	_audio.play_ui(self, "click")
 	_select_mode(GameStateScript.Mode.PVE)
+
+
+func _on_music_toggle_pressed() -> void:
+	_audio.set_music_enabled(self, not _audio.is_music_enabled(self))
+	_update_music_button()
+
+
+func _update_music_button() -> void:
+	if _music_button == null:
+		return
+	_music_button.text = tr("UI_MUSIC_ON") if _audio.is_music_enabled(self) else tr("UI_MUSIC_OFF")
 
 
 func _on_start_pressed() -> void:

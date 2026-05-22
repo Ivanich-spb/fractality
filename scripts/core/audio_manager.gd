@@ -12,12 +12,12 @@ const UI_AUDIO_REFS := {
 	"hover": "",
 	"invalid": "res://assets/audio/ui/invalid.ogg",
 	"timer_tick": "",
-	"timer_last_second": "",
+	"timer_last_second": "res://assets/audio/ui/timer_last_second.ogg",
 	"fractality_prompt": "res://assets/audio/ui/fractality_prompt.ogg",
 	"fractality_success": "res://assets/audio/ui/fractality_success.ogg",
 	"fractality_fail": "res://assets/audio/ui/fractality_fail.ogg",
 	"match_start": "res://assets/audio/ui/match_start.ogg",
-	"match_win": "",
+	"match_win": "res://assets/audio/ui/match_win.ogg",
 }
 
 const DRAW_AUDIO_REFS := {
@@ -46,11 +46,17 @@ var last_path: String = ""
 var request_count: int = 0
 var sfx_enabled: bool = true
 var music_enabled: bool = true
+var settings_path: String = "user://settings.cfg"
 
 var _music_player: AudioStreamPlayer
+var _last_music_key: String = ""
 var _announcer_player: AudioStreamPlayer
 var _loop_players: Dictionary = {}
 var _last_playback_frame_by_id: Dictionary = {}
+
+
+func _ready() -> void:
+	music_enabled = _load_music_pref()
 
 
 func play_ui(key: String) -> bool:
@@ -107,6 +113,7 @@ func play_announcer(key: String) -> bool:
 
 
 func play_music(key: String) -> bool:
+	_last_music_key = key
 	if not music_enabled:
 		return _record_request("music", key, str(MUSIC_REFS.get(key, "")))
 
@@ -118,6 +125,9 @@ func play_music(key: String) -> bool:
 	var stream := _load_audio_stream(path)
 	if stream == null:
 		return false
+	# Фоновые лупы (menu/battle) зацикливаем; splash_intro — однократный.
+	if key.ends_with("_loop") and stream is AudioStreamOggVorbis:
+		stream.loop = true
 
 	if _music_player == null:
 		_music_player = AudioStreamPlayer.new()
@@ -185,8 +195,26 @@ func set_sfx_enabled(enabled: bool) -> void:
 
 func set_music_enabled(enabled: bool) -> void:
 	music_enabled = enabled
-	if not enabled:
+	_save_music_pref(enabled)
+	if enabled:
+		if not _last_music_key.is_empty():
+			play_music(_last_music_key)
+	else:
 		stop_music()
+
+
+func _load_music_pref() -> bool:
+	var config := ConfigFile.new()
+	if config.load(settings_path) != OK:
+		return true
+	return bool(config.get_value("audio", "music_enabled", true))
+
+
+func _save_music_pref(enabled: bool) -> void:
+	var config := ConfigFile.new()
+	config.load(settings_path)
+	config.set_value("audio", "music_enabled", enabled)
+	config.save(settings_path)
 
 
 func reset_debug_state() -> void:

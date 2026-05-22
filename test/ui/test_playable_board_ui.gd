@@ -274,7 +274,7 @@ func test_player_panel_switches_animated_sprite_by_state() -> void:
 	panel.set_draw_state(true)
 	assert_eq(panel.get_sprite_state_key_for_test(), "draw")
 	assert_eq(panel.get_active_sprite_path_for_test(),
-		"res://assets/sprites/characters/sub_zero/draw_v5.png")
+		"res://assets/sprites/characters/sub_zero/draw_milk_anim_v1.png")
 
 
 func test_player_panel_uses_new_roster_sprite_and_ability_labels() -> void:
@@ -1004,6 +1004,20 @@ func test_game_screen_marks_current_players_frozen_board() -> void:
 		"Frozen state приоритетнее жёлтой active/free-choice подсветки")
 
 
+func test_game_screen_plays_ability_activation_sound() -> void:
+	var screen: Control = GameScreen.new()
+	_track_child(screen)
+	await wait_process_frames(1)
+
+	screen.game_state.board.current_player = PLAYER2
+	screen.game_state.use_ability(3)
+
+	assert_eq(_audio_manager().last_scope, "character",
+		"Активация способности — character-scoped звук")
+	assert_eq(_audio_manager().last_key, "ability_start",
+		"Активация способности проигрывает ability_start")
+
+
 func test_game_screen_highlights_all_available_boards_on_free_choice() -> void:
 	var screen: Control = GameScreen.new()
 	_track_child(screen)
@@ -1308,7 +1322,7 @@ func test_game_screen_draw_starts_draw_scene_without_fractality() -> void:
 	assert_eq(screen.player1_panel.get_sprite_state_key_for_test(), "draw",
 		"При ничьей панель PLAYER1 показывает draw-state, а не lose_plain")
 	assert_eq(screen.player1_panel.get_active_sprite_path_for_test(),
-		"res://assets/sprites/characters/scorpion/idle.png")
+		"res://assets/sprites/characters/scorpion/draw_milk_anim_v1.png")
 	assert_false(screen.is_result_overlay_visible_for_test(), "Ничья не перекрывает draw scene сразу")
 	assert_eq(screen.draw_scene.get_title_text(), "Draw!")
 	assert_eq(screen.hud.get_status_text(), "Milk break")
@@ -1519,6 +1533,22 @@ func test_main_menu_default_ai_difficulty_is_medium() -> void:
 	assert_eq(menu.get_selected_ai_difficulty_for_test(), AIPlayer.Difficulty.MEDIUM,
 		"Меню стартует со средней сложностью")
 	assert_eq(menu.get_difficulty_text_for_test(), "Medium")
+
+
+func test_main_menu_uses_readable_character_preview_sprites() -> void:
+	var menu: Control = MainMenu.new()
+	_track_child(menu)
+	await wait_process_frames(1)
+
+	assert_eq(menu.get_left_preview_sprite_path_for_test(),
+		"res://assets/sprites/characters/scorpion/active_turn.png",
+		"Меню не должно показывать мелкий inactive idle-кадр Scorched Paw")
+
+	menu.select_next_player2_character_for_test()
+	await wait_process_frames(1)
+	assert_eq(menu.get_right_preview_sprite_path_for_test(),
+		"res://assets/sprites/characters/shang_tsung/menu_preview_v2.png",
+		"Shawmancer использует отдельный preview без обрезки и цветной подложки")
 
 
 func test_main_menu_updates_after_language_switch() -> void:

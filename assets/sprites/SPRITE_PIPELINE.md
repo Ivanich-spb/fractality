@@ -40,7 +40,9 @@
 4. `ability_effect_sheet`: board/cell/line overlay суперспособности, status/effect strip.
 5. `finisher_phases_sheet`: `finisher_setup`, `finisher_impact`, `finisher_aftermath` и effect-only layers без жертвы рядом с кастером.
 6. `victim_states_sheet`: реакции этого персонажа на чужие Fractality/effects: frozen/slip, pulled/burned, shocked, soul-drained.
-7. `draw_sheet`: ничейная реакция персонажа, если она не покрыта player states.
+7. `draw_sheet`: ничейная реакция персонажа. Для текущего roster contract это
+   не idle/lose placeholder: нужен отдельный 4-frame milk-break/lapping strip,
+   где персонаж явно пьёт/лакает молоко.
 
 Каждую группу показывай/проверяй отдельно. Если одна группа плохая, перегенерировать только её, не весь набор.
 

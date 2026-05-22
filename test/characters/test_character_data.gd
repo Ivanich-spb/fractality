@@ -49,12 +49,18 @@ func test_vertical_slice_resources_define_expected_characters() -> void:
 		"res://assets/sprites/finishers/scorpion/impact.png")
 	assert_eq(scorpion.sprite_refs["idle"],
 		"res://assets/sprites/characters/scorpion/idle.png")
+	assert_eq(scorpion.sprite_refs["draw"],
+		"res://assets/sprites/characters/scorpion/draw_milk_anim_v1.png")
 	assert_eq(scorpion.sprite_refs["mark_cell"],
 		"res://assets/sprites/marks/scorpion/mark_cell.png")
 	assert_eq(scorpion.audio_refs["finisher_impact"],
 		"res://assets/audio/finishers/scorpion/impact.ogg")
 	assert_eq(scorpion.audio_refs["mark_place"],
 		"res://assets/audio/characters/scorpion/mark_place.ogg")
+	assert_eq(scorpion.audio_refs["ability_start"],
+		"res://assets/audio/characters/scorpion/ability_start.ogg")
+	assert_eq(scorpion.audio_refs["ability_hit"],
+		"res://assets/audio/characters/scorpion/ability_hit.ogg")
 	assert_eq(scorpion.audio_refs["voice_fractality"],
 		"res://assets/audio/announcer/scorpion_wins.ogg")
 	assert_eq(scorpion.audio_refs["voice_win_plain"],
@@ -70,6 +76,8 @@ func test_vertical_slice_resources_define_expected_characters() -> void:
 		"res://assets/sprites/finishers/sub_zero/impact_v5.png")
 	assert_eq(sub_zero.sprite_refs["idle"],
 		"res://assets/sprites/characters/sub_zero/idle_v5.png")
+	assert_eq(sub_zero.sprite_refs["draw"],
+		"res://assets/sprites/characters/sub_zero/draw_milk_anim_v1.png")
 	assert_eq(sub_zero.sprite_refs["mark_cell"],
 		"res://assets/sprites/marks/sub_zero/mark_cell_v5.png")
 	assert_eq(sub_zero.audio_refs["finisher_impact"],
@@ -89,8 +97,14 @@ func test_vertical_slice_resources_define_expected_characters() -> void:
 	_assert_character_has_asset_ref_keys(raiden)
 	assert_eq(raiden.sprite_refs["idle"],
 		"res://assets/sprites/characters/raiden/idle_v1.png")
+	assert_eq(raiden.sprite_refs["draw"],
+		"res://assets/sprites/characters/raiden/draw_milk_anim_v1.png")
 	assert_eq(raiden.sprite_refs["mark_cell"],
 		"res://assets/sprites/marks/raiden/mark_cell_v1.png")
+	assert_eq(raiden.audio_refs["mark_place"],
+		"res://assets/audio/characters/raiden/mark_place.ogg")
+	assert_eq(raiden.audio_refs["ability_start"],
+		"res://assets/audio/characters/raiden/ability_start.ogg")
 
 	assert_eq(shang_tsung.internal_id, "shang_tsung")
 	assert_eq(shang_tsung.display_name, "Shawmancer")
@@ -100,6 +114,10 @@ func test_vertical_slice_resources_define_expected_characters() -> void:
 	_assert_character_has_asset_ref_keys(shang_tsung)
 	assert_eq(shang_tsung.sprite_refs["idle"],
 		"res://assets/sprites/characters/shang_tsung/idle_v2.png")
+	assert_eq(shang_tsung.sprite_refs["draw"],
+		"res://assets/sprites/characters/shang_tsung/draw_milk_anim_v1.png")
+	assert_eq(shang_tsung.sprite_refs["menu_preview"],
+		"res://assets/sprites/characters/shang_tsung/menu_preview_v2.png")
 	assert_eq(shang_tsung.sprite_refs["win_fractality"],
 		"res://assets/sprites/characters/shang_tsung/win_fractality_v3.png")
 	assert_eq(shang_tsung.sprite_refs["mark_cell"],

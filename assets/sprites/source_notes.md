@@ -457,6 +457,9 @@ Production notes:
   0 and shrank the character. Runtime `*_v2` panel strips were rebuilt with
   connected-component cleanup so only the main cat silhouette stays in panel
   states; caster effects stay in dedicated ability/finisher assets.
+- Menu preview correction: `assets/sprites/characters/shang_tsung/menu_preview_v2.png`
+  is a safe-area rebuild of `select_preview_v2`, padded inside each `96x96`
+  frame so the selector does not crop the right side of the character.
 - Fractality winner correction: `assets/sprites/characters/shang_tsung/win_fractality_v3.png`
   rebuilds the caster strip from the full-body `win_plain_v2` pose plus the
   green soul-wisp layer from the rejected cropped `win_fractality_v2`, keeping
@@ -472,8 +475,9 @@ Repo source sheets:
 
 Runtime groups:
 - Identity: `assets/sprites/portraits/shawmancer_portrait_v2.png`.
-- Player states: `assets/sprites/characters/shang_tsung/*_v2.png`; corrected
-  Fractality caster strip:
+- Player states: `assets/sprites/characters/shang_tsung/*_v2.png`; menu-only
+  selector strip: `assets/sprites/characters/shang_tsung/menu_preview_v2.png`;
+  corrected Fractality caster strip:
   `assets/sprites/characters/shang_tsung/win_fractality_v3.png`.
 - Marks/effects: `assets/sprites/marks/shang_tsung/*_v2.png` and
   `assets/sprites/effects/shang_tsung_soul_erase_v2.png`.
@@ -482,6 +486,31 @@ Runtime groups:
 - `status_*_v1` victim states are functional first-pass strips assembled from
   the selected Shawmancer pose and need dedicated art review before public
   release.
+
+## Milk-break draw strips for 4 fighters — 2026-05-21
+
+Status: dedicated draw/milk-break runtime strips for all current fighters.
+These replace the earlier incorrect use of idle/lose/plain draw placeholders.
+
+Source workflow:
+- Tool: built-in `imagegen`.
+- Output style: detailed feline arcade pixel art on a flat `#ff00ff`
+  chroma-key background.
+- Contract: each fighter has a 4-frame `384x96` runtime strip with visible
+  milk bowl and lapping/swallowing/pause phases. A draw asset is not considered
+  ready if it is an idle, lose, or static duplicated-frame placeholder.
+
+Repo source sheets:
+- `assets/sprites/source_sheets/scorpion/scorched_paw_draw_milk_anim_v1_source.png`
+- `assets/sprites/source_sheets/sub_zero/sub_furro_draw_milk_anim_v1_source.png`
+- `assets/sprites/source_sheets/raiden/raithunder_draw_milk_anim_v1_source.png`
+- `assets/sprites/source_sheets/shang_tsung/shawmancer_draw_milk_anim_v1_source.png`
+
+Runtime strips:
+- `assets/sprites/characters/scorpion/draw_milk_anim_v1.png`
+- `assets/sprites/characters/sub_zero/draw_milk_anim_v1.png`
+- `assets/sprites/characters/raiden/draw_milk_anim_v1.png`
+- `assets/sprites/characters/shang_tsung/draw_milk_anim_v1.png`
 
 ## Startup splash branding — 2026-05-16
 

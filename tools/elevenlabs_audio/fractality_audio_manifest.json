@@ -218,7 +218,7 @@
     {
       "id": "music_menu_loop",
       "kind": "music",
-      "enabled": false,
+      "enabled": true,
       "target_path": "assets/audio/music/menu_loop.ogg",
       "ref_scope": "music",
       "ref_key": "menu_loop",
@@ -229,7 +229,7 @@
     {
       "id": "music_battle_loop",
       "kind": "music",
-      "enabled": false,
+      "enabled": true,
       "target_path": "assets/audio/music/battle_loop.ogg",
       "ref_scope": "music",
       "ref_key": "battle_loop",
@@ -312,6 +312,70 @@
       "duration_seconds": 1.0,
       "loop": false,
       "prompt": "Eerie soul drain, spectral wail whoosh sucking energy, dark arcade fighter ability, one-shot."
+    },
+    {
+      "id": "ui_timer_last_second",
+      "kind": "sfx",
+      "target_path": "assets/audio/ui/timer_last_second.ogg",
+      "ref_scope": "ui",
+      "ref_key": "timer_last_second",
+      "duration_seconds": 0.5,
+      "loop": false,
+      "prompt": "Short tense countdown tick beep, urgent arcade timer blip, one-shot."
+    },
+    {
+      "id": "ui_match_win",
+      "kind": "sfx",
+      "target_path": "assets/audio/ui/match_win.ogg",
+      "ref_scope": "ui",
+      "ref_key": "match_win",
+      "duration_seconds": 1.0,
+      "loop": false,
+      "prompt": "Short triumphant victory sting, bright arcade win fanfare flourish, one-shot."
+    },
+    {
+      "id": "scorpion_ability_hit",
+      "kind": "sfx",
+      "target_path": "assets/audio/characters/scorpion/ability_hit.ogg",
+      "ref_scope": "character",
+      "character_id": "scorpion",
+      "ref_key": "ability_hit",
+      "duration_seconds": 0.8,
+      "loop": false,
+      "prompt": "Short fiery hook impact thud, ember burst as a spear hits, arcade fighter, one-shot."
+    },
+    {
+      "id": "sub_zero_ability_hit",
+      "kind": "sfx",
+      "target_path": "assets/audio/characters/sub_zero/ability_hit.ogg",
+      "ref_scope": "character",
+      "character_id": "sub_zero",
+      "ref_key": "ability_hit",
+      "duration_seconds": 0.8,
+      "loop": false,
+      "prompt": "Short icy shatter impact, frost crack as freeze lands, arcade fighter, one-shot."
+    },
+    {
+      "id": "raiden_ability_hit",
+      "kind": "sfx",
+      "target_path": "assets/audio/characters/raiden/ability_hit.ogg",
+      "ref_scope": "character",
+      "character_id": "raiden",
+      "ref_key": "ability_hit",
+      "duration_seconds": 0.8,
+      "loop": false,
+      "prompt": "Short thunder impact crack, electric zap hit, arcade fighter, one-shot."
+    },
+    {
+      "id": "shang_tsung_ability_hit",
+      "kind": "sfx",
+      "target_path": "assets/audio/characters/shang_tsung/ability_hit.ogg",
+      "ref_scope": "character",
+      "character_id": "shang_tsung",
+      "ref_key": "ability_hit",
+      "duration_seconds": 0.8,
+      "loop": false,
+      "prompt": "Short eerie soul snatch impact, spectral pop as a soul is erased, arcade fighter, one-shot."
     }
   ]
 }

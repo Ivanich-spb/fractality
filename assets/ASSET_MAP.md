@@ -46,7 +46,7 @@ assets/
 | `win_fractality` | выиграл и запустил Fractality | result highlight + finisher state |
 | `lose_plain` | проиграл без спец-финиша | sad wash state |
 | `lose_fractality_victim` | получил Fractality от соперника | victim state |
-| `draw` | ничья, пьёт молочко | draw text |
+| `draw` | ничья, 4-frame milk-break/lapping animation | draw text |
 | `hurt` | короткая реакция на воздействие | panel shake |
 | `status_frozen` | заморожен/скользит | blue victim state |
 | `status_burned` | обожжён/огненный impact | warm victim state |
@@ -239,8 +239,9 @@ assets/audio/draw_scene/
 | `raiden.sprite_refs["portrait"]` | подключён Raithunder v1 Thunder Monk runtime batch; victim/draw states пока first-pass, требуют отдельного art review |
 | `shang_tsung` | подключён Shawmancer v2 Nine-Lives Mystic pass из среднего варианта; большой `O` без лапы и фоновой плашки |
 | `idle` / `active_turn` / `ability_start` / `win_plain` / `lose_plain` | Sub-Furro v5, Raithunder v1 и Shawmancer v2 production-oriented strips подключены |
-| `thinking` / `place_mark` / `ability_success` / `draw` / `hurt` | Sub-Furro v5, Raithunder v1 и Shawmancer v2 strips подготовлены и прописаны в refs |
+| `menu_preview` | optional strip для selector-экрана; Shawmancer использует padded `menu_preview_v2`, чтобы не обрезаться в меню |
 | `win_fractality` | caster strip во время успешного Fractality; Shawmancer использует transparent safe-area `win_fractality_v3` вместо обрезанного `v2` |
+| `thinking` / `place_mark` / `ability_success` / `draw` / `hurt` | `draw` для всех 4 бойцов подключён как отдельный 4-frame milk-break strip; остальные state strips подключены по персонажам |
 | `mark_cell` / `mark_board_claim` | Sub-Furro v5 simple static O, Scorched Paw ember X, Raithunder v1 lightning X и Shawmancer v2 clean soul O подключены |
 | `mark_cell_pop` / `mark_fractality_trace` | Sub-Furro v5 O variants, Scorched Paw static ember X variants, Raithunder v1 simple lightning X variants и Shawmancer v2 soul O variants подключены |
 | `finisher_*` | Sub-Furro v5, Scorched Paw Hook Yarn Inferno, Raithunder v1 и Shawmancer v2 soul setup/impact/aftermath подключены; Scorched Paw `victim_loop` пока mirrors impact strip |

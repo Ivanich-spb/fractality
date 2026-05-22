@@ -24,6 +24,7 @@ var _last_ai_controlled: bool = false
 var _last_match_ended: bool = false
 var _last_is_winner: bool = false
 var _last_draw: bool = false
+var _last_menu_preview: bool = false
 var _finisher_role: String = ""
 var _finisher_kind: String = ""
 var _accent_color: Color = Color("#f7f1de")
@@ -98,6 +99,13 @@ func set_draw_state(is_draw: bool) -> void:
 	_ensure_layout()
 	_last_draw = is_draw
 	_refresh_texts()
+	_refresh_style()
+	_refresh_sprite_state()
+
+
+func set_menu_preview_mode(enabled: bool) -> void:
+	_ensure_layout()
+	_last_menu_preview = enabled
 	_refresh_style()
 	_refresh_sprite_state()
 
@@ -394,13 +402,14 @@ func _refresh_style() -> void:
 
 	if _portrait_frame != null:
 		var portrait_style := StyleBoxFlat.new()
-		portrait_style.bg_color = _accent_color.darkened(0.78 if _last_active or _last_is_winner else 0.9)
+		portrait_style.bg_color = Color.TRANSPARENT
 		portrait_style.border_color = Color.TRANSPARENT
 		portrait_style.set_border_width_all(0)
 		portrait_style.set_corner_radius_all(0)
 		_portrait_frame.add_theme_stylebox_override("panel", portrait_style)
 
-	var alpha := 1.0 if _last_active or _last_is_winner or not _finisher_role.is_empty() else 0.58
+	var alpha := 1.0 if _last_menu_preview or _last_active or _last_is_winner \
+		or not _finisher_role.is_empty() else 0.58
 	modulate = Color(1, 1, 1, alpha)
 	_portrait_label.add_theme_color_override("font_color", _accent_color)
 	_symbol_label.add_theme_color_override("font_color", _accent_color)
@@ -513,6 +522,8 @@ func _sprite_state_key() -> String:
 		return "win_fractality" if _finisher_kind != "plain" else "win_plain"
 	if _last_draw:
 		return "draw"
+	if _last_menu_preview:
+		return "menu_preview"
 	if _finisher_role == "loser" or (_last_match_ended and not _last_is_winner):
 		if _finisher_kind == "spear":
 			return "status_pulled"
@@ -536,6 +547,8 @@ func _sprite_state_candidates() -> Array[String]:
 	var primary := _sprite_state_key()
 	var result: Array[String] = []
 	match primary:
+		"menu_preview":
+			result = ["menu_preview", "select_preview", "active_turn", "idle"]
 		"win_fractality":
 			result = ["win_fractality", "win_plain", "active_turn", "idle"]
 		"status_burned":

@@ -13,8 +13,8 @@ symbol_style = "ice_mask"
 ability_id = "freeze_board"
 fractality_pattern = Array[Vector2i]([Vector2i(0, 2), Vector2i(1, 1), Vector2i(2, 0)])
 audio_refs = {
-"ability_hit": "",
-"ability_start": "",
+"ability_hit": "res://assets/audio/characters/sub_zero/ability_hit.ogg",
+"ability_start": "res://assets/audio/characters/sub_zero/ability_start.ogg",
 "finisher_announcer": "res://assets/audio/announcer/sub_zero_wins.ogg",
 "finisher_impact": "res://assets/audio/finishers/sub_zero/impact.ogg",
 "finisher_setup": "",
@@ -30,7 +30,7 @@ sprite_refs = {
 "ability_start": "res://assets/sprites/characters/sub_zero/ability_start_v5.png",
 "ability_success": "res://assets/sprites/characters/sub_zero/ability_success_v5.png",
 "active_turn": "res://assets/sprites/characters/sub_zero/active_turn_v5.png",
-"draw": "res://assets/sprites/characters/sub_zero/draw_v5.png",
+"draw": "res://assets/sprites/characters/sub_zero/draw_milk_anim_v1.png",
 "finisher_aftermath": "res://assets/sprites/finishers/sub_zero/aftermath_v5.png",
 "finisher_impact": "res://assets/sprites/finishers/sub_zero/impact_v5.png",
 "finisher_setup": "res://assets/sprites/finishers/sub_zero/setup_v5.png",

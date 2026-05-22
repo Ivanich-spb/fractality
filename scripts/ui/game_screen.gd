@@ -55,6 +55,7 @@ var _sticky_hint_key: String = ""
 var _sticky_hint_values: Dictionary = {}
 var _ui_state: String = UI_STATE_NORMAL
 var _fractality_winner: int = BoardLogic.EMPTY
+var _last_timer_second: int = -1
 var _match_run_id: int = 0
 var _finisher_match_run_id: int = -1
 var _last_freeze_user_player: int = BoardLogic.EMPTY
@@ -74,6 +75,7 @@ func _ready() -> void:
 	_ensure_game_state()
 	_connect_game_state_signals()
 	start_new_game(current_mode)
+	_audio.play_music(self, "battle_loop")
 
 
 ## Debug-хоткеи только для редактора/debug-сборки (в release Web-экспорт не активны):
@@ -343,6 +345,7 @@ func _start_fractality(winner: int) -> void:
 
 func _on_fractality_started() -> void:
 	_ui_state = UI_STATE_FRACTALITY_FINISHER
+	_last_timer_second = -1
 	_hide_center_banner()
 	_refresh_ui()
 	GameScreenPresenterScript.show_fractality_hint(self)
@@ -373,8 +376,12 @@ func _play_fractality_miss_feedback() -> void:
 	tween.tween_property(meta_board, "rotation", 0.0, 0.06)
 
 
-func _on_fractality_timer_changed(_remaining: float) -> void:
+func _on_fractality_timer_changed(remaining: float) -> void:
 	if is_fractality_active():
+		var sec := int(ceil(remaining))
+		if remaining > 0.0 and remaining <= 3.0 and sec != _last_timer_second:
+			_audio.play_ui(self, "timer_last_second")
+		_last_timer_second = sec
 		meta_board.refresh_fractality_challenge(
 			fractality_flow.revealed_targets(), fractality_flow.clicked,
 			_fractality_winner, game_state.get_character_for_player(_fractality_winner))
@@ -580,6 +587,7 @@ func _play_win_beat(player: int) -> void:
 	_show_center_banner("UI_WIN_BEAT", {
 		"name": _character_display_name(winner_character),
 	}, maxf(win_beat_delay, 0.1))
+	_audio.play_ui(self, "match_win")
 	_audio.play_announcer(self, "finish_him")
 
 

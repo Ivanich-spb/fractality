@@ -58,6 +58,41 @@ func test_audio_manager_records_ui_finisher_and_draw_keys() -> void:
 	audio.free()
 
 
+func test_audio_manager_music_pref_persists() -> void:
+	var temp := "user://test_audio_pref.cfg"
+	if FileAccess.file_exists(temp):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(temp))
+
+	var a: Node = AudioManagerScript.new()
+	a.settings_path = temp
+	add_child(a)
+	assert_true(a.music_enabled, "По умолчанию музыка включена")
+	a.set_music_enabled(false)
+	a.free()
+
+	var b: Node = AudioManagerScript.new()
+	b.settings_path = temp
+	add_child(b)
+	assert_false(b.music_enabled, "Флаг музыки персистится между сессиями")
+	b.free()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(temp))
+
+
+func test_audio_manager_resolves_new_audio_keys() -> void:
+	var audio: Node = AudioManagerScript.new()
+	add_child(audio)
+
+	audio.play_music("battle_loop")
+	assert_eq(audio.last_path, "res://assets/audio/music/battle_loop.ogg")
+	audio.play_ui("match_win")
+	assert_eq(audio.last_path, "res://assets/audio/ui/match_win.ogg")
+	audio.play_ui("timer_last_second")
+	assert_eq(audio.last_path, "res://assets/audio/ui/timer_last_second.ogg")
+	audio.play_character(ScorpionCharacter, "ability_hit")
+	assert_eq(audio.last_path, "res://assets/audio/characters/scorpion/ability_hit.ogg")
+	audio.free()
+
+
 func test_audio_manager_draw_loop_can_stop_safely() -> void:
 	var audio: Node = AudioManagerScript.new()
 	add_child(audio)

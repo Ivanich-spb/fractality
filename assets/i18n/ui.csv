@@ -57,6 +57,8 @@ UI_RESULT_NEXT_ACTION,Restart this match or return to menu,Начни занов
 UI_RESULT_CONTINUE,Continue?,Продолжить?
 UI_RESTART,Restart,Заново
 UI_MENU,Menu,Меню
+UI_MUSIC_ON,♪ On,♪ Вкл
+UI_MUSIC_OFF,♪ Off,♪ Выкл
 UI_ABILITY,Ability,Способность
 UI_USE_ABILITY,Use {ability},Применить {ability}
 UI_ABILITY_SPEAR_TOOLTIP,Choose a board. After your move opponent must play there.,Выбери доску. После твоего хода соперник пойдёт туда.
