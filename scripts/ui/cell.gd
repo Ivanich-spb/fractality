@@ -21,6 +21,8 @@ var _fractality_targeted: bool = false
 var _fractality_marked: bool = false
 var _ability_target_kind: String = ""
 var _ability_targeted: bool = false
+var _ability_feedback_kind: String = ""
+var _last_ability_feedback_kind: String = ""
 
 
 func _ready() -> void:
@@ -46,6 +48,8 @@ func reset_cell() -> void:
 	_fractality_marked = false
 	_ability_target_kind = ""
 	_ability_targeted = false
+	_ability_feedback_kind = ""
+	_last_ability_feedback_kind = ""
 	disabled = false
 	text = ""
 	_ensure_mark_view()
@@ -60,6 +64,7 @@ func set_cell_owner(player: int, character = null) -> void:
 	_fractality_marked = false
 	_ability_target_kind = ""
 	_ability_targeted = false
+	_ability_feedback_kind = ""
 	cell_owner = player
 	disabled = player != EMPTY
 	match player:
@@ -122,8 +127,29 @@ func play_mark_feedback() -> void:
 	tween.parallel().tween_property(self, "modulate", Color.WHITE, 0.10)
 
 
+func play_ability_feedback(kind: String) -> void:
+	if not ["lightning", "soul"].has(kind):
+		return
+	_ability_feedback_kind = kind
+	_last_ability_feedback_kind = kind
+	_refresh_visual()
+	pivot_offset = size * 0.5
+	if not is_inside_tree():
+		return
+	var tween := create_tween()
+	tween.tween_property(self, "scale", Vector2(1.12, 1.12), 0.08)
+	tween.parallel().tween_property(self, "modulate", Color("#ffffff"), 0.08)
+	tween.tween_property(self, "scale", Vector2.ONE, 0.14)
+	tween.parallel().tween_property(self, "modulate", Color.WHITE, 0.14)
+	tween.tween_callback(_clear_ability_feedback)
+
+
 func was_mark_feedback_played() -> bool:
 	return _mark_feedback_played
+
+
+func get_last_ability_feedback_kind_for_test() -> String:
+	return _last_ability_feedback_kind
 
 
 func get_mark_style_for_test() -> String:
@@ -161,6 +187,11 @@ func try_select() -> bool:
 
 func _on_pressed() -> void:
 	try_select()
+
+
+func _clear_ability_feedback() -> void:
+	_ability_feedback_kind = ""
+	_refresh_visual()
 
 
 func _ensure_mark_view() -> void:
@@ -214,6 +245,10 @@ func _owner_color() -> Color:
 
 
 func _normal_bg_color() -> Color:
+	if _ability_feedback_kind == "lightning":
+		return Color("#26320e")
+	if _ability_feedback_kind == "soul":
+		return Color("#173220")
 	if _fractality_marked:
 		return Color("#221a12")
 	if _fractality_targeted:
@@ -228,6 +263,10 @@ func _normal_bg_color() -> Color:
 
 
 func _normal_border_color() -> Color:
+	if _ability_feedback_kind == "lightning":
+		return Color("#fff16a")
+	if _ability_feedback_kind == "soul":
+		return Color("#75ffad")
 	if _fractality_marked:
 		return Color("#f6c453")
 	if _fractality_targeted:

@@ -299,6 +299,8 @@ func _connect_game_state_signals() -> void:
 		game_state.turn_changed.connect(_on_turn_changed)
 	if not game_state.ability_used.is_connected(_on_ability_used):
 		game_state.ability_used.connect(_on_ability_used)
+	if not game_state.ability_resolved.is_connected(_on_ability_resolved):
+		game_state.ability_resolved.connect(_on_ability_resolved)
 	if not game_state.ability_state_changed.is_connected(_on_ability_state_changed):
 		game_state.ability_state_changed.connect(_on_ability_state_changed)
 	if not game_state.move_rejected.is_connected(_on_move_rejected):
@@ -634,6 +636,12 @@ func _on_turn_changed(_player: int) -> void:
 
 func _on_ability_used(_player: int, ability_id: String, target_board_idx: int) -> void:
 	GameScreenFeedbackScript.on_ability_used(self, _player, ability_id, target_board_idx)
+
+
+func _on_ability_resolved(_player: int, ability_id: String, target_board_idx: int,
+		target_cell_idx: int, affected_cells: Array) -> void:
+	GameScreenFeedbackScript.on_ability_resolved(self, _player, ability_id, target_board_idx,
+		target_cell_idx, affected_cells)
 
 
 func _on_ability_state_changed() -> void:

@@ -44,11 +44,48 @@ static func _feedback_kind(ability_id: String) -> String:
 		"freeze_board":
 			return "freeze"
 		"clear_horizontal_line":
-			return "attention"
+			return "lightning"
 		"erase_symbol":
 			return "soul"
 		_:
 			return "spear"
+
+
+static func on_ability_resolved(screen, _player: int, ability_id: String,
+		target_board_idx: int, _target_cell_idx: int, affected_cells: Array) -> void:
+	if affected_cells.is_empty():
+		return
+	match ability_id:
+		"clear_horizontal_line":
+			_play_cell_feedback(screen, affected_cells, "lightning")
+			_play_board_feedback(screen, affected_cells, "lightning")
+		"erase_symbol":
+			_play_cell_feedback(screen, affected_cells, "soul")
+			_play_board_feedback(screen, affected_cells, "soul")
+		_:
+			if target_board_idx >= 0 and target_board_idx < 9:
+				screen.meta_board.get_board(target_board_idx).play_access_feedback(_feedback_kind(ability_id))
+
+
+static func _play_cell_feedback(screen, affected_cells: Array, kind: String) -> void:
+	for point in affected_cells:
+		if not (point is Vector2i):
+			continue
+		if point.x < 0 or point.x > 8 or point.y < 0 or point.y > 8:
+			continue
+		screen.meta_board.get_board(point.x).get_cell(point.y).play_ability_feedback(kind)
+
+
+static func _play_board_feedback(screen, affected_cells: Array, kind: String) -> void:
+	var seen_boards := {}
+	for point in affected_cells:
+		if not (point is Vector2i):
+			continue
+		if point.x < 0 or point.x > 8:
+			continue
+		seen_boards[point.x] = true
+	for board_idx in seen_boards.keys():
+		screen.meta_board.get_board(board_idx).play_access_feedback(kind)
 
 
 static func on_active_board_released(screen, reason: String, board_idx: int, _player: int) -> void:

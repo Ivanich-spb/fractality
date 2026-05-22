@@ -15,9 +15,11 @@ const SpriteStripPlayerScript := preload("res://scripts/ui/sprite_strip_player.g
 const FROZEN_OVERLAY_STRIP := "res://assets/sprites/effects/sub_zero_frozen_board_v5.png"
 const SPEAR_FEEDBACK_OVERLAY_STRIP := "res://assets/sprites/effects/scorpion_spear_target_board.png"
 const SOUL_FEEDBACK_OVERLAY_STRIP := "res://assets/sprites/effects/shang_tsung_soul_erase_v2.png"
+const LIGHTNING_FEEDBACK_OVERLAY_STRIP := "res://assets/sprites/effects/raiden_lightning_line_v1.png"
 const FROZEN_OVERLAY_FPS := 1.4
 const SPEAR_FEEDBACK_FPS := 1.6
 const SOUL_FEEDBACK_FPS := 1.4
+const LIGHTNING_FEEDBACK_FPS := 1.8
 
 var board_idx: int = -1
 var winner_player: int = EMPTY
@@ -38,6 +40,7 @@ var _frozen_overlay
 var _feedback_overlay
 var _state_outline: Panel
 var _line_overlay_layer: MarginContainer
+var _line_target_rows: Array[ColorRect] = []
 var _frozen_pulse_tween: Tween
 
 
@@ -152,13 +155,14 @@ func set_ability_cell_targets(kind: String, target_cells: Array[int]) -> void:
 	_ability_target_kind = kind
 	_ability_target_cells = target_cells.duplicate()
 	_line_overlay_layer.visible = kind == "line" and not _ability_target_cells.is_empty()
+	_sync_line_target_rows()
 	for cell_idx: int in cells.size():
 		cells[cell_idx].set_ability_target_state(kind, _ability_target_cells.has(cell_idx))
 	_refresh_style()
 
 
 func play_access_feedback(kind: String) -> void:
-	if not ["active", "attention", "freeze", "spear", "soul"].has(kind):
+	if not ["active", "attention", "freeze", "spear", "soul", "lightning"].has(kind):
 		return
 	_feedback_kind = kind
 	_last_feedback_kind = kind
@@ -256,6 +260,14 @@ func get_ability_target_kind_for_test() -> String:
 	return _ability_target_kind
 
 
+func get_visible_line_target_rows_for_test() -> Array[int]:
+	var result: Array[int] = []
+	for row_idx: int in _line_target_rows.size():
+		if _line_target_rows[row_idx].visible:
+			result.append(row_idx)
+	return result
+
+
 func _ensure_layout() -> void:
 	if _grid != null:
 		return
@@ -345,6 +357,8 @@ func _ensure_layout() -> void:
 		row.color = Color(0.35, 0.92, 1.0, 0.16)
 		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		row.visible = false
+		_line_target_rows.append(row)
 		line_rows.add_child(row)
 
 
@@ -407,13 +421,16 @@ func _refresh_style() -> void:
 func _sync_feedback_overlay() -> void:
 	if _feedback_overlay == null:
 		return
-	if ["spear", "soul"].has(_feedback_kind) and not _fractality_mode:
+	if ["spear", "soul", "lightning"].has(_feedback_kind) and not _fractality_mode:
 		var was_hidden: bool = not _feedback_overlay.visible
 		var strip_path := SPEAR_FEEDBACK_OVERLAY_STRIP
 		var fps := SPEAR_FEEDBACK_FPS
 		if _feedback_kind == "soul":
 			strip_path = SOUL_FEEDBACK_OVERLAY_STRIP
 			fps = SOUL_FEEDBACK_FPS
+		elif _feedback_kind == "lightning":
+			strip_path = LIGHTNING_FEEDBACK_OVERLAY_STRIP
+			fps = LIGHTNING_FEEDBACK_FPS
 		if _feedback_overlay.strip_path != strip_path:
 			_feedback_overlay.load_strip(strip_path, Vector2i(128, 128), 4, fps, true)
 		_feedback_overlay.visible = not _feedback_overlay.strip_path.is_empty()
@@ -421,6 +438,16 @@ func _sync_feedback_overlay() -> void:
 			_feedback_overlay.play_from_start()
 	else:
 		_feedback_overlay.visible = false
+
+
+func _sync_line_target_rows() -> void:
+	for row_idx: int in _line_target_rows.size():
+		var row_has_targets := false
+		for local_col: int in 3:
+			if _ability_target_cells.has(row_idx * 3 + local_col):
+				row_has_targets = true
+				break
+		_line_target_rows[row_idx].visible = _ability_target_kind == "line" and row_has_targets
 
 
 func _sync_frozen_overlay() -> void:
@@ -462,6 +489,8 @@ func _state_border_color() -> Color:
 			return Color("#8af0ff")
 		"attention":
 			return Color("#fff1a8")
+		"lightning":
+			return Color("#fff16a")
 		"spear":
 			return Color("#ff7b32")
 		"soul":

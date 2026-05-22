@@ -178,11 +178,26 @@ func _get_ability_cell_targets(game_state: Node, board_idx: int, kind: String) -
 		return result
 	match kind:
 		"line":
-			for cell_idx: int in 9:
-				result.append(cell_idx)
+			var meta_row := int(board_idx / 3)
+			for local_row: int in 3:
+				if _global_row_has_clearable_symbols(logic, meta_row, local_row):
+					for local_col: int in 3:
+						result.append(local_row * 3 + local_col)
 		"erase":
 			var enemy := PLAYER2 if logic.current_player == PLAYER1 else PLAYER1
 			for cell_idx: int in 9:
 				if logic.small_boards[board_idx][cell_idx] == enemy:
 					result.append(cell_idx)
 	return result
+
+
+func _global_row_has_clearable_symbols(logic, meta_row: int, local_row: int) -> bool:
+	for board_col: int in 3:
+		var checked_board_idx := meta_row * 3 + board_col
+		if _is_board_finished(logic, checked_board_idx):
+			continue
+		for local_col: int in 3:
+			var cell_idx := local_row * 3 + local_col
+			if logic.small_boards[checked_board_idx][cell_idx] != EMPTY:
+				return true
+	return false

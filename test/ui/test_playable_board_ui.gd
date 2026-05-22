@@ -899,14 +899,24 @@ func test_game_screen_lightning_ability_clears_selected_global_row() -> void:
 	assert_eq(screen.meta_board.get_board(4).get_access_state(), "normal",
 		"Lightning подсвечивает не всю доску, а линии внутри неё")
 	assert_eq(screen.meta_board.get_board(4).get_ability_target_kind_for_test(), "line")
-	assert_eq(screen.meta_board.get_board(4).get_ability_target_cells_for_test().size(), 9)
+	assert_eq(screen.meta_board.get_board(4).get_ability_target_cells_for_test(), [3, 4, 5])
+	assert_eq(screen.meta_board.get_board(4).get_visible_line_target_rows_for_test(), [1])
+	assert_eq(screen.meta_board.get_board(4).get_cell(1).get_ability_target_kind_for_test(), "")
 	assert_eq(screen.meta_board.get_board(4).get_cell(4).get_ability_target_kind_for_test(), "line")
+
+	assert_false(screen.handle_cell_selected(4, 1),
+		"Пустой/неподсвеченный глобальный ряд не тратит Lightning")
+	assert_true(screen.is_ability_targeting())
+	assert_true(screen.game_state.can_current_player_use_ability())
+
 	var accepted: bool = screen.handle_cell_selected(4, 4)
 
 	assert_true(accepted)
 	assert_eq(screen.game_state.board.small_boards[3][3], 0)
 	assert_eq(screen.game_state.board.small_boards[4][4], 0)
 	assert_eq(screen.game_state.board.small_boards[5][5], 0)
+	assert_eq(screen.meta_board.get_board(3).get_last_feedback_kind(), "lightning")
+	assert_eq(screen.meta_board.get_board(4).get_cell(4).get_last_ability_feedback_kind_for_test(), "lightning")
 	assert_eq(screen.hud.get_status_text(), "Lightning: row cleared")
 
 
@@ -916,15 +926,21 @@ func test_game_screen_soul_erase_targets_occupied_cell() -> void:
 	_track_child(screen)
 	await wait_process_frames(1)
 	screen.handle_cell_selected(0, 0)
+	screen.game_state.board.small_boards[0][4] = PLAYER2
+	screen.refresh_for_test()
 
 	screen.player2_panel.request_ability_for_test()
 	assert_eq(screen.hud.get_status_text(), "Soul Erase: choose an enemy mark")
 	assert_eq(screen.meta_board.get_board(0).get_cell(0).get_ability_target_kind_for_test(), "erase")
 	assert_eq(screen.meta_board.get_board(0).get_cell(1).get_ability_target_kind_for_test(), "")
+	assert_eq(screen.meta_board.get_board(0).get_cell(4).get_ability_target_kind_for_test(), "",
+		"Soul Erase не подсвечивает свои символы")
 	var accepted: bool = screen.handle_cell_selected(0, 0)
 
 	assert_true(accepted)
 	assert_eq(screen.game_state.board.small_boards[0][0], 0)
+	assert_eq(screen.meta_board.get_board(0).get_last_feedback_kind(), "soul")
+	assert_eq(screen.meta_board.get_board(0).get_cell(0).get_last_ability_feedback_kind_for_test(), "soul")
 	assert_eq(screen.hud.get_status_text(), "Soul Erase: mark erased")
 
 
