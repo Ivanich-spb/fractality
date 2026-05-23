@@ -135,6 +135,7 @@ func test_fractality_panel_assets_are_four_frame_strips() -> void:
 	]
 	var keys := [
 		"win_fractality",
+		"status_burned",
 		"status_frozen",
 		"status_pulled",
 		"status_shocked",
@@ -144,6 +145,55 @@ func test_fractality_panel_assets_are_four_frame_strips() -> void:
 	for character in characters:
 		for key: String in keys:
 			_assert_sprite_strip_size(character, key, Vector2i(384, 96))
+
+
+func test_fractality_victim_status_assets_are_not_duplicate_placeholders() -> void:
+	var characters := [
+		load("res://resources/characters/scorpion.tres"),
+		load("res://resources/characters/sub_zero.tres"),
+		load("res://resources/characters/raiden.tres"),
+		load("res://resources/characters/shang_tsung.tres"),
+	]
+	var keys := [
+		"status_burned",
+		"status_frozen",
+		"status_pulled",
+		"status_shocked",
+		"status_soul_drained",
+		"lose_fractality_victim",
+	]
+	for character in characters:
+		var unique_hashes := {}
+		for key: String in keys:
+			var asset_hash := _asset_sha256(str(character.sprite_refs.get(key, "")))
+			assert_false(asset_hash.is_empty(), "%s:%s читается как PNG" % [character.internal_id, key])
+			unique_hashes[asset_hash] = true
+		assert_gt(unique_hashes.size(), 2,
+			"%s victim/status assets не должны быть одним и тем же strip под разными ключами" % character.internal_id)
+
+
+func test_current_fractality_victim_matrix_has_non_self_reaction_assets() -> void:
+	var characters := [
+		load("res://resources/characters/scorpion.tres"),
+		load("res://resources/characters/sub_zero.tres"),
+		load("res://resources/characters/raiden.tres"),
+		load("res://resources/characters/shang_tsung.tres"),
+	]
+	var required_by_victim := {
+		"scorpion": ["status_frozen", "status_shocked", "status_soul_drained"],
+		"sub_zero": ["status_pulled", "status_burned", "status_shocked", "status_soul_drained"],
+		"raiden": ["status_pulled", "status_burned", "status_frozen", "status_soul_drained"],
+		"shang_tsung": ["status_pulled", "status_burned", "status_frozen", "status_shocked"],
+	}
+	for character in characters:
+		var idle_hash := _asset_sha256(str(character.sprite_refs.get("idle", "")))
+		assert_false(idle_hash.is_empty(), "%s idle strip читается как PNG" % character.internal_id)
+		for key: String in required_by_victim[character.internal_id]:
+			_assert_sprite_strip_size(character, key, Vector2i(384, 96))
+			var asset_hash := _asset_sha256(str(character.sprite_refs.get(key, "")))
+			assert_false(asset_hash.is_empty(), "%s:%s читается как PNG" % [character.internal_id, key])
+			assert_false(asset_hash == idle_hash,
+				"%s:%s должен быть реакцией на чужой Fractality, а не idle strip" % [character.internal_id, key])
 
 
 func _assert_character_has_asset_ref_keys(character) -> void:
@@ -164,3 +214,15 @@ func _assert_sprite_strip_size(character, key: String, expected_size: Vector2i) 
 		return
 	assert_eq(Vector2i(texture.get_width(), texture.get_height()), expected_size,
 		"%s:%s должен быть 4-frame strip %s" % [character.internal_id, key, expected_size])
+
+
+func _asset_sha256(path: String) -> String:
+	if path.is_empty():
+		return ""
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		return ""
+	var context := HashingContext.new()
+	context.start(HashingContext.HASH_SHA256)
+	context.update(file.get_buffer(file.get_length()))
+	return context.finish().hex_encode()

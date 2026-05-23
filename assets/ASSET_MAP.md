@@ -178,6 +178,8 @@ Production-правило: finisher assets не рисуют кастера и �
 | Raithunder / Lightning Fractality | `status_shocked` или `lose_fractality_victim` | шерсть дыбом, lightning stun, маленький smoke puff |
 | Shawmancer / Soul Fractality | `status_soul_drained` или `lose_fractality_victim` | призрачное вытягивание души, сонная/полупрозрачная реакция |
 
+Self-effect victim-state не является обязательным blocker для текущего ростера: персонаж не получает собственный Fractality. Например, Raithunder не обязан иметь production `status_shocked` для себя, а Shawmancer не обязан иметь production `status_soul_drained` для себя; эти refs могут оставаться fallback/future, пока нет другого героя с тем же incoming effect.
+
 При production pass нового персонажа сначала делай его own-caster set, затем victim-state set против всех уже существующих Fractality effects.
 
 ```text
@@ -236,11 +238,11 @@ assets/audio/draw_scene/
 |---|---|
 | `scorpion.sprite_refs["portrait"]` | готов MVP placeholder; Scorched Paw graphics readiness закрыт по группам player states / marks / ability visuals / finisher phases / victim states |
 | `sub_zero.sprite_refs["portrait"]` | подключён Sub-Furro v5 production pass в новом Scorched Paw/Sub-Furro style |
-| `raiden.sprite_refs["portrait"]` | подключён Raithunder v1 Thunder Monk runtime batch; victim/draw states пока first-pass, требуют отдельного art review |
-| `shang_tsung` | подключён Shawmancer v2 Nine-Lives Mystic pass из среднего варианта; большой `O` без лапы и фоновой плашки |
-| `idle` / `active_turn` / `ability_start` / `win_plain` / `lose_plain` | Sub-Furro v5, Raithunder v1 и Shawmancer v2 production-oriented strips подключены |
+| `raiden.sprite_refs["portrait"]` | подключён Raithunder v1 Thunder Monk runtime batch; non-self victim states для Freeze / Spear / Soul исправлены corrective pass 2026-05-23 |
+| `shang_tsung` | подключён Shawmancer v2 Nine-Lives Mystic pass из среднего варианта; большой `O` без лапы и фоновой плашки; non-self victim states для Freeze / Spear / Lightning исправлены corrective pass 2026-05-23 |
+| `idle` / `active_turn` / `ability_start` / `win_plain` / `lose_plain` | Sub-Furro v5, Raithunder v1 и Shawmancer v2 production-oriented strips подключены; Scorched Paw `win_plain` / `lose_plain` обновлены из нового стиля вместо старого blocky placeholder |
 | `menu_preview` | optional strip для selector-экрана; Shawmancer использует padded `menu_preview_v2`, чтобы не обрезаться в меню |
-| `win_fractality` | caster strip во время успешного Fractality; Shawmancer использует transparent safe-area `win_fractality_v3` вместо обрезанного `v2` |
+| `win_fractality` | caster strip во время успешного Fractality; Shawmancer использует transparent safe-area `win_fractality_v3` вместо обрезанного `v2`; Scorched Paw strip отличим от `ability_start` за счёт отдельного Fractality aura |
 | `thinking` / `place_mark` / `ability_success` / `draw` / `hurt` | `draw` для всех 4 бойцов подключён как отдельный 4-frame milk-break strip; остальные state strips подключены по персонажам |
 | `mark_cell` / `mark_board_claim` | Sub-Furro v5 simple static O, Scorched Paw ember X, Raithunder v1 lightning X и Shawmancer v2 clean soul O подключены |
 | `mark_cell_pop` / `mark_fractality_trace` | Sub-Furro v5 O variants, Scorched Paw static ember X variants, Raithunder v1 simple lightning X variants и Shawmancer v2 soul O variants подключены |

@@ -512,6 +512,80 @@ Runtime strips:
 - `assets/sprites/characters/raiden/draw_milk_anim_v1.png`
 - `assets/sprites/characters/shang_tsung/draw_milk_anim_v1.png`
 
+## Sub-Furro victim/status corrective slice — 2026-05-23
+
+Status: corrective runtime slice for Sub-Furro victim-state strips.
+
+Issue:
+- `status_frozen_v5`, `status_burned_v5`, `status_pulled_v5`,
+  `status_shocked_v5`, `status_soul_drained_v5`, and
+  `lose_fractality_victim_v5` had been exported as the same duplicated
+  standing strip. This made Sub-Furro look idle when receiving Raithunder's
+  Fractality and masked the same problem for other incoming effects.
+
+Source workflow:
+- Source sheet:
+  `assets/sprites/source_sheets/sub_zero/sub_furro_victim_grid_v5_source.png`.
+- Runtime strips were re-sliced by fixed grid coordinates, with chroma-key
+  and source-grid lines removed. Each strip remains `384x96` (`4x96x96`).
+- Frame sequence uses the two approved source-row variants repeated as
+  `A/B/A/B`, so the victim state reads as an animated reaction rather than a
+  static placeholder.
+
+Runtime strips:
+- `assets/sprites/characters/sub_zero/lose_fractality_victim_v5.png`
+- `assets/sprites/characters/sub_zero/status_frozen_v5.png`
+- `assets/sprites/characters/sub_zero/status_burned_v5.png`
+- `assets/sprites/characters/sub_zero/status_pulled_v5.png`
+- `assets/sprites/characters/sub_zero/status_shocked_v5.png`
+- `assets/sprites/characters/sub_zero/status_soul_drained_v5.png`
+
+Regression check:
+- `test_fractality_victim_status_assets_are_not_duplicate_placeholders`
+  verifies that each fighter's victim/status set is not one duplicated PNG
+  stored under different keys.
+
+## Final-scene victim corrective pass — 2026-05-23
+
+Status: targeted final-scene cleanup for current non-self Fractality victim
+matrix. This pass does not change gameplay, audio, ability rules, or character
+selection.
+
+Scope:
+- Scorched Paw: replaced old blocky `win_plain`, `lose_plain`, and duplicated
+  `win_fractality` runtime strips with corrected 4-frame strips derived from
+  existing approved Scorched Paw poses and procedural fire/sad-wash overlays.
+- Raithunder: corrected non-self incoming victim states for Freeze, Spear/Pull,
+  Burn, and Soul Drain. `status_shocked` remains a self-effect/future fallback,
+  not a blocker for the current roster.
+- Shawmancer: corrected non-self incoming victim states for Freeze, Spear/Pull,
+  Burn, and Lightning. `status_soul_drained` remains a self-effect/future
+  fallback, not a blocker for the current roster.
+
+Source workflow:
+- No new one-piece imagegen collage was used for runtime assets in this pass.
+  Corrective strips were rebuilt deterministically from already approved
+  character strips, using fixed `96x96` frames, no bbox crop, and procedural
+  overlay layers for ice, chain pull, smoke/burn, lightning, and soul drain.
+- Runtime strips remain `384x96` (`4x96x96`) and preserve transparent alpha.
+- Source/contact sheets are saved for audit:
+  - `assets/sprites/source_sheets/scorpion/scorched_paw_final_states_corrective_source.png`
+  - `assets/sprites/source_sheets/raiden/raithunder_victim_corrective_grid_v2_source.png`
+  - `assets/sprites/source_sheets/shang_tsung/shawmancer_victim_corrective_grid_v3_source.png`
+
+Runtime strips:
+- `assets/sprites/characters/scorpion/win_plain.png`
+- `assets/sprites/characters/scorpion/win_fractality.png`
+- `assets/sprites/characters/scorpion/lose_plain.png`
+- `assets/sprites/characters/raiden/status_frozen_v1.png`
+- `assets/sprites/characters/raiden/status_pulled_v1.png`
+- `assets/sprites/characters/raiden/status_burned_v1.png`
+- `assets/sprites/characters/raiden/status_soul_drained_v1.png`
+- `assets/sprites/characters/shang_tsung/status_frozen_v2.png`
+- `assets/sprites/characters/shang_tsung/status_pulled_v2.png`
+- `assets/sprites/characters/shang_tsung/status_burned_v2.png`
+- `assets/sprites/characters/shang_tsung/status_shocked_v2.png`
+
 ## Startup splash branding — 2026-05-16
 
 Status: MVP runtime branding placeholders for internal testing and restricted itch.io drafts.

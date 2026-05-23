@@ -52,7 +52,7 @@
 - Победитель/кастер получает отдельные `ability_start`, `win_fractality`, `finisher_setup`/effect assets.
 - Проигравший получает отдельные `lose_fractality_victim` или `status_*` assets, которые отображаются в его поле/панели.
 - Board/effect overlays (`ice floor`, `fire chain`, `soul mist`, `lightning rail`) должны быть самостоятельными слоями без второго полноценного персонажа.
-- Для каждого персонажа генерируй victim-state реакции на чужие Fractality/effects: pulled/burned, frozen/slip, shocked, soul-drained. Эти assets принадлежат жертве, а не кастеру.
+- Для каждого персонажа генерируй victim-state реакции на чужие Fractality/effects: pulled/burned, frozen/slip, shocked, soul-drained. Эти assets принадлежат жертве, а не кастеру. Self-effect victim-state для текущего roster не является блокером: Raithunder не обязан иметь production `status_shocked` для самого себя, Shawmancer не обязан иметь production `status_soul_drained` для самого себя, но такие файлы могут оставаться fallback/future.
 - Для preview sheet можно показать effect thumbnail, но не полноценную сцену "кастер рядом с жертвой"; это ломает runtime model игры.
 
 ## Definition of Done для персонажа
