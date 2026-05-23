@@ -1362,7 +1362,11 @@ func test_game_screen_draw_starts_draw_scene_without_fractality() -> void:
 	assert_eq(_audio_manager().last_key, "milk_sip_loop", "DrawScene запрашивает draw audio keys")
 	assert_true(_audio_manager().has_loop_for_test("draw", "milk_sip_loop"),
 		"Milk sip loop остаётся активным до restart/menu")
-	await wait_seconds(0.05)
+	# Ждём фактического перехода к result overlay (deferred + create_timer на
+	# draw_result_delay), а не фиксированной паузы: под нагрузкой полного сьюта
+	# крупный delta-кадр заставлял тестовый таймер сработать раньше продакшн-таймера
+	# и assert'ы выполнялись до показа overlay. Условие надёжнее произвольного wait.
+	await wait_until(func() -> bool: return screen.is_result_overlay_visible_for_test(), 2.0)
 	assert_true(screen.is_result_overlay_visible_for_test(), "После паузы ничья показывает Restart/Menu overlay")
 	assert_false(screen.draw_scene.is_showing(), "Перед result overlay draw scene скрыта")
 
