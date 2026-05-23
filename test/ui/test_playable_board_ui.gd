@@ -1211,13 +1211,19 @@ func test_game_screen_pve_ai_win_auto_runs_fractality_success() -> void:
 		"Ручной ввод игрока игнорируется во время AI auto Fractality")
 	assert_eq(screen.hud.get_status_text(), "AI performs Fractality: 10.0s")
 
-	await wait_seconds(0.25)
+	# Ждём фактического запуска payoff (AI авто-кликает 8 целей по 0.01с,
+	# затем стартует finisher), а не фиксированной паузы: под нагрузкой полного
+	# сьюта в 0.25с успевало пройти мало кадров и челлендж не завершался.
+	await wait_until(func() -> bool: return screen.is_finisher_playing(), 2.0)
 
 	assert_true(screen.is_finisher_playing(), "AI-победа запускает payoff-сценку после паттерна")
 	assert_eq(screen.finisher_scene.get_payoff_kind(), "freeze",
 		"Sub-Zero Fractality выбирает ледяной payoff")
 	screen.finish_finisher_for_test()
-	await wait_seconds(0.05)
+	# Завершение финишера идёт через deferred + create_timer(finisher_result_delay),
+	# поэтому ждём итогового состояния, а не фиксированной паузы. apply_fractality_outcome
+	# синхронно ставит статус и victim/finisher-state, так что статус гейтит и проверки ниже.
+	await wait_until(func() -> bool: return screen.hud.get_status_text() == "Sub-Furro wins! Fractality!", 2.0)
 
 	assert_eq(screen.hud.get_status_text(), "Sub-Furro wins! Fractality!")
 	assert_true(screen.player1_panel.is_fractality_victim(),
