@@ -119,6 +119,10 @@ func play_announcer(key: String) -> bool:
 
 
 func play_music(key: String) -> bool:
+	# Идемпотентность: если тот же loop уже крутится — no-op, чтобы переходы
+	# меню↔матч не рестартовали трек с начала (бесшовная background-музыка).
+	if key == _last_music_key and _music_player != null and _music_player.playing:
+		return true
 	_last_music_key = key
 	if not music_enabled:
 		return _record_request("music", key, str(MUSIC_REFS.get(key, "")))
@@ -242,6 +246,11 @@ func reset_debug_state() -> void:
 	last_duck = false
 	request_count = 0
 	_last_playback_frame_by_id.clear()
+	# Сбрасываем и музыкальное состояние, чтобы идемпотентность play_music не
+	# скрывала запуск трека в следующем тесте.
+	_last_music_key = ""
+	if _music_player != null and is_instance_valid(_music_player):
+		_music_player.stop()
 
 
 func has_loop_for_test(scope: String, key: String) -> bool:
