@@ -38,6 +38,7 @@ const MUSIC_REFS := {
 const ANNOUNCER_REFS := {
 	"fractality_title": "res://assets/audio/announcer/fractality_title.ogg",
 	"finish_him": "res://assets/audio/announcer/finish_him.ogg",
+	"choose_your_destiny": "res://assets/audio/announcer/choose_your_destiny.ogg",
 }
 
 var last_scope: String = ""

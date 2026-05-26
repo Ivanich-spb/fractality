@@ -107,3 +107,14 @@ STATS_FRACTALITIES,Fractalities: {count},Фракталити: {count}
 STATS_BY_CHARACTER_HEADER,By character,По бойцам
 STATS_CHARACTER_LINE,{name}: {matches} matches • {wins} wins,{name}: {matches} матчей • {wins} побед
 STATS_RESULT_WINS_INLINE,Wins: {wins},Побед: {wins}
+DESTINY_TITLE,Choose your destiny,Выбери судьбу
+DESTINY_SIDE_X,Side X,Сторона X
+DESTINY_SIDE_O,Side O,Сторона O
+DESTINY_HINT,Pick your fighter,Выбери бойца
+TOURNAMENT_OPEN_BUTTON,Tournament,Турнир
+TOURNAMENT_NEXT_OPPONENT,Next opponent: {name},Следующий: {name}
+TOURNAMENT_VICTORY,Tournament complete!,Турнир пройден!
+TOURNAMENT_DEFEAT,Defeated by {name},Поражение от {name}
+TOURNAMENT_UNDEFEATED,Undefeated!,Без поражений!
+TOURNAMENT_CONTINUE,Continue,Дальше
+TOURNAMENT_QUIT,Quit tournament,Выйти из турнира
