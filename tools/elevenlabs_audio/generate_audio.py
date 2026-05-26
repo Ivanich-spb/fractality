@@ -31,6 +31,20 @@ MUSIC_ENDPOINT = "https://api.elevenlabs.io/v1/music"
 TTS_ENDPOINT_TEMPLATE = "https://api.elevenlabs.io/v1/text-to-speech/{voice_id}"
 DEFAULT_ANNOUNCER_VOICE_ID = "pNInz6obpgDQGcFmaJgB"
 
+# Без явного User-Agent Cloudflare-фронт CDN отдаёт 302→403 на urllib-запросы
+# (см. assets/audio/source_notes.md). Зашиваем стабильный UA, чтобы реальная
+# генерация шла через штатный --id без curl-фоллбэка.
+USER_AGENT = "fractality-elevenlabs-audio/1.0 (+https://github.com/fractality)"
+
+
+def _build_request_headers(api_key: str) -> dict[str, str]:
+	return {
+		"xi-api-key": api_key,
+		"Content-Type": "application/json",
+		"Accept": "audio/mpeg",
+		"User-Agent": USER_AGENT,
+	}
+
 
 def main() -> int:
 	parser = argparse.ArgumentParser(description="Generate Fractality audio with ElevenLabs")
@@ -243,11 +257,7 @@ def _request_elevenlabs(entry: dict[str, Any], defaults: dict[str, Any],
 		endpoint,
 		data=data,
 		method="POST",
-		headers={
-			"xi-api-key": api_key,
-			"Content-Type": "application/json",
-			"Accept": "audio/mpeg",
-		},
+		headers=_build_request_headers(api_key),
 	)
 	try:
 		with urllib.request.urlopen(request, timeout=120) as response:

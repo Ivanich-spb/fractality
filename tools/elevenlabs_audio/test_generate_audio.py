@@ -58,14 +58,19 @@ class GenerateAudioTests(unittest.TestCase):
 			self.assertEqual(module._read_api_key(env_path), "local-test-key")
 			self.assertEqual(module._read_env_values(env_path)["ELEVENLABS_ANNOUNCER_VOICE_ID"], "voice-test-id")
 
-	def test_only_music_includes_splash_but_not_disabled_loops(self):
+	def test_only_music_lists_all_enabled_music_entries(self):
+		# Изначально были только splash + два disabled loop'а; теперь
+		# menu_loop / battle_loop включены для геймплея, и все три попадают в план.
 		result = self.run_tool("--dry-run", "--only", "music")
 
 		self.assertEqual(result.returncode, 0, result.stderr)
 		plan = json.loads(result.stdout)
-		self.assertEqual(plan["count"], 1)
-		self.assertEqual(plan["entries"][0]["id"], "music_splash_intro")
-		self.assertIn("/v1/music?output_format=mp3_44100_128", plan["entries"][0]["endpoint"])
+		ids = [entry["id"] for entry in plan["entries"]]
+		self.assertIn("music_splash_intro", ids)
+		self.assertIn("music_menu_loop", ids)
+		self.assertIn("music_battle_loop", ids)
+		for entry in plan["entries"]:
+			self.assertIn("/v1/music?output_format=mp3_44100_128", entry["endpoint"])
 
 	def test_tts_dry_run_uses_text_to_speech_endpoint(self):
 		result = self.run_tool("--dry-run", "--id", "announcer_fractality_title")
@@ -76,6 +81,20 @@ class GenerateAudioTests(unittest.TestCase):
 		self.assertEqual(plan["entries"][0]["kind"], "tts")
 		self.assertIn("/text-to-speech/", plan["entries"][0]["endpoint"])
 		self.assertIn("output_format=mp3_44100_128", plan["entries"][0]["endpoint"])
+
+	def test_request_headers_include_user_agent_to_bypass_cdn_block(self):
+		# Cloudflare фронт ElevenLabs CDN иногда отдаёт 302→403 на запросы без
+		# User-Agent (стандартный Python urllib попадает под фильтр). Заголовки
+		# должны содержать xi-api-key, Content-Type, Accept и User-Agent.
+		module = self._load_generate_audio_module()
+		headers = module._build_request_headers("test-key")
+		self.assertEqual(headers["xi-api-key"], "test-key")
+		self.assertEqual(headers["Content-Type"], "application/json")
+		self.assertEqual(headers["Accept"], "audio/mpeg")
+		self.assertIn("User-Agent", headers)
+		self.assertTrue(headers["User-Agent"].strip(),
+			"User-Agent должен быть непустым, иначе Cloudflare даёт 403")
+
 
 	def _load_generate_audio_module(self):
 		spec = importlib.util.spec_from_file_location("generate_audio", SCRIPT)
