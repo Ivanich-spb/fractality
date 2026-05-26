@@ -1586,14 +1586,17 @@ func test_main_menu_updates_after_language_switch() -> void:
 
 ## --- Bucket A: аудио/музыка UI ---
 
-func test_main_menu_plays_menu_loop_on_ready() -> void:
+func test_main_menu_plays_battle_loop_on_ready() -> void:
+	# Меню и матч теперь используют один и тот же loop, чтобы переход был
+	# бесшовным (play_music идемпотентен для одинакового ключа).
 	var menu: Control = MainMenu.new()
 	_track_child(menu)
 	await wait_process_frames(1)
 
 	assert_eq(_audio_manager().last_scope, "music",
-		"MainMenu на старте запускает музыку меню")
-	assert_eq(_audio_manager().last_key, "menu_loop")
+		"MainMenu на старте запускает фоновую музыку")
+	assert_eq(_audio_manager().last_key, "battle_loop",
+		"Меню играет тот же battle_loop, что и матч")
 
 
 func test_main_menu_start_button_plays_match_start_sound() -> void:

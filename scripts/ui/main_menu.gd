@@ -56,7 +56,9 @@ func _ready() -> void:
 	_ensure_layout()
 	_connect_locale_signal()
 	_refresh_texts()
-	_audio.play_music(self, "menu_loop")
+	# Меню и матч делят один и тот же background-loop; play_music идемпотентен,
+	# поэтому переход меню → GameScreen бесшовный (нет рестарта трека).
+	_audio.play_music(self, "battle_loop")
 	_update_music_button()
 
 

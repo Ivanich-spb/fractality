@@ -107,6 +107,34 @@ func test_audio_manager_draw_loop_can_stop_safely() -> void:
 	audio.free()
 
 
+func test_audio_manager_play_music_is_idempotent_for_same_key() -> void:
+	# Bug: повторный play_music(тот_же_ключ) перезапускал loop с начала, что
+	# давало «дёрг» при переходе меню→матч (GameScreen._ready вызывает то же,
+	# что уже играет). Контракт: вторая попытка с тем же ключом — no-op,
+	# request_count не растёт; player не пересоздаётся.
+	var audio: Node = AudioManagerScript.new()
+	audio.settings_path = "user://test_idempotent_music.cfg"
+	add_child(audio)
+
+	audio.play_music("battle_loop")
+	var first_player = audio._music_player
+	var requests_after_first: int = audio.request_count
+
+	audio.play_music("battle_loop")
+
+	assert_same(audio._music_player, first_player,
+		"Тот же player — не пересоздаём")
+	assert_eq(audio.request_count, requests_after_first,
+		"Идемпотентный play_music не пишет повторный request")
+
+	# Другой ключ всё ещё переключает.
+	audio.play_music("menu_loop")
+	assert_eq(audio.last_key, "menu_loop")
+	audio.free()
+	if FileAccess.file_exists("user://test_idempotent_music.cfg"):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_idempotent_music.cfg"))
+
+
 func test_audio_manager_music_methods_are_safe() -> void:
 	var temp := "user://test_audio_methods.cfg"
 	var audio: Node = AudioManagerScript.new()
