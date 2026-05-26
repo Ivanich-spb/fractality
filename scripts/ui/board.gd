@@ -433,16 +433,18 @@ func _refresh_style() -> void:
 func _sync_feedback_overlay() -> void:
 	if _feedback_overlay == null:
 		return
-	if ["spear", "soul", "lightning"].has(_feedback_kind) and not _fractality_mode:
+	# Lightning исключён: его sprite-strip рисует молнию в центре 128×128 кадра,
+	# а в очищаемом ряду она должна быть на верхней/средней/нижней — overlay
+	# вводит в заблуждение. Row-индикацию обеспечивает cell-level feedback
+	# (yellow border + pulse на 9 клетках реального глобального ряда) +
+	# yellow border вокруг 3 малых досок meta-row.
+	if ["spear", "soul"].has(_feedback_kind) and not _fractality_mode:
 		var was_hidden: bool = not _feedback_overlay.visible
 		var strip_path := SPEAR_FEEDBACK_OVERLAY_STRIP
 		var fps := SPEAR_FEEDBACK_FPS
 		if _feedback_kind == "soul":
 			strip_path = SOUL_FEEDBACK_OVERLAY_STRIP
 			fps = SOUL_FEEDBACK_FPS
-		elif _feedback_kind == "lightning":
-			strip_path = LIGHTNING_FEEDBACK_OVERLAY_STRIP
-			fps = LIGHTNING_FEEDBACK_FPS
 		if _feedback_overlay.strip_path != strip_path:
 			_feedback_overlay.load_strip(strip_path, Vector2i(128, 128), 4, fps, true)
 		_feedback_overlay.visible = not _feedback_overlay.strip_path.is_empty()
