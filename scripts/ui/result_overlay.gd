@@ -3,11 +3,18 @@ extends PanelContainer
 
 signal restart_requested()
 signal menu_requested()
+signal tournament_continue_requested()
+signal tournament_quit_requested()
 
 const EMPTY := 0
 
 var profile_store: Node  # nullable; если null — автолоад /root/ProfileStore.
 var show_pve_stats: bool = false
+
+var tournament_label_key: String = ""
+var tournament_label_values: Dictionary = {}
+var tournament_action_continue_key: String = ""
+var tournament_action_quit_key: String = ""
 
 var _title_label: Label
 var _body_label: Label
@@ -38,14 +45,24 @@ func hide_result() -> void:
 
 func refresh_texts() -> void:
 	_ensure_layout()
-	_restart_button.text = tr("UI_RESTART")
-	_menu_button.text = tr("UI_MENU")
-	_body_label.text = tr("UI_RESULT_NEXT_ACTION")
+	var in_tournament: bool = not tournament_label_key.is_empty()
+	if in_tournament:
+		_restart_button.text = tr(tournament_action_continue_key)
+		_menu_button.text = tr(tournament_action_quit_key)
+	else:
+		_restart_button.text = tr("UI_RESTART")
+		_menu_button.text = tr("UI_MENU")
+	_body_label.text = "" if in_tournament else tr("UI_RESULT_NEXT_ACTION")
 	if _game_state == null:
-		_title_label.text = ""
+		_title_label.text = "" if not in_tournament else _format_translation(
+			tournament_label_key, tournament_label_values)
+		_refresh_wins_inline()
 		return
 
-	if _game_state.game_won_by != EMPTY:
+	if in_tournament:
+		_title_label.text = _format_translation(tournament_label_key,
+			tournament_label_values)
+	elif _game_state.game_won_by != EMPTY:
 		var character = _game_state.get_character_for_player(_game_state.game_won_by)
 		var key := "UI_FRACTALITY_PAYOFF" if _fractality_success else "UI_FRACTALITY_PLAIN_WIN"
 		_title_label.text = _format_translation(key, {
@@ -146,13 +163,23 @@ func _ensure_layout() -> void:
 	_restart_button = Button.new()
 	_restart_button.focus_mode = Control.FOCUS_NONE
 	_restart_button.custom_minimum_size = Vector2(86, 28)
-	_restart_button.pressed.connect(func() -> void: restart_requested.emit())
+	_restart_button.pressed.connect(func() -> void:
+		if tournament_label_key.is_empty():
+			restart_requested.emit()
+		else:
+			tournament_continue_requested.emit()
+	)
 	actions.add_child(_restart_button)
 
 	_menu_button = Button.new()
 	_menu_button.focus_mode = Control.FOCUS_NONE
 	_menu_button.custom_minimum_size = Vector2(72, 28)
-	_menu_button.pressed.connect(func() -> void: menu_requested.emit())
+	_menu_button.pressed.connect(func() -> void:
+		if tournament_label_key.is_empty():
+			menu_requested.emit()
+		else:
+			tournament_quit_requested.emit()
+	)
 	actions.add_child(_menu_button)
 
 
@@ -190,3 +217,23 @@ func _format_translation(key: String, values: Dictionary) -> String:
 	for placeholder: String in values.keys():
 		text = text.replace("{%s}" % placeholder, str(values[placeholder]))
 	return text
+
+
+func get_continue_button_text_for_test() -> String:
+	_ensure_layout()
+	return _restart_button.text
+
+
+func get_quit_button_text_for_test() -> String:
+	_ensure_layout()
+	return _menu_button.text
+
+
+func request_tournament_continue_for_test() -> void:
+	_ensure_layout()
+	_restart_button.pressed.emit()
+
+
+func request_tournament_quit_for_test() -> void:
+	_ensure_layout()
+	_menu_button.pressed.emit()

@@ -175,6 +175,49 @@ func test_presenter_character_display_name() -> void:
 		"null-персонаж даёт безопасный fallback")
 
 
+func test_result_overlay_tournament_mode_shows_continue_actions() -> void:
+	var overlay: PanelContainer = ResultOverlay.new()
+	_track_child(overlay)
+	overlay.tournament_label_key = "TOURNAMENT_NEXT_OPPONENT"
+	overlay.tournament_label_values = {"name": "Shawmancer"}
+	overlay.tournament_action_continue_key = "TOURNAMENT_CONTINUE"
+	overlay.tournament_action_quit_key = "TOURNAMENT_QUIT"
+
+	var state := FakeResultGameState.new()
+	autofree(state)
+	state.game_won_by = PLAYER1
+	state.character = ScorpionCharacter
+
+	overlay.show_result(state, false)
+
+	assert_eq(overlay.get_title_for_test(), "Next opponent: Shawmancer",
+		"Tournament-режим показывает локализованный заголовок с {name}")
+	assert_eq(overlay.get_continue_button_text_for_test(), "Continue")
+	assert_eq(overlay.get_quit_button_text_for_test(), "Quit tournament")
+
+
+func test_result_overlay_tournament_actions_emit_dedicated_signals() -> void:
+	var overlay: PanelContainer = ResultOverlay.new()
+	_track_child(overlay)
+	overlay.tournament_label_key = "TOURNAMENT_VICTORY"
+	overlay.tournament_action_continue_key = "TOURNAMENT_CONTINUE"
+	overlay.tournament_action_quit_key = "TOURNAMENT_QUIT"
+
+	var state := FakeResultGameState.new()
+	autofree(state)
+	state.game_won_by = PLAYER1
+	state.character = ScorpionCharacter
+
+	overlay.show_result(state, false)
+	watch_signals(overlay)
+
+	overlay.request_tournament_continue_for_test()
+	assert_signal_emitted(overlay, "tournament_continue_requested")
+
+	overlay.request_tournament_quit_for_test()
+	assert_signal_emitted(overlay, "tournament_quit_requested")
+
+
 func test_result_overlay_shows_pve_wins_inline_tickup() -> void:
 	var ProfileStoreScript = load("res://scripts/core/profile_store.gd")
 	var fake_profile: Node = ProfileStoreScript.new()
