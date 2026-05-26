@@ -1731,6 +1731,47 @@ func test_tournament_overlay_configured_on_game_won() -> void:
 	assert_eq(overlay.tournament_action_quit_key, "TOURNAMENT_QUIT")
 
 
+func test_tournament_side_o_puts_fighter_on_player1_slot() -> void:
+	# Bug-фикс: при выборе стороны O человек всё равно играл за P1-character.
+	# Контракт: chosen fighter -> player1_character, opponent -> player2_character,
+	# независимо от side (т.к. в PVE человек = PLAYER1 хардкодом).
+	var menu: Control = MainMenu.new()
+	_track_child(menu)
+	await wait_process_frames(1)
+	menu.select_tournament_fighter_for_test(
+		SubZeroCharacter, "o", [ScorpionCharacter, RaidenCharacter])
+	await wait_process_frames(2)
+	var game_screen = menu.get_tournament_game_screen_for_test()
+
+	assert_eq(game_screen.game_state.player1_character, SubZeroCharacter,
+		"Выбранный fighter (Sub-Furro) сидит на player1 слоте (человек)")
+	assert_eq(game_screen.game_state.player2_character, ScorpionCharacter,
+		"Текущий opponent (Scorpion) на player2 слоте (AI)")
+
+
+func test_tournament_side_o_win_by_player1_advances() -> void:
+	# С human=PLAYER1 на стороне O победа PLAYER1 = победа человека = advance.
+	var menu: Control = MainMenu.new()
+	_track_child(menu)
+	await wait_process_frames(1)
+	menu.select_tournament_fighter_for_test(
+		SubZeroCharacter, "o", [ScorpionCharacter, RaidenCharacter])
+	await wait_process_frames(2)
+	var game_screen = menu.get_tournament_game_screen_for_test()
+
+	game_screen.game_state.game_won.emit(PLAYER1)
+	await wait_process_frames(1)
+	assert_eq(game_screen.result_overlay.tournament_label_key,
+		"TOURNAMENT_NEXT_OPPONENT",
+		"PLAYER1-win на стороне O = победа человека, overlay показывает Next opponent")
+	game_screen.result_overlay.request_tournament_continue_for_test()
+	await wait_process_frames(2)
+
+	assert_eq(menu.get_tournament_controller_for_test().get_current_opponent(),
+		RaidenCharacter,
+		"После Continue на стороне O идём ко второму X-opponent")
+
+
 func test_tournament_overlay_continue_advances_to_next_match() -> void:
 	var menu: Control = MainMenu.new()
 	_track_child(menu)
