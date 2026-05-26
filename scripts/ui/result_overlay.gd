@@ -6,8 +6,12 @@ signal menu_requested()
 
 const EMPTY := 0
 
+var profile_store: Node  # nullable; если null — автолоад /root/ProfileStore.
+var show_pve_stats: bool = false
+
 var _title_label: Label
 var _body_label: Label
+var _wins_inline_label: Label
 var _restart_button: Button
 var _menu_button: Button
 var _game_state: Node
@@ -49,6 +53,8 @@ func refresh_texts() -> void:
 		})
 	else:
 		_title_label.text = tr("UI_RESULT_CONTINUE")
+
+	_refresh_wins_inline()
 
 
 func is_showing() -> bool:
@@ -125,6 +131,13 @@ func _ensure_layout() -> void:
 	_body_label.add_theme_color_override("font_color", Color("#b9c0d0"))
 	stack.add_child(_body_label)
 
+	_wins_inline_label = Label.new()
+	_wins_inline_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_wins_inline_label.add_theme_font_size_override("font_size", 12)
+	_wins_inline_label.add_theme_color_override("font_color", Color("#f6c453"))
+	_wins_inline_label.visible = false
+	stack.add_child(_wins_inline_label)
+
 	var actions := HBoxContainer.new()
 	actions.alignment = BoxContainer.ALIGNMENT_CENTER
 	actions.add_theme_constant_override("separation", 8)
@@ -141,6 +154,31 @@ func _ensure_layout() -> void:
 	_menu_button.custom_minimum_size = Vector2(72, 28)
 	_menu_button.pressed.connect(func() -> void: menu_requested.emit())
 	actions.add_child(_menu_button)
+
+
+func get_wins_inline_for_test() -> String:
+	_ensure_layout()
+	return _wins_inline_label.text
+
+
+func _refresh_wins_inline() -> void:
+	if _wins_inline_label == null:
+		return
+	if not show_pve_stats:
+		_wins_inline_label.text = ""
+		_wins_inline_label.visible = false
+		return
+	var store: Node = profile_store
+	if store == null:
+		store = get_node_or_null("/root/ProfileStore")
+	if store == null:
+		_wins_inline_label.text = ""
+		_wins_inline_label.visible = false
+		return
+	var wins: int = int(store.get_value("stats", "wins", 0))
+	_wins_inline_label.visible = true
+	_wins_inline_label.text = _format_translation("STATS_RESULT_WINS_INLINE",
+		{"wins": wins})
 
 
 func _character_display_name(character) -> String:

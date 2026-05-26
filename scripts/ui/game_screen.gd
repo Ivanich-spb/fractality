@@ -258,6 +258,7 @@ func _ensure_layout() -> void:
 	draw_scene = nodes["draw_scene"]
 	center_banner = nodes["center_banner"]
 	result_overlay = nodes["result_overlay"]
+	result_overlay.profile_store = get_node_or_null("/root/ProfileStore")
 	transition_dip = nodes["transition_dip"]
 	eye_blink = nodes["eye_blink"]
 
@@ -459,6 +460,8 @@ func is_center_banner_visible_for_test() -> bool:
 
 
 func _show_result_overlay() -> void:
+	if result_overlay != null:
+		result_overlay.show_pve_stats = (current_mode == GameStateScript.Mode.PVE)
 	result_overlay.show_result(game_state, _result_fractality_success)
 
 

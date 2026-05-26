@@ -175,6 +175,55 @@ func test_presenter_character_display_name() -> void:
 		"null-персонаж даёт безопасный fallback")
 
 
+func test_result_overlay_shows_pve_wins_inline_tickup() -> void:
+	var ProfileStoreScript = load("res://scripts/core/profile_store.gd")
+	var fake_profile: Node = ProfileStoreScript.new()
+	fake_profile.settings_path = "user://test_overlay_profile.cfg"
+	if FileAccess.file_exists(fake_profile.settings_path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(fake_profile.settings_path))
+	add_child(fake_profile)
+	fake_profile.set_value("stats", "wins", 4)
+
+	var overlay: PanelContainer = ResultOverlay.new()
+	_track_child(overlay)
+	overlay.profile_store = fake_profile
+	overlay.show_pve_stats = true
+
+	var state := FakeResultGameState.new()
+	autofree(state)
+	state.game_won_by = PLAYER1
+	state.character = ScorpionCharacter
+
+	overlay.show_result(state, true)
+	assert_eq(overlay.get_wins_inline_for_test(), "Wins: 4",
+		"PVE result overlay показывает текущее значение wins inline")
+
+	# Tick-up: при следующем show wins выросло на 1.
+	fake_profile.set_value("stats", "wins", 5)
+	overlay.show_result(state, false)
+	assert_eq(overlay.get_wins_inline_for_test(), "Wins: 5",
+		"Inline-строка обновляется на новый wins после повторного show")
+
+	fake_profile.free()
+	if FileAccess.file_exists("user://test_overlay_profile.cfg"):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://test_overlay_profile.cfg"))
+
+
+func test_result_overlay_hides_pve_wins_when_disabled() -> void:
+	var overlay: PanelContainer = ResultOverlay.new()
+	_track_child(overlay)
+	overlay.show_pve_stats = false  # PVP-режим
+
+	var state := FakeResultGameState.new()
+	autofree(state)
+	state.game_won_by = PLAYER1
+	state.character = ScorpionCharacter
+
+	overlay.show_result(state, true)
+	assert_eq(overlay.get_wins_inline_for_test(), "",
+		"В PVP-режиме wins-inline не показывается")
+
+
 func _track_child(node: Node) -> void:
 	add_child(node)
 	created_nodes.append(node)
