@@ -207,6 +207,13 @@ func test_profile_store_reset_clears_values_and_emits() -> void:
 	reread.free()
 
 
+func test_profile_store_is_registered_as_autoload() -> void:
+	var autoload := get_node_or_null("/root/ProfileStore")
+	assert_not_null(autoload, "ProfileStore должен быть зарегистрирован как autoload")
+	assert_eq(autoload.get_version(), 1,
+		"Autoload стартует с CURRENT_VERSION даже при отсутствии user://profile.cfg")
+
+
 func _remove_temp(path: String) -> void:
 	if FileAccess.file_exists(path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
