@@ -32,7 +32,9 @@ var localization_manager: Node
 
 const TEST_SETTINGS_PATH := "user://test_playable_ui_settings.cfg"
 const TEST_AUDIO_SETTINGS_PATH := "user://test_playable_ui_audio.cfg"
+const TEST_PROFILE_SETTINGS_PATH := "user://test_playable_ui_profile.cfg"
 var _audio_settings_path_backup := "user://settings.cfg"
+var _profile_settings_path_backup := "user://profile.cfg"
 
 
 class FakeAIPlayer:
@@ -79,6 +81,17 @@ func before_each() -> void:
 		audio.music_enabled = true
 		if FileAccess.file_exists(TEST_AUDIO_SETTINGS_PATH):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_AUDIO_SETTINGS_PATH))
+
+	# Тоже изолируем ProfileStore: stats-тесты пишут wins/streak в settings_path.
+	# Без переадресации каждый прогон будет молча мутировать реальный user://profile.cfg.
+	var profile := get_node_or_null("/root/ProfileStore")
+	if profile != null and "settings_path" in profile:
+		_profile_settings_path_backup = profile.settings_path
+		profile.settings_path = TEST_PROFILE_SETTINGS_PATH
+		if FileAccess.file_exists(TEST_PROFILE_SETTINGS_PATH):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_PROFILE_SETTINGS_PATH))
+		if profile.has_method("reset"):
+			profile.reset()
 	await wait_process_frames(1)
 
 
@@ -95,6 +108,14 @@ func after_each() -> void:
 		audio.settings_path = _audio_settings_path_backup
 	if FileAccess.file_exists(TEST_AUDIO_SETTINGS_PATH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_AUDIO_SETTINGS_PATH))
+
+	var profile := get_node_or_null("/root/ProfileStore")
+	if profile != null and "settings_path" in profile:
+		if profile.has_method("reset"):
+			profile.reset()
+		profile.settings_path = _profile_settings_path_backup
+	if FileAccess.file_exists(TEST_PROFILE_SETTINGS_PATH):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_PROFILE_SETTINGS_PATH))
 	TranslationServer.set_locale("en")
 
 

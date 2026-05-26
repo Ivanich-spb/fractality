@@ -1656,3 +1656,54 @@ func test_game_screen_ducks_music_on_win_beat() -> void:
 
 	screen.restart_game()
 	assert_false(_audio_manager().last_duck, "Restart снимает приглушение музыки")
+
+
+func test_game_screen_records_pve_win_via_stats_recorder() -> void:
+	var screen: Control = GameScreen.new()
+	screen.initial_mode = GameState.Mode.PVE
+	screen._ai_player = FakeAIPlayer.new()
+	screen.win_beat_delay = 0.0
+	_track_child(screen)
+	await wait_process_frames(2)
+
+	screen._on_game_won(PLAYER1)
+	await wait_process_frames(1)
+
+	var profile := get_node_or_null("/root/ProfileStore")
+	assert_not_null(profile, "ProfileStore autoload должен быть доступен")
+	assert_eq(profile.get_value("stats", "matches_played", 0), 1)
+	assert_eq(profile.get_value("stats", "wins", 0), 1)
+	assert_eq(profile.get_value("stats", "current_streak", 0), 1)
+
+
+func test_game_screen_records_pve_draw_via_stats_recorder() -> void:
+	var screen: Control = GameScreen.new()
+	screen.initial_mode = GameState.Mode.PVE
+	screen._ai_player = FakeAIPlayer.new()
+	_track_child(screen)
+	await wait_process_frames(2)
+
+	screen._on_game_draw()
+	await wait_process_frames(1)
+
+	var profile := get_node_or_null("/root/ProfileStore")
+	assert_eq(profile.get_value("stats", "matches_played", 0), 1)
+	assert_eq(profile.get_value("stats", "draws", 0), 1)
+
+
+func test_game_screen_records_fractality_success() -> void:
+	var screen: Control = GameScreen.new()
+	screen.initial_mode = GameState.Mode.PVE
+	screen._ai_player = FakeAIPlayer.new()
+	screen.win_beat_delay = 0.0
+	_track_child(screen)
+	await wait_process_frames(2)
+
+	screen._on_game_won(PLAYER1)
+	await wait_process_frames(1)
+	screen._on_fractality_finished(true, "")
+	await wait_process_frames(1)
+
+	var profile := get_node_or_null("/root/ProfileStore")
+	assert_eq(profile.get_value("stats", "fractality_count", 0), 1,
+		"Успешный Fractality инкрементит fractality_count")
