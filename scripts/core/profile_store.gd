@@ -11,6 +11,7 @@ const VERSION_KEY := "version"
 
 var settings_path: String = "user://profile.cfg"
 var last_migrated_from: int = -1
+var last_corrupt_backup_path: String = ""
 
 var _data: Dictionary = {}
 var _version: int = CURRENT_VERSION
@@ -24,10 +25,15 @@ func load_profile() -> void:
 	_data.clear()
 	_version = CURRENT_VERSION
 	last_migrated_from = -1
+	last_corrupt_backup_path = ""
+
+	if not FileAccess.file_exists(settings_path):
+		return
 
 	var config := ConfigFile.new()
 	var result := config.load(settings_path)
 	if result != OK:
+		_backup_corrupt_file()
 		return
 
 	for section: String in config.get_sections():
@@ -88,3 +94,18 @@ func _migrate(data: Dictionary, from_version: int) -> Dictionary:
 	# Phase 0: миграций пока нет — заглушка. При появлении новой схемы
 	# здесь будет switch по from_version → последовательные шаги.
 	return data
+
+
+func _backup_corrupt_file() -> void:
+	var backup_path := settings_path + ".corrupt.bak"
+	# Если предыдущий битый бекап уже лежит — перетираем; нам нужен только последний снимок.
+	if FileAccess.file_exists(backup_path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(backup_path))
+	var err := DirAccess.rename_absolute(
+		ProjectSettings.globalize_path(settings_path),
+		ProjectSettings.globalize_path(backup_path)
+	)
+	if err == OK:
+		last_corrupt_backup_path = backup_path
+	else:
+		push_warning("ProfileStore: failed to back up corrupt cfg (%s)" % err)

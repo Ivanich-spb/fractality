@@ -111,6 +111,43 @@ func test_profile_store_preserves_future_version_file() -> void:
 	store.free()
 
 
+func test_profile_store_recovers_from_corrupt_file() -> void:
+	# Невалидное value-выражение — ConfigFile.load возвращает ERR_PARSE_ERROR.
+	var f := FileAccess.open(TEST_PATH, FileAccess.WRITE)
+	f.store_string("[section]\nkey=Vector2(broken,\n")
+	f.close()
+
+	var store: Node = ProfileStoreScript.new()
+	store.settings_path = TEST_PATH
+	add_child(store)
+
+	# ConfigFile логирует engine-error при парсе — это ожидаемая часть recovery.
+	assert_engine_error("ConfigFile parse error",
+		"Битый cfg порождает engine-error, ожидаемо")
+	assert_eq(store.get_value("stats", "matches_played", 0), 0,
+		"Битый файл → дефолты, не краш")
+	assert_eq(store.get_version(), 1,
+		"После recovery версия = CURRENT_VERSION")
+	assert_eq(store.last_corrupt_backup_path, TEST_PATH + ".corrupt.bak",
+		"Битый файл сохраняется в .corrupt.bak для постмортема")
+	assert_true(FileAccess.file_exists(TEST_PATH + ".corrupt.bak"),
+		"Бекап реально лежит на диске")
+	store.free()
+
+
+func test_profile_store_missing_file_does_not_create_backup() -> void:
+	# Чистый первый запуск: нет cfg, нет backup, нет ошибок.
+	var store: Node = ProfileStoreScript.new()
+	store.settings_path = TEST_PATH
+	add_child(store)
+
+	assert_eq(store.last_corrupt_backup_path, "",
+		"Отсутствие файла — это норма, не корраптация")
+	assert_false(FileAccess.file_exists(TEST_PATH + ".corrupt.bak"),
+		"Бекап создаётся только для битого файла")
+	store.free()
+
+
 func _remove_temp(path: String) -> void:
 	if FileAccess.file_exists(path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
