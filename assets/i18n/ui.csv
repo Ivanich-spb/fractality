@@ -94,3 +94,16 @@ DIFFICULTY_HARD,Hard,Сложная
 DIFFICULTY_EXTRA_HARD,Extra Hard,Очень сложная
 LANG_EN,EN,EN
 LANG_RU,RU,RU
+STATS_TITLE,Stats,Статистика
+STATS_OPEN_BUTTON,Stats,Статистика
+STATS_CLOSE,Close,Закрыть
+STATS_MATCHES_PLAYED,Matches: {matches},Матчей: {matches}
+STATS_WINS,Wins: {wins},Побед: {wins}
+STATS_LOSSES,Losses: {losses},Поражений: {losses}
+STATS_DRAWS,Draws: {draws},Ничьих: {draws}
+STATS_CURRENT_STREAK,Current streak: {streak},Текущий стрик: {streak}
+STATS_BEST_STREAK,Best streak: {best},Лучший стрик: {best}
+STATS_FRACTALITIES,Fractalities: {count},Фракталити: {count}
+STATS_BY_CHARACTER_HEADER,By character,По бойцам
+STATS_CHARACTER_LINE,{name}: {matches} matches • {wins} wins,{name}: {matches} матчей • {wins} побед
+STATS_RESULT_WINS_INLINE,Wins: {wins},Побед: {wins}
