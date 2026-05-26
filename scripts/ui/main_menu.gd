@@ -616,12 +616,12 @@ func _launch_tournament_match() -> void:
 	_tournament_game_screen = GameScreenScene.instantiate()
 	_tournament_game_screen.initial_mode = GameStateScript.Mode.PVE
 	_tournament_game_screen.initial_ai_difficulty = difficulty
-	if side == TournamentRunScript.SIDE_X:
-		_tournament_game_screen.initial_player1_character = fighter
-		_tournament_game_screen.initial_player2_character = opponent
-	else:
-		_tournament_game_screen.initial_player1_character = opponent
-		_tournament_game_screen.initial_player2_character = fighter
+	# В PVE человек хардкодом = PLAYER1, AI = PLAYER2 (см. AITurnController).
+	# Поэтому fighter всегда идёт на P1 (играем им), opponent — на P2 (AI).
+	# side влияет только на список противников (противоположная фракция),
+	# а не на расстановку игроков по слотам.
+	_tournament_game_screen.initial_player1_character = fighter
+	_tournament_game_screen.initial_player2_character = opponent
 	# В Tournament кнопка Menu (в HUD или после поражения/победы) полностью выходит из турнира.
 	_tournament_game_screen.menu_requested.connect(_on_tournament_quit)
 	add_child(_tournament_game_screen)
@@ -646,10 +646,8 @@ func _configure_tournament_overlay_after_match(winner_player: int, was_draw: boo
 	if overlay == null:
 		return
 
-	var side: String = _tournament_controller.get_side()
-	var human_won: bool = not was_draw and (
-		(side == TournamentRunScript.SIDE_X and winner_player == BoardLogic.PLAYER1)
-		or (side == TournamentRunScript.SIDE_O and winner_player == BoardLogic.PLAYER2))
+	# Человек всегда PLAYER1 в Tournament-PVE (см. _launch_tournament_match).
+	var human_won: bool = not was_draw and winner_player == BoardLogic.PLAYER1
 
 	overlay.tournament_action_continue_key = "TOURNAMENT_CONTINUE"
 	overlay.tournament_action_quit_key = "TOURNAMENT_QUIT"
