@@ -42,6 +42,7 @@ var _tournament_button: Button
 var _destiny_screen: Control
 var _tournament_controller: Control
 var _tournament_game_screen: Control
+var _tournament_pending_won: bool = false
 var _left_preview: PanelContainer
 var _right_preview: PanelContainer
 var _left_prev_button: Button
@@ -621,6 +622,8 @@ func _launch_tournament_match() -> void:
 	else:
 		_tournament_game_screen.initial_player1_character = opponent
 		_tournament_game_screen.initial_player2_character = fighter
+	# В Tournament кнопка Menu (в HUD или после поражения/победы) полностью выходит из турнира.
+	_tournament_game_screen.menu_requested.connect(_on_tournament_quit)
 	add_child(_tournament_game_screen)
 	# Слушаем напрямую game_state когда он будет готов (game_state
 	# создаётся в GameScreen._ready, потому call_deferred достаточно).
@@ -628,18 +631,74 @@ func _launch_tournament_match() -> void:
 
 
 func _on_tournament_game_won(player: int) -> void:
+	_configure_tournament_overlay_after_match(player, false)
+
+
+func _on_tournament_game_draw() -> void:
+	# В Tournament ничья считается проигрышем (по умолчанию мягкое правило).
+	_configure_tournament_overlay_after_match(0, true)
+
+
+func _configure_tournament_overlay_after_match(winner_player: int, was_draw: bool) -> void:
+	if _tournament_controller == null or _tournament_game_screen == null:
+		return
+	var overlay = _tournament_game_screen.result_overlay
+	if overlay == null:
+		return
+
 	var side: String = _tournament_controller.get_side()
-	var human_won := (side == TournamentRunScript.SIDE_X and player == BoardLogic.PLAYER1) \
-		or (side == TournamentRunScript.SIDE_O and player == BoardLogic.PLAYER2)
-	if human_won:
+	var human_won: bool = not was_draw and (
+		(side == TournamentRunScript.SIDE_X and winner_player == BoardLogic.PLAYER1)
+		or (side == TournamentRunScript.SIDE_O and winner_player == BoardLogic.PLAYER2))
+
+	overlay.tournament_action_continue_key = "TOURNAMENT_CONTINUE"
+	overlay.tournament_action_quit_key = "TOURNAMENT_QUIT"
+	if not overlay.tournament_continue_requested.is_connected(_on_tournament_overlay_continue):
+		overlay.tournament_continue_requested.connect(_on_tournament_overlay_continue)
+	if not overlay.tournament_quit_requested.is_connected(_on_tournament_overlay_quit):
+		overlay.tournament_quit_requested.connect(_on_tournament_overlay_quit)
+
+	_tournament_pending_won = human_won
+
+	if not human_won:
+		var opp = _tournament_controller.get_current_opponent()
+		overlay.tournament_label_key = "TOURNAMENT_DEFEAT"
+		overlay.tournament_label_values = {
+			"name": opp.display_name if opp != null else "?",
+		}
+		return
+
+	var run = _tournament_controller.run
+	var would_be_last: bool = run.current_match_index() + 1 >= run.total_matches()
+	if would_be_last:
+		overlay.tournament_label_key = "TOURNAMENT_VICTORY"
+		overlay.tournament_label_values = {}
+	else:
+		var next_opp = run.opponents[run.current_match_index() + 1]
+		overlay.tournament_label_key = "TOURNAMENT_NEXT_OPPONENT"
+		overlay.tournament_label_values = {
+			"name": next_opp.display_name if next_opp != null else "?",
+		}
+
+
+func _on_tournament_overlay_continue() -> void:
+	if _tournament_controller == null:
+		return
+	if _tournament_pending_won:
 		_tournament_controller.on_match_won()
 	else:
 		_tournament_controller.on_match_lost()
 
 
-func _on_tournament_game_draw() -> void:
-	# В Tournament ничья считается проигрышем (по умолчанию мягкое правило).
-	_tournament_controller.on_match_lost()
+func _on_tournament_overlay_quit() -> void:
+	_on_tournament_quit()
+
+
+func _on_tournament_quit() -> void:
+	# Игрок прерывает турнир — записи о победе не пишутся.
+	_dispose_tournament_game_screen()
+	_dispose_tournament_controller()
+	_menu_root.visible = true
 
 
 func _on_tournament_match_changed() -> void:
@@ -670,6 +729,14 @@ func is_destiny_screen_open_for_test() -> bool:
 
 func is_tournament_active_for_test() -> bool:
 	return _tournament_controller != null and is_instance_valid(_tournament_controller)
+
+
+func get_tournament_game_screen_for_test() -> Control:
+	return _tournament_game_screen
+
+
+func get_tournament_controller_for_test() -> Control:
+	return _tournament_controller
 
 
 func request_open_tournament_for_test() -> void:
