@@ -185,15 +185,15 @@
       "target_path": "assets/audio/announcer/choose_your_destiny.ogg",
       "ref_scope": "announcer",
       "ref_key": "choose_your_destiny",
-      "text": "[menacing][slowly][whispers] Choose... [dramatic pause] your destiny!",
+      "text": "[menacing] Choose your destiny.",
       "model_id": "eleven_v3",
       "voice_settings": {
-        "stability": 0.15,
-        "similarity_boost": 0.9,
-        "style": 1.0,
+        "stability": 0.3,
+        "similarity_boost": 0.85,
+        "style": 0.7,
         "use_speaker_boost": true
       },
-      "prompt": "Shawmancer (dark cat sorcerer villain), NOT a ring announcer. Raspy menacing whisper-to-roar delivery, slow predatory cadence, theatrical sinister character voice; original arcade dark-fantasy villain. Audio tags drive the dramatic delivery."
+      "prompt": "Shawmancer (dark cat sorcerer villain), crisp commanding delivery — short and weighty, no whispers or dramatic pauses. Audio tag `[menacing]` shapes tone."
     },
     {
       "id": "announcer_scorpion_wins",
