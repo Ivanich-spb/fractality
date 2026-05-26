@@ -12,6 +12,7 @@ const PLAYER2_CHARACTER := preload("res://resources/characters/sub_zero.tres")
 const RAITHUNDER_CHARACTER := preload("res://resources/characters/raiden.tres")
 const SHAWMANCER_CHARACTER := preload("res://resources/characters/shang_tsung.tres")
 const MatchAudioBridgeScript := preload("res://scripts/ui/match_audio_bridge.gd")
+const StatsPanelScript := preload("res://scripts/ui/stats_panel.gd")
 const X_CHARACTERS := [PLAYER1_CHARACTER, RAITHUNDER_CHARACTER]
 const O_CHARACTERS := [PLAYER2_CHARACTER, SHAWMANCER_CHARACTER]
 
@@ -32,6 +33,8 @@ var _difficulty_select: OptionButton
 var _language_select: OptionButton
 var _start_button: Button
 var _music_button: Button
+var _stats_button: Button
+var _stats_panel: PanelContainer
 var _left_preview: PanelContainer
 var _right_preview: PanelContainer
 var _left_prev_button: Button
@@ -244,6 +247,13 @@ func _ensure_layout() -> void:
 	_music_button.pressed.connect(_on_music_toggle_pressed)
 	music_center.add_child(_music_button)
 
+	var stats_center := CenterContainer.new()
+	_menu_layer.add_child(stats_center)
+	_stats_button = _make_button()
+	_stats_button.custom_minimum_size = Vector2(180, 32)
+	_stats_button.pressed.connect(_on_stats_pressed)
+	stats_center.add_child(_stats_button)
+
 	_start_button = _make_button()
 	_start_button.custom_minimum_size = Vector2(180, 36)
 	_start_button.pressed.connect(_on_start_pressed)
@@ -313,6 +323,8 @@ func _refresh_texts() -> void:
 	_language_select.set_item_text(0, tr("LANG_EN"))
 	_language_select.set_item_text(1, tr("LANG_RU"))
 	_start_button.text = tr("MENU_START")
+	if _stats_button != null:
+		_stats_button.text = tr("STATS_OPEN_BUTTON")
 	_update_music_button()
 	_refresh_mode_buttons()
 	if _left_preview != null:
@@ -498,3 +510,36 @@ func _selected_player1_character():
 
 func _selected_player2_character():
 	return O_CHARACTERS[selected_player2_index]
+
+
+func _on_stats_pressed() -> void:
+	_open_stats_panel()
+
+
+func _open_stats_panel() -> void:
+	if _stats_panel != null and is_instance_valid(_stats_panel):
+		return
+	_stats_panel = StatsPanelScript.new()
+	add_child(_stats_panel)
+	_stats_panel.close_requested.connect(_close_stats_panel)
+	_stats_panel.refresh()
+
+
+func _close_stats_panel() -> void:
+	if _stats_panel == null or not is_instance_valid(_stats_panel):
+		return
+	_stats_panel.queue_free()
+	_stats_panel = null
+
+
+func is_stats_panel_open_for_test() -> bool:
+	return _stats_panel != null and is_instance_valid(_stats_panel)
+
+
+func request_open_stats_for_test() -> void:
+	_ensure_layout()
+	_on_stats_pressed()
+
+
+func request_close_stats_for_test() -> void:
+	_close_stats_panel()

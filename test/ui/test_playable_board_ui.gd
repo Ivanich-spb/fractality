@@ -1691,6 +1691,25 @@ func test_game_screen_records_pve_draw_via_stats_recorder() -> void:
 	assert_eq(profile.get_value("stats", "draws", 0), 1)
 
 
+func test_main_menu_stats_button_opens_panel() -> void:
+	var menu: Control = MainMenu.new()
+	_track_child(menu)
+	await wait_process_frames(1)
+
+	assert_false(menu.is_stats_panel_open_for_test(),
+		"По умолчанию панель Stats скрыта")
+
+	menu.request_open_stats_for_test()
+	await wait_process_frames(1)
+	assert_true(menu.is_stats_panel_open_for_test(),
+		"После клика по Stats — панель открыта")
+
+	menu.request_close_stats_for_test()
+	await wait_process_frames(1)
+	assert_false(menu.is_stats_panel_open_for_test(),
+		"После Close — снова скрыта")
+
+
 func test_game_screen_records_fractality_success() -> void:
 	var screen: Control = GameScreen.new()
 	screen.initial_mode = GameState.Mode.PVE
