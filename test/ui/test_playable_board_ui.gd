@@ -1691,6 +1691,68 @@ func test_game_screen_records_pve_draw_via_stats_recorder() -> void:
 	assert_eq(profile.get_value("stats", "draws", 0), 1)
 
 
+func test_tournament_hud_menu_quits_tournament_back_to_menu() -> void:
+	var menu: Control = MainMenu.new()
+	_track_child(menu)
+	await wait_process_frames(1)
+	menu.select_tournament_fighter_for_test(
+		ScorpionCharacter, "x", [SubZeroCharacter, ShangTsungCharacter])
+	await wait_process_frames(2)
+	assert_true(menu.is_tournament_active_for_test(),
+		"Tournament активен после select")
+	var game_screen = menu.get_tournament_game_screen_for_test()
+	assert_not_null(game_screen)
+
+	# В Tournament-режиме клик по Menu в HUD должен полностью выйти из турнира.
+	game_screen.menu_requested.emit()
+	await wait_process_frames(2)
+
+	assert_false(menu.is_tournament_active_for_test(),
+		"Menu в HUD/overlay завершает турнир")
+
+
+func test_tournament_overlay_configured_on_game_won() -> void:
+	var menu: Control = MainMenu.new()
+	_track_child(menu)
+	await wait_process_frames(1)
+	menu.select_tournament_fighter_for_test(
+		ScorpionCharacter, "x", [SubZeroCharacter, ShangTsungCharacter])
+	await wait_process_frames(2)
+	var game_screen = menu.get_tournament_game_screen_for_test()
+
+	# Симулируем выигрыш PLAYER1 (человек на стороне X).
+	game_screen.game_state.game_won.emit(PLAYER1)
+	await wait_process_frames(1)
+
+	var overlay = game_screen.result_overlay
+	assert_eq(overlay.tournament_label_key, "TOURNAMENT_NEXT_OPPONENT",
+		"После победы в не-финальном матче overlay получает Next-opponent заголовок")
+	assert_eq(overlay.tournament_action_continue_key, "TOURNAMENT_CONTINUE")
+	assert_eq(overlay.tournament_action_quit_key, "TOURNAMENT_QUIT")
+
+
+func test_tournament_overlay_continue_advances_to_next_match() -> void:
+	var menu: Control = MainMenu.new()
+	_track_child(menu)
+	await wait_process_frames(1)
+	menu.select_tournament_fighter_for_test(
+		ScorpionCharacter, "x", [SubZeroCharacter, ShangTsungCharacter])
+	await wait_process_frames(2)
+	var game_screen = menu.get_tournament_game_screen_for_test()
+	var first_opponent = menu.get_tournament_controller_for_test().get_current_opponent()
+	assert_eq(first_opponent, SubZeroCharacter)
+
+	# Победа -> overlay continue -> следующий матч с другим opponent.
+	game_screen.game_state.game_won.emit(PLAYER1)
+	await wait_process_frames(1)
+	game_screen.result_overlay.request_tournament_continue_for_test()
+	await wait_process_frames(2)
+
+	var next_opponent = menu.get_tournament_controller_for_test().get_current_opponent()
+	assert_eq(next_opponent, ShangTsungCharacter,
+		"После Continue tournament перешёл ко второму opponent")
+
+
 func test_main_menu_tournament_button_opens_destiny_screen() -> void:
 	var menu: Control = MainMenu.new()
 	_track_child(menu)
