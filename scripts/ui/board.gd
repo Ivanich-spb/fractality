@@ -161,19 +161,31 @@ func set_ability_cell_targets(kind: String, target_cells: Array[int]) -> void:
 	_refresh_style()
 
 
+const SPEAR_SOUL_FEEDBACK_DURATION := 0.8
+const LIGHTNING_FEEDBACK_DURATION := 1.0
+
+
 func play_access_feedback(kind: String) -> void:
 	if not ["active", "attention", "freeze", "spear", "soul", "lightning"].has(kind):
 		return
 	_feedback_kind = kind
 	_last_feedback_kind = kind
 	_refresh_style()
-	if ["spear", "soul"].has(kind):
-		return
 	if not is_inside_tree():
 		return
+	# spear/soul: sprite-strip играет, и через таймаут чистим, чтобы зелёный/
+	# огненный border не висел до следующего хода (bug 2026-05-26).
+	if ["spear", "soul"].has(kind):
+		var t := create_tween()
+		t.tween_interval(SPEAR_SOUL_FEEDBACK_DURATION)
+		t.tween_callback(_clear_access_feedback)
+		return
+	# lightning: даём strip'у видимый цикл (~1 сек), иначе flash 0.2 сек
+	# незаметен глазу. Modulate-pulse + длинный interval до cleanup.
 	var tween := create_tween()
 	tween.tween_property(self, "modulate", Color("#ffffff"), 0.06)
 	tween.tween_property(self, "modulate", Color.WHITE, 0.14)
+	tween.tween_interval(maxf(LIGHTNING_FEEDBACK_DURATION - 0.2, 0.0))
 	tween.tween_callback(_clear_access_feedback)
 
 
