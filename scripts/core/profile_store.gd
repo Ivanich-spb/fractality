@@ -10,8 +10,10 @@ const META_SECTION := "meta"
 const VERSION_KEY := "version"
 
 var settings_path: String = "user://profile.cfg"
+var last_migrated_from: int = -1
 
 var _data: Dictionary = {}
+var _version: int = CURRENT_VERSION
 
 
 func _ready() -> void:
@@ -20,18 +22,34 @@ func _ready() -> void:
 
 func load_profile() -> void:
 	_data.clear()
+	_version = CURRENT_VERSION
+	last_migrated_from = -1
+
 	var config := ConfigFile.new()
 	var result := config.load(settings_path)
 	if result != OK:
 		return
+
 	for section: String in config.get_sections():
 		var section_data: Dictionary = {}
 		for key: String in config.get_section_keys(section):
 			section_data[key] = config.get_value(section, key)
 		_data[section] = section_data
 
+	var meta: Dictionary = _data.get(META_SECTION, {})
+	var stored_version := int(meta.get(VERSION_KEY, CURRENT_VERSION))
+	_version = stored_version
+
+	if stored_version < CURRENT_VERSION:
+		_data = _migrate(_data, stored_version)
+		last_migrated_from = stored_version
+		_version = CURRENT_VERSION
+		_set_meta_version(CURRENT_VERSION)
+		save()
+
 
 func save() -> void:
+	_set_meta_version(_version)
 	var config := ConfigFile.new()
 	for section: String in _data.keys():
 		var section_data: Dictionary = _data[section]
@@ -53,3 +71,20 @@ func set_value(section: String, key: String, value: Variant) -> void:
 	var section_data: Dictionary = _data[section]
 	section_data[key] = value
 	save()
+
+
+func get_version() -> int:
+	return _version
+
+
+func _set_meta_version(version: int) -> void:
+	if not _data.has(META_SECTION):
+		_data[META_SECTION] = {}
+	var meta: Dictionary = _data[META_SECTION]
+	meta[VERSION_KEY] = version
+
+
+func _migrate(data: Dictionary, from_version: int) -> Dictionary:
+	# Phase 0: миграций пока нет — заглушка. При появлении новой схемы
+	# здесь будет switch по from_version → последовательные шаги.
+	return data
