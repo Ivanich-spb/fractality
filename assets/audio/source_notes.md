@@ -2,6 +2,14 @@
 
 Every generated audio file must be recorded here before commit or release. API keys, raw downloads, and `.env` files must never be committed.
 
+## Voice IDs (ElevenLabs)
+
+| Role | voice_id | Used for |
+|---|---|---|
+| Shawmancer / announcer | `xvhmdJcIdRJJFQweQcRS` | All announcer lines (`fractality_title`, `finish_him`, `*_wins`, `choose_your_destiny`); dark theatrical voice that doubles as Shawmancer's in-universe voice for tournament/quest. Default `ELEVENLABS_ANNOUNCER_VOICE_ID` in `.env`. |
+
+При добавлении новых character/announcer-голосов — фиксировать voice_id здесь в этой таблице, чтобы можно было вернуться к тому же исполнителю спустя месяцы.
+
 | Asset | Path | Source/tool | Endpoint | Model | Prompt/status | License/status | Public use | Notes |
 |---|---|---|---|---|---|---|---|---|
 | UI click/start | `assets/audio/ui/{click,match_start}.ogg` | ElevenLabs, regenerated 2026-05-21 | `/v1/sound-generation` | `eleven_text_to_sound_v2` | manifest ids `ui_click`, `ui_match_start` | Starter commercial license, verify dashboard terms before release | MVP candidate | click = бывший hover-звук (по запросу); match_start новый; ховер-звук убран; loudnorm -18 LUFS; raw MP3 discarded. |
