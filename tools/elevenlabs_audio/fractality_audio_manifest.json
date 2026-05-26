@@ -180,6 +180,15 @@
       "prompt": "Low dark theatrical arcade announcer, original voice, commanding pre-finisher call, says: \"Finish him!\""
     },
     {
+      "id": "announcer_choose_your_destiny",
+      "kind": "tts",
+      "target_path": "assets/audio/announcer/choose_your_destiny.ogg",
+      "ref_scope": "announcer",
+      "ref_key": "choose_your_destiny",
+      "text": "Choose your destiny!",
+      "prompt": "Low dark theatrical arcade announcer, original voice, dramatic ladder-tournament opener, commanding cadence, says: \"Choose your destiny!\""
+    },
+    {
       "id": "announcer_scorpion_wins",
       "kind": "tts",
       "target_path": "assets/audio/announcer/scorpion_wins.ogg",
