@@ -13,6 +13,7 @@ const MatchAudioBridgeScript := preload("res://scripts/ui/match_audio_bridge.gd"
 const GameScreenPresenterScript := preload("res://scripts/ui/game_screen_presenter.gd")
 const MatchEndControllerScript := preload("res://scripts/ui/match_end_controller.gd")
 const GameScreenFeedbackScript := preload("res://scripts/ui/game_screen_feedback.gd")
+const StatsRecorderScript := preload("res://scripts/ui/stats_recorder.gd")
 
 const UI_STATE_NORMAL := "normal"
 const UI_STATE_ABILITY_TARGETING := "ability_targeting"
@@ -64,6 +65,7 @@ var _result_fractality_success: bool = false
 
 var _ai_player = AIPlayerScript.new()
 var _audio = MatchAudioBridgeScript.new()
+var _stats_recorder: RefCounted
 
 
 func _ready() -> void:
@@ -106,6 +108,9 @@ func start_new_game(game_mode: int = -1) -> void:
 	ai_thinking = false
 	ai_turn_controller.cancel()
 	_cancel_fractality()
+	if _stats_recorder == null:
+		_stats_recorder = StatsRecorderScript.new()
+		_stats_recorder.profile_store = get_node_or_null("/root/ProfileStore")
 	_finisher_match_run_id = -1
 	_ui_state = UI_STATE_NORMAL
 	_result_fractality_success = false
@@ -253,6 +258,7 @@ func _ensure_layout() -> void:
 	draw_scene = nodes["draw_scene"]
 	center_banner = nodes["center_banner"]
 	result_overlay = nodes["result_overlay"]
+	result_overlay.profile_store = get_node_or_null("/root/ProfileStore")
 	transition_dip = nodes["transition_dip"]
 	eye_blink = nodes["eye_blink"]
 
@@ -393,6 +399,8 @@ func _on_fractality_timer_changed(remaining: float) -> void:
 
 func _on_fractality_finished(success: bool, _reason_key: String) -> void:
 	_result_fractality_success = success
+	if success and _stats_recorder != null:
+		_stats_recorder.record_fractality_success(current_mode)
 	if success:
 		_audio.play_ui(self, "fractality_success")
 		MatchEndControllerScript.start_finisher_payoff(self)
@@ -452,6 +460,8 @@ func is_center_banner_visible_for_test() -> bool:
 
 
 func _show_result_overlay() -> void:
+	if result_overlay != null:
+		result_overlay.show_pve_stats = (current_mode == GameStateScript.Mode.PVE)
 	result_overlay.show_result(game_state, _result_fractality_success)
 
 
@@ -576,6 +586,11 @@ func _on_game_won(player: int) -> void:
 	game_state.game_won_by = player
 	_fractality_winner = player
 	_ui_state = UI_STATE_WIN_BEAT
+	if _stats_recorder != null:
+		_stats_recorder.record_match_won(
+			current_mode, player,
+			game_state.get_character_for_player(BoardLogic.PLAYER1),
+			game_state.get_character_for_player(BoardLogic.PLAYER2))
 	_refresh_ui()
 	_play_win_beat(player)
 	if win_beat_delay <= 0.0:
@@ -620,6 +635,11 @@ func _play_dip() -> void:
 
 
 func _on_game_draw() -> void:
+	if _stats_recorder != null:
+		_stats_recorder.record_match_draw(
+			current_mode,
+			game_state.get_character_for_player(BoardLogic.PLAYER1),
+			game_state.get_character_for_player(BoardLogic.PLAYER2))
 	MatchEndControllerScript.handle_draw(self)
 
 
