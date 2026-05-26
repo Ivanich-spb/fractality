@@ -165,6 +165,27 @@ func test_board_spear_feedback_clears_after_duration() -> void:
 		"После таймаута spear-feedback очищен")
 
 
+func test_lightning_feedback_does_not_show_board_overlay_sprite() -> void:
+	# Bug: спрайт-лента raiden_lightning_line_v1.png рисует молнию в центре
+	# 128×128 кадра. Стретчится PRESET_FULL_RECT под доску → молния всегда
+	# отображается в средней строке small board'а, даже если очищается
+	# верхняя/нижняя. Cell-level feedback (yellow border + pulse) уже даёт
+	# правильную row-индикацию, board-overlay сбивает с толку.
+	var board: Control = Board.new()
+	_track_child(board)
+	board.setup(4)
+
+	board.play_access_feedback("lightning")
+	# Sprite-overlay не должен включаться для lightning — он rendered в центр
+	# board'а независимо от реального ряда.
+	assert_false(board.has_feedback_overlay_for_test(),
+		"Lightning не должен показывать board-level sprite overlay (рисует не в той строке)")
+	# Spear/Soul overlay'и остаются — они per-board, не row-specific.
+	board.play_access_feedback("soul")
+	assert_true(board.has_feedback_overlay_for_test(),
+		"Soul board-overlay остаётся (per-board feedback)")
+
+
 func test_lightning_feedback_covers_entire_global_row() -> void:
 	# Bug: ability_system.last_affected_cells содержит только клетки, где БЫЛ
 	# символ. Если в очищаемой строке стоит 1 крест — только 1 клетка получит
