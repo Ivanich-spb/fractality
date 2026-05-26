@@ -52,19 +52,44 @@ static func _feedback_kind(ability_id: String) -> String:
 
 
 static func on_ability_resolved(screen, _player: int, ability_id: String,
-		target_board_idx: int, _target_cell_idx: int, affected_cells: Array) -> void:
-	if affected_cells.is_empty():
-		return
+		target_board_idx: int, target_cell_idx: int, affected_cells: Array) -> void:
 	match ability_id:
 		"clear_horizontal_line":
-			_play_cell_feedback(screen, affected_cells, "lightning")
-			_play_board_feedback(screen, affected_cells, "lightning")
+			# ability_system.last_affected_cells содержит только клетки, в которых был
+			# символ. Для VFX нам нужны все 9 клеток глобального ряда (3 board × 3 cell).
+			var row_cells := _global_row_cells(target_board_idx, target_cell_idx)
+			if row_cells.is_empty():
+				return
+			_play_cell_feedback(screen, row_cells, "lightning")
+			_play_board_feedback(screen, row_cells, "lightning")
 		"erase_symbol":
+			if affected_cells.is_empty():
+				return
 			_play_cell_feedback(screen, affected_cells, "soul")
 			_play_board_feedback(screen, affected_cells, "soul")
 		_:
+			if affected_cells.is_empty():
+				return
 			if target_board_idx >= 0 and target_board_idx < 9:
 				screen.meta_board.get_board(target_board_idx).play_access_feedback(_feedback_kind(ability_id))
+
+
+static func _global_row_cells(target_board_idx: int, target_cell_idx: int) -> Array:
+	if target_board_idx < 0 or target_board_idx > 8:
+		return []
+	if target_cell_idx < 0 or target_cell_idx > 8:
+		return []
+	# Глобальный ряд (0..8) вычисляется так же, как в ability_system._clear_horizontal_line.
+	var global_row: int = int(target_board_idx / 3) * 3 + int(target_cell_idx / 3)
+	var meta_row: int = int(global_row / 3)
+	var local_row: int = global_row % 3
+	var cells: Array = []
+	for board_col in 3:
+		var board_idx: int = meta_row * 3 + board_col
+		for local_col in 3:
+			var cell_idx: int = local_row * 3 + local_col
+			cells.append(Vector2i(board_idx, cell_idx))
+	return cells
 
 
 static func _play_cell_feedback(screen, affected_cells: Array, kind: String) -> void:

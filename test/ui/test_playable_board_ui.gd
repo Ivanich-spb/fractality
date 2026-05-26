@@ -134,6 +134,72 @@ func test_board_access_feedback_records_kind() -> void:
 	assert_eq(board.get_last_feedback_kind(), "freeze", "Доска хранит последний feedback kind")
 
 
+func test_board_soul_feedback_clears_after_duration() -> void:
+	# Bug: для "soul"/"spear" play_access_feedback ставит _feedback_kind="soul"
+	# и сразу возвращает без таймера cleanup'а — зелёный border висит "целый ход".
+	# Контракт: после короткого таймаута feedback автоматически чистится.
+	var board: Control = Board.new()
+	_track_child(board)
+	board.setup(4)
+
+	board.play_access_feedback("soul")
+	assert_eq(board.get_last_feedback_kind(), "soul")
+
+	# Wait long enough for cleanup timer to fire (target ≤1 sec).
+	await wait_seconds(1.1)
+
+	assert_eq(board._feedback_kind, "",
+		"После таймаута soul-feedback очищен (зелёный border убран)")
+
+
+func test_board_spear_feedback_clears_after_duration() -> void:
+	var board: Control = Board.new()
+	_track_child(board)
+	board.setup(4)
+
+	board.play_access_feedback("spear")
+	assert_eq(board.get_last_feedback_kind(), "spear")
+	await wait_seconds(1.1)
+
+	assert_eq(board._feedback_kind, "",
+		"После таймаута spear-feedback очищен")
+
+
+func test_lightning_feedback_covers_entire_global_row() -> void:
+	# Bug: ability_system.last_affected_cells содержит только клетки, где БЫЛ
+	# символ. Если в очищаемой строке стоит 1 крест — только 1 клетка получит
+	# feedback вместо всех 9 клеток глобального ряда. Контракт фидбэк-слоя:
+	# при `clear_horizontal_line` flash должен покрывать все 9 клеток ряда
+	# на всех 3 малых досках.
+	var GameScreenFeedback = load("res://scripts/ui/game_screen_feedback.gd")
+	var screen: Control = GameScreen.new()
+	_track_child(screen)
+	await wait_process_frames(2)
+
+	# Берём верхний глобальный ряд: meta_row=0, local_row=0 → boards 0/1/2 × cells 0/1/2.
+	# affected_cells как из ability_system: единственная клетка, в которой был символ.
+	var affected = [Vector2i(0, 0)]
+	GameScreenFeedback.on_ability_resolved(
+		screen, PLAYER1, "clear_horizontal_line", 0, 0, affected)
+	await wait_process_frames(1)
+
+	# Все 9 клеток верхнего глобального ряда должны иметь lightning feedback.
+	for board_col in 3:
+		var board_idx = board_col  # meta_row=0, board_col=0..2
+		var board = screen.meta_board.get_board(board_idx)
+		for local_col in 3:
+			var cell_idx = local_col  # local_row=0, local_col=0..2
+			var cell = board.get_cell(cell_idx)
+			assert_eq(cell.get_last_ability_feedback_kind_for_test(), "lightning",
+				"Клетка (board=%d, cell=%d) в очищаемом ряду должна вспыхнуть lightning" \
+					% [board_idx, cell_idx])
+	# И все 3 малых доски в этом meta-row получили board-level feedback.
+	for board_idx in [0, 1, 2]:
+		var board = screen.meta_board.get_board(board_idx)
+		assert_eq(board.get_last_feedback_kind(), "lightning",
+			"Board %d в очищаемом ряду должна получить lightning feedback" % board_idx)
+
+
 func test_cell_mark_feedback_records_played_state() -> void:
 	var cell: Button = Cell.new()
 	_track_child(cell)
