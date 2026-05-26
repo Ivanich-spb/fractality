@@ -13,6 +13,9 @@ const RAITHUNDER_CHARACTER := preload("res://resources/characters/raiden.tres")
 const SHAWMANCER_CHARACTER := preload("res://resources/characters/shang_tsung.tres")
 const MatchAudioBridgeScript := preload("res://scripts/ui/match_audio_bridge.gd")
 const StatsPanelScript := preload("res://scripts/ui/stats_panel.gd")
+const TournamentControllerScript := preload("res://scripts/ui/tournament_controller.gd")
+const DestinySelectScreenScript := preload("res://scripts/ui/destiny_select_screen.gd")
+const TournamentRunScript := preload("res://scripts/ui/tournament_run.gd")
 const X_CHARACTERS := [PLAYER1_CHARACTER, RAITHUNDER_CHARACTER]
 const O_CHARACTERS := [PLAYER2_CHARACTER, SHAWMANCER_CHARACTER]
 
@@ -35,6 +38,10 @@ var _start_button: Button
 var _music_button: Button
 var _stats_button: Button
 var _stats_panel: PanelContainer
+var _tournament_button: Button
+var _destiny_screen: Control
+var _tournament_controller: Control
+var _tournament_game_screen: Control
 var _left_preview: PanelContainer
 var _right_preview: PanelContainer
 var _left_prev_button: Button
@@ -254,6 +261,13 @@ func _ensure_layout() -> void:
 	_stats_button.pressed.connect(_on_stats_pressed)
 	stats_center.add_child(_stats_button)
 
+	var tournament_center := CenterContainer.new()
+	_menu_layer.add_child(tournament_center)
+	_tournament_button = _make_button()
+	_tournament_button.custom_minimum_size = Vector2(180, 32)
+	_tournament_button.pressed.connect(_on_tournament_pressed)
+	tournament_center.add_child(_tournament_button)
+
 	_start_button = _make_button()
 	_start_button.custom_minimum_size = Vector2(180, 36)
 	_start_button.pressed.connect(_on_start_pressed)
@@ -325,6 +339,8 @@ func _refresh_texts() -> void:
 	_start_button.text = tr("MENU_START")
 	if _stats_button != null:
 		_stats_button.text = tr("STATS_OPEN_BUTTON")
+	if _tournament_button != null:
+		_tournament_button.text = tr("TOURNAMENT_OPEN_BUTTON")
 	_update_music_button()
 	_refresh_mode_buttons()
 	if _left_preview != null:
@@ -543,3 +559,133 @@ func request_open_stats_for_test() -> void:
 
 func request_close_stats_for_test() -> void:
 	_close_stats_panel()
+
+
+func _on_tournament_pressed() -> void:
+	_open_destiny_screen()
+
+
+func _open_destiny_screen() -> void:
+	if _destiny_screen != null and is_instance_valid(_destiny_screen):
+		return
+	_menu_root.visible = false
+	_destiny_screen = DestinySelectScreenScript.new()
+	_destiny_screen.x_characters = X_CHARACTERS
+	_destiny_screen.o_characters = O_CHARACTERS
+	_destiny_screen.fighter_selected.connect(_on_destiny_fighter_selected)
+	add_child(_destiny_screen)
+
+
+func _on_destiny_fighter_selected(character, side: String) -> void:
+	_close_destiny_screen()
+	_start_tournament(character, side)
+
+
+func _close_destiny_screen() -> void:
+	if _destiny_screen == null or not is_instance_valid(_destiny_screen):
+		return
+	_destiny_screen.queue_free()
+	_destiny_screen = null
+
+
+func _start_tournament(fighter, side: String) -> void:
+	var opponents := O_CHARACTERS.duplicate() if side == TournamentRunScript.SIDE_X \
+		else X_CHARACTERS.duplicate()
+
+	_tournament_controller = TournamentControllerScript.new()
+	_tournament_controller.profile_store = get_node_or_null("/root/ProfileStore")
+	_tournament_controller.match_changed.connect(_on_tournament_match_changed)
+	_tournament_controller.run_finished.connect(_on_tournament_run_finished)
+	add_child(_tournament_controller)
+	_tournament_controller.start(side, fighter, opponents)
+
+	_launch_tournament_match()
+
+
+func _launch_tournament_match() -> void:
+	if _tournament_controller == null:
+		return
+	_dispose_tournament_game_screen()
+
+	var fighter = _tournament_controller.get_player_character()
+	var opponent = _tournament_controller.get_current_opponent()
+	var side: String = _tournament_controller.get_side()
+	var difficulty: int = _tournament_controller.get_current_ai_difficulty()
+
+	_tournament_game_screen = GameScreenScene.instantiate()
+	_tournament_game_screen.initial_mode = GameStateScript.Mode.PVE
+	_tournament_game_screen.initial_ai_difficulty = difficulty
+	if side == TournamentRunScript.SIDE_X:
+		_tournament_game_screen.initial_player1_character = fighter
+		_tournament_game_screen.initial_player2_character = opponent
+	else:
+		_tournament_game_screen.initial_player1_character = opponent
+		_tournament_game_screen.initial_player2_character = fighter
+	add_child(_tournament_game_screen)
+	# Слушаем напрямую game_state когда он будет готов (game_state
+	# создаётся в GameScreen._ready, потому call_deferred достаточно).
+	_tournament_game_screen.call_deferred("_tournament_attach_listeners", self)
+
+
+func _on_tournament_game_won(player: int) -> void:
+	var side: String = _tournament_controller.get_side()
+	var human_won := (side == TournamentRunScript.SIDE_X and player == BoardLogic.PLAYER1) \
+		or (side == TournamentRunScript.SIDE_O and player == BoardLogic.PLAYER2)
+	if human_won:
+		_tournament_controller.on_match_won()
+	else:
+		_tournament_controller.on_match_lost()
+
+
+func _on_tournament_game_draw() -> void:
+	# В Tournament ничья считается проигрышем (по умолчанию мягкое правило).
+	_tournament_controller.on_match_lost()
+
+
+func _on_tournament_match_changed() -> void:
+	_launch_tournament_match()
+
+
+func _on_tournament_run_finished(_was_lost: bool, _undefeated: bool) -> void:
+	_dispose_tournament_game_screen()
+	_dispose_tournament_controller()
+	_menu_root.visible = true
+
+
+func _dispose_tournament_game_screen() -> void:
+	if _tournament_game_screen != null and is_instance_valid(_tournament_game_screen):
+		_tournament_game_screen.queue_free()
+	_tournament_game_screen = null
+
+
+func _dispose_tournament_controller() -> void:
+	if _tournament_controller != null and is_instance_valid(_tournament_controller):
+		_tournament_controller.queue_free()
+	_tournament_controller = null
+
+
+func is_destiny_screen_open_for_test() -> bool:
+	return _destiny_screen != null and is_instance_valid(_destiny_screen)
+
+
+func is_tournament_active_for_test() -> bool:
+	return _tournament_controller != null and is_instance_valid(_tournament_controller)
+
+
+func request_open_tournament_for_test() -> void:
+	_ensure_layout()
+	_on_tournament_pressed()
+
+
+func select_tournament_fighter_for_test(fighter, side: String,
+		opponent_list: Array) -> void:
+	# Прямой вход в tournament — bypass DestinySelectScreen, как в тестах.
+	_close_destiny_screen()
+	_dispose_tournament_controller()
+	_tournament_controller = TournamentControllerScript.new()
+	_tournament_controller.profile_store = get_node_or_null("/root/ProfileStore")
+	_tournament_controller.match_changed.connect(_on_tournament_match_changed)
+	_tournament_controller.run_finished.connect(_on_tournament_run_finished)
+	add_child(_tournament_controller)
+	_tournament_controller.start(side, fighter, opponent_list)
+	_launch_tournament_match()
