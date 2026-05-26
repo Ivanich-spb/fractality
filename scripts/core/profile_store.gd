@@ -5,6 +5,10 @@ extends Node
 ## Phase 0 — только фундамент: get/set/save/load + дефолты.
 ## Конкретные ключи (stats/streaks/unlocks) добавляются в Phase 1+.
 
+signal profile_changed(section: String, key: String, value: Variant)
+signal profile_loaded
+signal profile_reset
+
 const CURRENT_VERSION := 1
 const META_SECTION := "meta"
 const VERSION_KEY := "version"
@@ -28,12 +32,14 @@ func load_profile() -> void:
 	last_corrupt_backup_path = ""
 
 	if not FileAccess.file_exists(settings_path):
+		profile_loaded.emit()
 		return
 
 	var config := ConfigFile.new()
 	var result := config.load(settings_path)
 	if result != OK:
 		_backup_corrupt_file()
+		profile_loaded.emit()
 		return
 
 	for section: String in config.get_sections():
@@ -52,6 +58,8 @@ func load_profile() -> void:
 		_version = CURRENT_VERSION
 		_set_meta_version(CURRENT_VERSION)
 		save()
+
+	profile_loaded.emit()
 
 
 func save() -> void:
@@ -77,6 +85,16 @@ func set_value(section: String, key: String, value: Variant) -> void:
 	var section_data: Dictionary = _data[section]
 	section_data[key] = value
 	save()
+	profile_changed.emit(section, key, value)
+
+
+func reset() -> void:
+	_data.clear()
+	_version = CURRENT_VERSION
+	last_migrated_from = -1
+	last_corrupt_backup_path = ""
+	save()
+	profile_reset.emit()
 
 
 func get_version() -> int:

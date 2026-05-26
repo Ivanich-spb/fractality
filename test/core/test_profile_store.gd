@@ -148,6 +148,65 @@ func test_profile_store_missing_file_does_not_create_backup() -> void:
 	store.free()
 
 
+func test_profile_store_emits_profile_changed_on_set() -> void:
+	var store: Node = ProfileStoreScript.new()
+	store.settings_path = TEST_PATH
+	add_child(store)
+	watch_signals(store)
+
+	store.set_value("stats", "matches_played", 4)
+
+	assert_signal_emitted(store, "profile_changed",
+		"set_value эмитит profile_changed")
+	# GUT-сигнатура: (object, signal_name, parameters_array, index). Без message.
+	assert_signal_emitted_with_parameters(store, "profile_changed",
+		["stats", "matches_played", 4])
+	store.free()
+
+
+func test_profile_store_emits_profile_loaded_after_load() -> void:
+	# Готовим валидный файл, чтобы load прочитал реальные данные.
+	var prep := ConfigFile.new()
+	prep.set_value("meta", "version", 1)
+	prep.set_value("stats", "matches_played", 9)
+	prep.save(TEST_PATH)
+
+	var store: Node = ProfileStoreScript.new()
+	store.settings_path = TEST_PATH
+	add_child(store)
+	watch_signals(store)
+
+	store.load_profile()
+
+	assert_signal_emitted(store, "profile_loaded",
+		"load_profile эмитит profile_loaded после успешной загрузки")
+	store.free()
+
+
+func test_profile_store_reset_clears_values_and_emits() -> void:
+	var store: Node = ProfileStoreScript.new()
+	store.settings_path = TEST_PATH
+	add_child(store)
+	store.set_value("stats", "matches_played", 12)
+	watch_signals(store)
+
+	store.reset()
+
+	assert_eq(store.get_value("stats", "matches_played", 0), 0,
+		"reset обнуляет данные до дефолтов")
+	assert_signal_emitted(store, "profile_reset", "reset эмитит profile_reset")
+	assert_eq(store.get_version(), 1, "После reset версия = CURRENT_VERSION")
+
+	# Reset должен персиститься: новая инстанция тоже видит дефолты.
+	store.free()
+	var reread: Node = ProfileStoreScript.new()
+	reread.settings_path = TEST_PATH
+	add_child(reread)
+	assert_eq(reread.get_value("stats", "matches_played", 0), 0,
+		"reset сохраняется на диск, не только в памяти")
+	reread.free()
+
+
 func _remove_temp(path: String) -> void:
 	if FileAccess.file_exists(path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
