@@ -525,6 +525,15 @@ func is_result_overlay_visible_for_test() -> bool:
 	return result_overlay != null and result_overlay.is_showing()
 
 
+func _tournament_attach_listeners(menu) -> void:
+	if game_state == null:
+		return
+	if not game_state.game_won.is_connected(menu._on_tournament_game_won):
+		game_state.game_won.connect(menu._on_tournament_game_won)
+	if not game_state.game_draw.is_connected(menu._on_tournament_game_draw):
+		game_state.game_draw.connect(menu._on_tournament_game_draw)
+
+
 func get_result_title_for_test() -> String:
 	return "" if result_overlay == null else result_overlay.get_title_for_test()
 

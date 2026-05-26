@@ -1691,6 +1691,29 @@ func test_game_screen_records_pve_draw_via_stats_recorder() -> void:
 	assert_eq(profile.get_value("stats", "draws", 0), 1)
 
 
+func test_main_menu_tournament_button_opens_destiny_screen() -> void:
+	var menu: Control = MainMenu.new()
+	_track_child(menu)
+	await wait_process_frames(1)
+
+	assert_false(menu.is_destiny_screen_open_for_test())
+
+	menu.request_open_tournament_for_test()
+	await wait_process_frames(1)
+	assert_true(menu.is_destiny_screen_open_for_test(),
+		"Кнопка Tournament открывает DestinySelectScreen")
+
+	# Закрываем (имитация выбора, который ведёт к TournamentController + GameScreen)
+	menu.select_tournament_fighter_for_test(
+		ScorpionCharacter, "x", [SubZeroCharacter, ShangTsungCharacter])
+	await wait_process_frames(2)
+
+	assert_false(menu.is_destiny_screen_open_for_test(),
+		"После выбора fighter destiny screen закрыт")
+	assert_true(menu.is_tournament_active_for_test(),
+		"TournamentController активен с матчем")
+
+
 func test_main_menu_stats_button_opens_panel() -> void:
 	var menu: Control = MainMenu.new()
 	_track_child(menu)
