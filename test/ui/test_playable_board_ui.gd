@@ -434,6 +434,22 @@ func test_finisher_scene_uses_spear_payoff_for_scorpion() -> void:
 	assert_false(scene.has_character_cards())
 
 
+func test_finisher_scene_styled_like_draw_scene_for_consistency() -> void:
+	# Bug: FinisherScene рисовал «коробку-плашку» (boxed banner с border'ом
+	# и тёмным фоном 0.55 alpha), которая выглядела чужеродно. DrawScene
+	# использует лёгкую виньетку (alpha 0.30) + крупные текст-метки с
+	# чёрным outline'ом. Делаем то же для финишера для консистентности.
+	var scene: Control = FinisherScene.new()
+	_track_child(scene)
+	scene.play_finisher(SubZeroCharacter, ScorpionCharacter, "left")
+	await wait_process_frames(1)
+
+	assert_eq(scene.get_title_outline_size_for_test(), 6,
+		"Title должен иметь outline 6px как в DrawScene")
+	assert_false(scene.has_banner_panel_for_test(),
+		"Боксированный banner-panel убран — текст просто по центру виньетки")
+
+
 func test_finisher_scene_uses_distinct_roster_payoff_kinds() -> void:
 	var scene: Control = FinisherScene.new()
 	_track_child(scene)

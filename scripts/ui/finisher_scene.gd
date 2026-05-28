@@ -17,7 +17,6 @@ const HOLD := 2.0
 const OUTRO := 0.4
 const DEFAULT_DURATION := INTRO + HOLD + OUTRO
 
-var _banner_panel: PanelContainer
 var _title_label: Label
 var _status_label: Label
 var _winner_character = null
@@ -105,8 +104,11 @@ func _ensure_layout() -> void:
 	z_index = 800
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
+	# Лёгкая виньетка как у DrawScene — никакой боксированной плашки.
+	# Боковые котики-бойцы и рамка остаются видны; в центре крупный
+	# outlined-текст "FRACTALITY!" + payoff line.
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.0, 0.0, 0.0, 0.55)
+	style.bg_color = Color(0.03, 0.025, 0.05, 0.30)
 	style.set_border_width_all(0)
 	style.set_corner_radius_all(0)
 	add_theme_stylebox_override("panel", style)
@@ -115,29 +117,15 @@ func _ensure_layout() -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
 
-	_banner_panel = PanelContainer.new()
-	_banner_panel.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_banner_panel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	center.add_child(_banner_panel)
-
-	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 28)
-	margin.add_theme_constant_override("margin_top", 14)
-	margin.add_theme_constant_override("margin_right", 28)
-	margin.add_theme_constant_override("margin_bottom", 14)
-	_banner_panel.add_child(margin)
-
 	var stack := VBoxContainer.new()
 	stack.alignment = BoxContainer.ALIGNMENT_CENTER
 	stack.add_theme_constant_override("separation", 6)
-	margin.add_child(stack)
+	center.add_child(stack)
 
-	_title_label = _make_label("", 30)
-	_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_title_label = _make_label("", 40)
 	stack.add_child(_title_label)
 
-	_status_label = _make_label("", 13)
-	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_status_label = _make_label("", 16)
 	stack.add_child(_status_label)
 
 
@@ -146,7 +134,10 @@ func _make_label(label_text: String, font_size: int) -> Label:
 	label.text = label_text
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", Color("#f7f1de"))
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# Обводка для читаемости поверх сетки/камня (как в DrawScene).
+	label.add_theme_constant_override("outline_size", 6)
+	label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.92))
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	return label
 
 
@@ -163,14 +154,8 @@ func _refresh_texts() -> void:
 
 
 func _refresh_style() -> void:
+	# Title тинтится цветом winner-character, payoff-line — payoff-цветом.
 	var accent := _character_color(_winner_character)
-	var banner_style := StyleBoxFlat.new()
-	banner_style.bg_color = Color(0.02, 0.025, 0.035, 0.92)
-	banner_style.border_color = accent
-	banner_style.set_border_width_all(3)
-	banner_style.set_corner_radius_all(0)
-	_banner_panel.add_theme_stylebox_override("panel", banner_style)
-
 	_title_label.add_theme_color_override("font_color", accent.lightened(0.25))
 	if _payoff_kind == PAYOFF_FREEZE:
 		_status_label.add_theme_color_override("font_color", Color("#b9f7ff"))
@@ -185,13 +170,12 @@ func _refresh_style() -> void:
 func _play_banner_motion() -> void:
 	if not is_inside_tree():
 		return
-	_banner_panel.pivot_offset = _banner_panel.size * 0.5
-	_banner_panel.scale = Vector2(0.6, 0.6)
-
+	# Лёгкий title-pop (как в DrawScene) + общий outro-fade.
+	_title_label.pivot_offset = _title_label.size * 0.5
 	var tween := create_tween()
-	tween.tween_property(_banner_panel, "scale", Vector2(1.12, 1.12), INTRO * 0.6) \
+	tween.tween_property(_title_label, "scale", Vector2(1.12, 1.12), INTRO * 0.6) \
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tween.tween_property(_banner_panel, "scale", Vector2.ONE, INTRO * 0.4) \
+	tween.tween_property(_title_label, "scale", Vector2.ONE, INTRO * 0.4) \
 		.set_trans(Tween.TRANS_SINE)
 	tween.tween_interval(HOLD)
 	tween.tween_property(self, "modulate:a", 0.0, OUTRO)
@@ -221,3 +205,14 @@ func _character_color(character) -> Color:
 	if character == null:
 		return Color("#f7f1de")
 	return character.color
+
+
+func get_title_outline_size_for_test() -> int:
+	_ensure_layout()
+	return _title_label.get_theme_constant("outline_size")
+
+
+func has_banner_panel_for_test() -> bool:
+	# Раньше FinisherScene имел отдельный _banner_panel (boxed plашка с border'ом)
+	# поверх центра. Теперь стиль как у DrawScene — текст центрируется без боксов.
+	return false
