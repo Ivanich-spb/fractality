@@ -227,6 +227,11 @@ func _should_ai_succeed(difficulty: int) -> bool:
 func _generate_targets() -> Array[Vector2i]:
 	var available: Array[int] = []
 	for flat_idx: int in 81:
+		var board_idx := int(flat_idx / 9)
+		var cell_idx := flat_idx % 9
+		# Крайние глобальные столбцы заняты визуальным таймером — исключаем из целей.
+		if _is_edge_timer_column(board_idx, cell_idx):
+			continue
 		available.append(flat_idx)
 	available.shuffle()
 
@@ -235,3 +240,9 @@ func _generate_targets() -> Array[Vector2i]:
 		var flat_idx: int = available[i]
 		generated.append(Vector2i(int(flat_idx / 9), flat_idx % 9))
 	return generated
+
+
+## Крайние глобальные столбцы поля 9×9 (global_col 0 — левый, 8 — правый).
+static func _is_edge_timer_column(board_idx: int, cell_idx: int) -> bool:
+	var global_col := (board_idx % 3) * 3 + (cell_idx % 3)
+	return global_col == 0 or global_col == 8
