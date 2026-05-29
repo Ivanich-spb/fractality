@@ -1984,3 +1984,19 @@ func test_fractality_edge_column_cell_is_not_clickable() -> void:
 	assert_false(accepted, "Крайний столбец в fractality-режиме не кликается")
 	assert_signal_not_emitted(cell, "cell_selected",
 		"Клик по таймерной колонке не эмитит выбор")
+
+
+func test_metaboard_marks_filled_timer_cells_in_fractality_mode() -> void:
+	var meta = MetaBoard.new()
+	_track_child(meta)
+	await wait_process_frames(1)
+
+	meta.refresh_fractality_challenge([Vector2i(1, 1)], [], PLAYER1, null,
+		[Vector2i(6, 6), Vector2i(8, 8)])
+
+	var left_cell: Button = meta.get_board(6).get_cell(6)
+	var right_cell: Button = meta.get_board(8).get_cell(8)
+	assert_true(left_cell.is_timer_filled_for_test(),
+		"Левая нижняя таймерная клетка заполнена")
+	assert_true(right_cell.is_timer_filled_for_test(),
+		"Правая нижняя таймерная клетка заполнена")

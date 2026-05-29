@@ -54,14 +54,15 @@ func refresh_from_game_state(game_state: Node, ability_targeting: bool = false,
 
 
 func refresh_fractality_challenge(target_cells: Array, clicked_cells: Array,
-		player: int, character = null) -> void:
+		player: int, character = null, filled_timer_cells: Array = []) -> void:
 	_ensure_boards()
 	for board_idx: int in 9:
 		var board: PanelContainer = boards[board_idx]
 		board.mark_winner(EMPTY)
 		board.set_active_highlight(false)
 		board.set_access_state("normal")
-		board.set_fractality_mode(true, target_cells, clicked_cells, player, character)
+		board.set_fractality_mode(true, target_cells, clicked_cells, player, character,
+			filled_timer_cells)
 
 
 func clear_fractality_challenge() -> void:
