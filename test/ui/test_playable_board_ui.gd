@@ -1958,3 +1958,29 @@ func test_game_screen_records_fractality_success() -> void:
 	var profile := get_node_or_null("/root/ProfileStore")
 	assert_eq(profile.get_value("stats", "fractality_count", 0), 1,
 		"Успешный Fractality инкрементит fractality_count")
+
+
+func test_fractality_timer_filled_cell_is_bright_without_symbol() -> void:
+	var cell: Button = Cell.new()
+	_track_child(cell)
+	cell.setup(6, 6)  # левый нижний край (global_col 0)
+	cell.set_fractality_state(false, false, PLAYER1, null, true)
+
+	assert_eq(cell.get_mark_style_for_test(), "",
+		"Таймерная клетка без символа X/O")
+	assert_true(cell.is_timer_filled_for_test(),
+		"Клетка помечена как заполненная таймером")
+
+
+func test_fractality_edge_column_cell_is_not_clickable() -> void:
+	var cell: Button = Cell.new()
+	_track_child(cell)
+	cell.setup(6, 6)  # global_col 0 — крайний столбец
+	cell.set_fractality_state(false, false, PLAYER1, null, false)
+	watch_signals(cell)
+
+	var accepted: bool = cell.try_select()
+
+	assert_false(accepted, "Крайний столбец в fractality-режиме не кликается")
+	assert_signal_not_emitted(cell, "cell_selected",
+		"Клик по таймерной колонке не эмитит выбор")
