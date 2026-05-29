@@ -8,7 +8,8 @@ static func refresh(screen) -> void:
 	if screen.is_fractality_active():
 		screen.meta_board.refresh_fractality_challenge(screen.fractality_flow.revealed_targets(),
 			screen.fractality_flow.clicked, screen._fractality_winner,
-			screen.game_state.get_character_for_player(screen._fractality_winner))
+			screen.game_state.get_character_for_player(screen._fractality_winner),
+			screen.fractality_flow.filled_timer_cells())
 	else:
 		screen.meta_board.refresh_from_game_state(screen.game_state, screen.ability_targeting, [],
 			screen.onboarding.highlight_boards, screen.onboarding.ghost_targeting)
@@ -78,16 +79,10 @@ static func refresh_player_panels(screen) -> void:
 
 static func show_fractality_hint(screen) -> void:
 	var flow = screen.fractality_flow
-	var key: String
 	if flow.is_ai_auto():
-		key = "UI_FRACTALITY_AI_TIMER"
-	elif flow.remaining <= 3.0:
-		key = "UI_FRACTALITY_FINISH_TIMER_URGENT"
+		screen.hud.show_hint("UI_FRACTALITY_AI_RUNNING")
 	else:
-		key = "UI_FRACTALITY_FINISH_TIMER"
-	screen.hud.show_hint(key, {
-		"time": "%.1f" % flow.remaining,
-	})
+		screen.hud.show_hint("UI_FRACTALITY_FINISH")
 
 
 static func character_display_name(character) -> String:

@@ -43,3 +43,46 @@ func test_timer_cells_for_steps_full_nine_steps() -> void:
 		var global_col := (point.x % 3) * 3 + (point.y % 3)
 		assert_true(global_col == 0 or global_col == 8,
 			"Таймер заполняет только крайние столбцы")
+
+
+func test_miss_advances_timer_one_step() -> void:
+	var flow = FractalityFlow.new()
+	_track_child(flow)
+	flow.start(PLAYER1, FractalityFlow.CONTROL_HUMAN, 0)
+	watch_signals(flow)
+
+	# Кликаем заведомо не-целевую клетку (центр поля никогда не таймерный столбец).
+	var miss := _first_non_fractality_target(flow.get_targets_for_test())
+	flow.handle_cell_selected(miss.x, miss.y)
+
+	assert_eq(flow.misses, 1, "Промах засчитан")
+	assert_eq(flow.filled_steps, 1, "Промах двигает таймер на 1 клетку (пенальти = 1 cell)")
+	assert_signal_emitted(flow, "target_missed")
+	flow.cancel()
+
+
+func test_filled_timer_cells_track_filled_steps() -> void:
+	var flow = FractalityFlow.new()
+	_track_child(flow)
+	flow.filled_steps = 2
+	var cells: Array = flow.filled_timer_cells()
+	flow.cancel()
+
+	assert_eq(cells.size(), 4, "2 шага = 4 клетки (2 на столбец)")
+	assert_true(cells.has(Vector2i(6, 6)), "Шаг 1 левый — (6,6)")
+	assert_true(cells.has(Vector2i(6, 3)), "Шаг 2 левый — (6,3)")
+
+
+func test_nine_steps_finish_as_timeout() -> void:
+	var flow = FractalityFlow.new()
+	_track_child(flow)
+	flow.start(PLAYER1, FractalityFlow.CONTROL_HUMAN, 0)
+	watch_signals(flow)
+
+	# Девять промахов заполняют таймер до конца и завершают челлендж.
+	for _i: int in 9:
+		var miss := _first_non_fractality_target(flow.get_targets_for_test())
+		flow.handle_cell_selected(miss.x, miss.y)
+
+	assert_false(flow.is_active(), "9 шагов = время вышло, челлендж завершён")
+	assert_signal_emitted_with_parameters(flow, "finished", [false, "UI_FRACTALITY_TIMEOUT"])
