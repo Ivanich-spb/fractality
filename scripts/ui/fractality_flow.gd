@@ -15,6 +15,8 @@ const TARGET_COUNT := 8
 const MISS_PENALTY := 2.0
 ## Шаг постепенного появления подсвеченных клеток (визуальный stagger).
 const REVEAL_INTERVAL := 0.07
+## Дискретный таймер Fractality: 9 шагов = 9 «секунд» заполнения крайних столбцов.
+const TIMER_STEPS := 9
 
 var ai_click_delay: float = 0.3
 
@@ -246,3 +248,18 @@ func _generate_targets() -> Array[Vector2i]:
 static func _is_edge_timer_column(board_idx: int, cell_idx: int) -> bool:
 	var global_col := (board_idx % 3) * 3 + (cell_idx % 3)
 	return global_col == 0 or global_col == 8
+
+
+## Чистый порядок заполнения визуального таймера: по 2 клетки за шаг
+## (левый global_col 0 + правый global_col 8), снизу (global_row 8) вверх (0).
+static func timer_cells_for_steps(steps: int) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	var capped := clampi(steps, 0, TIMER_STEPS)
+	for s: int in range(1, capped + 1):
+		var gr := TIMER_STEPS - s
+		# co = 0 — левый столбец, co = 2 — правый.
+		for co: int in [0, 2]:
+			var board_idx := int(gr / 3) * 3 + co
+			var cell_idx := (gr % 3) * 3 + co
+			cells.append(Vector2i(board_idx, cell_idx))
+	return cells

@@ -24,3 +24,22 @@ func test_generated_targets_exclude_edge_global_columns() -> void:
 			assert_ne(global_col, 8, "Правый крайний столбец исключён из целей")
 
 	assert_gt(total, 0, "Цели должны генерироваться")
+
+
+func test_timer_cells_for_steps_fills_bottom_up_both_edge_columns() -> void:
+	# Шаг 1 заполняет нижнюю строку обоих крайних столбцов.
+	var step1: Array = FractalityFlow.timer_cells_for_steps(1)
+	assert_eq(step1.size(), 2, "Каждый шаг заполняет 2 клетки (левый + правый столбец)")
+	assert_true(step1.has(Vector2i(6, 6)), "Шаг 1, левый столбец — нижняя клетка (6,6)")
+	assert_true(step1.has(Vector2i(8, 8)), "Шаг 1, правый столбец — нижняя клетка (8,8)")
+
+
+func test_timer_cells_for_steps_full_nine_steps() -> void:
+	var full: Array = FractalityFlow.timer_cells_for_steps(9)
+	assert_eq(full.size(), 18, "9 шагов = 18 клеток (по 9 в каждом крайнем столбце)")
+	assert_true(full.has(Vector2i(0, 0)), "Верхняя клетка левого столбца — (0,0)")
+	assert_true(full.has(Vector2i(2, 2)), "Верхняя клетка правого столбца — (2,2)")
+	for point: Vector2i in full:
+		var global_col := (point.x % 3) * 3 + (point.y % 3)
+		assert_true(global_col == 0 or global_col == 8,
+			"Таймер заполняет только крайние столбцы")
