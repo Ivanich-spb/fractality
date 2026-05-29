@@ -23,15 +23,12 @@ UI_HINT_TARGET_BLOCKED,Pick open board,Нужна открытая
 UI_HINT_AI_THINKING,AI thinking,AI думает
 UI_HINT_FROZEN_ANY,Frozen board: choose any,Заморозка: любая доска
 UI_FRACTALITY_FINISH,Finish the pattern,Заверши паттерн
-UI_FRACTALITY_FINISH_TIMER,Finish the pattern: {time}s,Заверши паттерн: {time}с
-UI_FRACTALITY_AI_TIMER,AI performs Fractality: {time}s,AI делает Фракталити: {time}с
+UI_FRACTALITY_AI_RUNNING,AI performs Fractality,AI делает Фракталити
 UI_FRACTALITY_SUCCESS,Fractality!,Фракталити!
 UI_FRACTALITY_PAYOFF,{name} wins! Fractality!,{name} wins! Фракталити!
 UI_FRACTALITY_PLAIN_WIN,{name} wins!,{name} wins!
 UI_FRACTALITY_TIMEOUT,Too slow,Не успел
 UI_FRACTALITY_WRONG,Wrong cell,Не та клетка
-UI_FRACTALITY_FINISH_TIMER_URGENT,Hurry! {time}s,Скорее! {time}с
-UI_FRACTALITY_MISS,Wrong cell! -2s,Не та клетка! -2с
 UI_WIN_BEAT,{name} - FINISH HIM!,{name} - ДОБЕЙ ЕГО!
 UI_FRACTALITY_BANNER,FRACTALITY!,ФРАКТАЛИТИ!
 UI_FINISHER_PLAYING,{name} finisher,{name}: финишер

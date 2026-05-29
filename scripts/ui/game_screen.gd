@@ -56,7 +56,6 @@ var _sticky_hint_key: String = ""
 var _sticky_hint_values: Dictionary = {}
 var _ui_state: String = UI_STATE_NORMAL
 var _fractality_winner: int = BoardLogic.EMPTY
-var _last_timer_second: int = -1
 var _match_run_id: int = 0
 var _finisher_match_run_id: int = -1
 var _last_freeze_user_player: int = BoardLogic.EMPTY
@@ -267,7 +266,7 @@ func _ensure_layout() -> void:
 	fractality_flow.started.connect(_on_fractality_started)
 	fractality_flow.target_marked.connect(_on_fractality_target_marked)
 	fractality_flow.target_missed.connect(_on_fractality_target_missed)
-	fractality_flow.timer_changed.connect(_on_fractality_timer_changed)
+	fractality_flow.fill_advanced.connect(_on_fractality_fill_advanced)
 	fractality_flow.finished.connect(_on_fractality_finished)
 	add_child(fractality_flow)
 
@@ -354,7 +353,6 @@ func _start_fractality(winner: int) -> void:
 
 func _on_fractality_started() -> void:
 	_ui_state = UI_STATE_FRACTALITY_FINISHER
-	_last_timer_second = -1
 	_hide_center_banner()
 	_refresh_ui()
 	GameScreenPresenterScript.show_fractality_hint(self)
@@ -385,16 +383,18 @@ func _play_fractality_miss_feedback() -> void:
 	tween.tween_property(meta_board, "rotation", 0.0, 0.06)
 
 
-func _on_fractality_timer_changed(remaining: float) -> void:
-	if is_fractality_active():
-		var sec := int(ceil(remaining))
-		if remaining > 0.0 and remaining <= 3.0 and sec != _last_timer_second:
-			_audio.play_ui(self, "timer_last_second")
-		_last_timer_second = sec
-		meta_board.refresh_fractality_challenge(
-			fractality_flow.revealed_targets(), fractality_flow.clicked,
-			_fractality_winner, game_state.get_character_for_player(_fractality_winner))
-		GameScreenPresenterScript.show_fractality_hint(self)
+func _on_fractality_fill_advanced(filled: int) -> void:
+	if not is_fractality_active():
+		return
+	# Звуковой тик на последних шагах заполнения таймера.
+	if filled >= FractalityFlowScript.TIMER_STEPS - FractalityFlowScript.LAST_STEPS_WARN \
+			and filled < FractalityFlowScript.TIMER_STEPS:
+		_audio.play_ui(self, "timer_last_second")
+	meta_board.refresh_fractality_challenge(
+		fractality_flow.revealed_targets(), fractality_flow.clicked,
+		_fractality_winner, game_state.get_character_for_player(_fractality_winner),
+		fractality_flow.filled_timer_cells())
+	GameScreenPresenterScript.show_fractality_hint(self)
 
 
 func _on_fractality_finished(success: bool, _reason_key: String) -> void:

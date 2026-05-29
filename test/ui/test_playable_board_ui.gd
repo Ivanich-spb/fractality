@@ -1158,7 +1158,7 @@ func test_game_screen_result_hint_and_locale_switch() -> void:
 
 	assert_false(screen.is_ability_targeting(), "Победа выключает ability targeting")
 	assert_true(screen.is_fractality_active(), "Победа запускает Fractality перед result")
-	assert_eq(screen.hud.get_status_text(), "Finish the pattern: 10.0s")
+	assert_eq(screen.hud.get_status_text(), "Finish the pattern")
 	assert_eq(_audio_manager().last_key, "fractality_prompt",
 		"Старт Fractality запрашивает prompt sound")
 	assert_true(screen.player1_panel.is_result_winner(), "Победитель подсвечен в боковой панели")
@@ -1166,9 +1166,8 @@ func test_game_screen_result_hint_and_locale_switch() -> void:
 	screen.hud.select_language("ru")
 	await wait_process_frames(1)
 
-	assert_true(screen.hud.get_status_text().begins_with("Заверши паттерн: "),
-		"Locale switch сохраняет Fractality countdown на русском")
-	assert_true(screen.hud.get_status_text().ends_with("с"))
+	assert_eq(screen.hud.get_status_text(), "Заверши паттерн",
+		"Locale switch сохраняет статичный Fractality hint на русском")
 
 
 func test_game_screen_fractality_success_clicks_all_random_targets() -> void:
@@ -1226,8 +1225,8 @@ func test_game_screen_fractality_wrong_cell_is_a_miss_not_instant_loss() -> void
 	assert_true(screen.is_fractality_active(),
 		"Промах больше не завершает Fractality мгновенно — челлендж продолжается")
 	assert_eq(screen.fractality_flow.misses, 1, "Промах засчитан как miss")
-	assert_lt(screen.fractality_flow.remaining, 10.0,
-		"Промах списывает время вместо мгновенного провала")
+	assert_eq(screen.fractality_flow.filled_steps, 1,
+		"Промах двигает визуальный таймер на 1 клетку вместо мгновенного провала")
 	assert_false(screen.is_finisher_playing(), "Промах не запускает payoff-сценку")
 	assert_false(screen.is_result_overlay_visible_for_test(),
 		"Промах не показывает result overlay")
@@ -1312,7 +1311,7 @@ func test_game_screen_pve_ai_win_auto_runs_fractality_success() -> void:
 	assert_eq(targets.size(), 8, "AI Fractality тоже создаёт random challenge")
 	assert_false(screen.handle_fractality_cell_selected(targets[0].x, targets[0].y),
 		"Ручной ввод игрока игнорируется во время AI auto Fractality")
-	assert_eq(screen.hud.get_status_text(), "AI performs Fractality: 10.0s")
+	assert_eq(screen.hud.get_status_text(), "AI performs Fractality")
 
 	# Ждём фактического запуска payoff (AI авто-кликает 8 целей по 0.01с,
 	# затем стартует finisher), а не фиксированной паузы: под нагрузкой полного
@@ -1695,26 +1694,20 @@ func test_game_screen_fractality_timer_plays_last_second_sound() -> void:
 	await wait_process_frames(1)
 
 	screen._on_game_won(PLAYER1)
-	assert_true(screen.is_fractality_active(), "Победа запускает Fractality countdown")
+	assert_true(screen.is_fractality_active(), "Победа запускает Fractality timer")
 	assert_eq(_audio_manager().last_key, "fractality_prompt")
 
-	screen._on_fractality_timer_changed(5.0)
+	# Ранние шаги заполнения (filled < TIMER_STEPS - 3 = 6) не тикают.
+	screen._on_fractality_fill_advanced(3)
 	assert_eq(_audio_manager().last_key, "fractality_prompt",
-		"Вне последних 3с timer-тик не звучит")
+		"Вне последних 3 шагов timer-тик не звучит")
 
-	screen._on_fractality_timer_changed(2.5)
+	# Последние 3 шага (6,7,8) играют timer_last_second.
+	_audio_manager().reset_debug_state()
+	screen._on_fractality_fill_advanced(6)
 	assert_eq(_audio_manager().last_scope, "ui")
 	assert_eq(_audio_manager().last_key, "timer_last_second",
-		"В последние 3с каждый новый второй играет timer_last_second")
-
-	_audio_manager().reset_debug_state()
-	screen._on_fractality_timer_changed(2.4)
-	assert_eq(_audio_manager().last_key, "",
-		"Тот же оставшийся second не дублирует timer-тик")
-
-	screen._on_fractality_timer_changed(1.5)
-	assert_eq(_audio_manager().last_key, "timer_last_second",
-		"Новый second снова тикает")
+		"Последние 3 шага играют timer_last_second")
 
 
 func test_game_screen_win_beat_plays_match_win_before_announcer() -> void:
@@ -1958,3 +1951,45 @@ func test_game_screen_records_fractality_success() -> void:
 	var profile := get_node_or_null("/root/ProfileStore")
 	assert_eq(profile.get_value("stats", "fractality_count", 0), 1,
 		"Успешный Fractality инкрементит fractality_count")
+
+
+func test_fractality_timer_filled_cell_is_bright_without_symbol() -> void:
+	var cell: Button = Cell.new()
+	_track_child(cell)
+	cell.setup(6, 6)  # левый нижний край (global_col 0)
+	cell.set_fractality_state(false, false, PLAYER1, null, true)
+
+	assert_eq(cell.get_mark_style_for_test(), "",
+		"Таймерная клетка без символа X/O")
+	assert_true(cell.is_timer_filled_for_test(),
+		"Клетка помечена как заполненная таймером")
+
+
+func test_fractality_edge_column_cell_is_not_clickable() -> void:
+	var cell: Button = Cell.new()
+	_track_child(cell)
+	cell.setup(6, 6)  # global_col 0 — крайний столбец
+	cell.set_fractality_state(false, false, PLAYER1, null, false)
+	watch_signals(cell)
+
+	var accepted: bool = cell.try_select()
+
+	assert_false(accepted, "Крайний столбец в fractality-режиме не кликается")
+	assert_signal_not_emitted(cell, "cell_selected",
+		"Клик по таймерной колонке не эмитит выбор")
+
+
+func test_metaboard_marks_filled_timer_cells_in_fractality_mode() -> void:
+	var meta = MetaBoard.new()
+	_track_child(meta)
+	await wait_process_frames(1)
+
+	meta.refresh_fractality_challenge([Vector2i(1, 1)], [], PLAYER1, null,
+		[Vector2i(6, 6), Vector2i(8, 8)])
+
+	var left_cell: Button = meta.get_board(6).get_cell(6)
+	var right_cell: Button = meta.get_board(8).get_cell(8)
+	assert_true(left_cell.is_timer_filled_for_test(),
+		"Левая нижняя таймерная клетка заполнена")
+	assert_true(right_cell.is_timer_filled_for_test(),
+		"Правая нижняя таймерная клетка заполнена")

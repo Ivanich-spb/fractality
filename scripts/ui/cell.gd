@@ -19,6 +19,7 @@ var _mark_view
 var _fractality_mode: bool = false
 var _fractality_targeted: bool = false
 var _fractality_marked: bool = false
+var _timer_filled: bool = false
 var _ability_target_kind: String = ""
 var _ability_targeted: bool = false
 var _ability_feedback_kind: String = ""
@@ -46,6 +47,7 @@ func reset_cell() -> void:
 	_fractality_mode = false
 	_fractality_targeted = false
 	_fractality_marked = false
+	_timer_filled = false
 	_ability_target_kind = ""
 	_ability_targeted = false
 	_ability_feedback_kind = ""
@@ -62,6 +64,7 @@ func set_cell_owner(player: int, character = null) -> void:
 	_fractality_mode = false
 	_fractality_targeted = false
 	_fractality_marked = false
+	_timer_filled = false
 	_ability_target_kind = ""
 	_ability_targeted = false
 	_ability_feedback_kind = ""
@@ -82,11 +85,13 @@ func set_cell_owner(player: int, character = null) -> void:
 	_refresh_visual()
 
 
-func set_fractality_state(targeted: bool, marked: bool, player: int, character = null) -> void:
+func set_fractality_state(targeted: bool, marked: bool, player: int, character = null,
+		timer_filled := false) -> void:
 	_ensure_mark_view()
 	_fractality_mode = true
 	_fractality_targeted = targeted
 	_fractality_marked = marked
+	_timer_filled = timer_filled
 	disabled = false
 	text = ""
 	if marked:
@@ -101,6 +106,7 @@ func clear_fractality_state() -> void:
 	_fractality_mode = false
 	_fractality_targeted = false
 	_fractality_marked = false
+	_timer_filled = false
 	_refresh_visual()
 
 
@@ -171,8 +177,21 @@ func get_ability_target_kind_for_test() -> String:
 	return _ability_target_kind if _ability_targeted else ""
 
 
+func is_timer_filled_for_test() -> bool:
+	return _timer_filled
+
+
+## Левый (global_col 0) или правый (global_col 8) крайний столбец поля 9×9.
+func _is_edge_timer_column() -> bool:
+	var global_col := (board_idx % 3) * 3 + (cell_idx % 3)
+	return global_col == 0 or global_col == 8
+
+
 func try_select() -> bool:
 	if _fractality_mode:
+		# Крайние столбцы — визуальный таймер, не кликаются как цели Fractality.
+		if _is_edge_timer_column():
+			return false
 		cell_selected.emit(board_idx, cell_idx)
 		return true
 	if _ability_targeted:
@@ -245,6 +264,8 @@ func _owner_color() -> Color:
 
 
 func _normal_bg_color() -> Color:
+	if _timer_filled:
+		return Color("#ff7a3d")
 	if _ability_feedback_kind == "lightning":
 		return Color("#26320e")
 	if _ability_feedback_kind == "soul":
@@ -263,6 +284,8 @@ func _normal_bg_color() -> Color:
 
 
 func _normal_border_color() -> Color:
+	if _timer_filled:
+		return Color("#ffd9a0")
 	if _ability_feedback_kind == "lightning":
 		return Color("#fff16a")
 	if _ability_feedback_kind == "soul":

@@ -128,7 +128,7 @@ func set_fractality_selectable(selectable: bool) -> void:
 
 
 func set_fractality_mode(enabled: bool, targets: Array = [], clicked: Array = [],
-		player: int = EMPTY, character = null) -> void:
+		player: int = EMPTY, character = null, timer_cells: Array = []) -> void:
 	_ensure_layout()
 	_fractality_mode = enabled
 	_ability_target_kind = ""
@@ -141,7 +141,7 @@ func set_fractality_mode(enabled: bool, targets: Array = [], clicked: Array = []
 		var point := Vector2i(board_idx, cell_idx)
 		if enabled:
 			cells[cell_idx].set_fractality_state(targets.has(point), clicked.has(point),
-				player, character)
+				player, character, timer_cells.has(point))
 		else:
 			cells[cell_idx].clear_fractality_state()
 	_refresh_style()
