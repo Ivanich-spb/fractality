@@ -221,6 +221,25 @@ func test_lightning_feedback_covers_entire_global_row() -> void:
 			"Board %d в очищаемом ряду должна получить lightning feedback" % board_idx)
 
 
+func test_lightning_cell_feedback_survives_board_refresh() -> void:
+	# Bug: clear_horizontal_line вспыхивал на клетках, но следующий же _refresh_ui
+	# вызывал set_cell_owner(EMPTY) на очищенных клетках, который сбрасывал
+	# _ability_feedback_kind — молния гасла в том же кадре и была не видна.
+	var cell: Button = Cell.new()
+	_track_child(cell)
+	cell.setup(0, 0)
+
+	cell.play_ability_feedback("lightning")
+	assert_eq(cell.get_active_ability_feedback_kind_for_test(), "lightning",
+		"Lightning-вспышка активна сразу после каста")
+
+	# Имитация перерисовки доски после очистки ряда: клетка стала пустой.
+	cell.set_cell_owner(Cell.EMPTY)
+
+	assert_eq(cell.get_active_ability_feedback_kind_for_test(), "lightning",
+		"Lightning-вспышка переживает перерисовку очищенной клетки")
+
+
 func test_cell_mark_feedback_records_played_state() -> void:
 	var cell: Button = Cell.new()
 	_track_child(cell)
