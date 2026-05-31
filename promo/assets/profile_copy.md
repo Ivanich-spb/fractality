@@ -11,7 +11,7 @@ ivanich-spb
 Profile URL:
 
 ```text
-https://ivanich-spb.itch.io
+https://kukuruzo.itch.io
 ```
 
 Short bio:

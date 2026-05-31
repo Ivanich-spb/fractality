@@ -4,6 +4,8 @@
 
 Этот файл описывает локальный Web export для закрытой itch.io-страницы. Сборочные файлы не хранятся в git.
 
+Текущая страница игры: `https://kukuruzo.itch.io/fractality`.
+
 ## Export templates
 
 Текущая версия Godot:
@@ -66,4 +68,44 @@ Portrait viewport сейчас может показывать 16:9 canvas с le
 
 ```sh
 (cd export/web && zip -qr ../fractality-web-mvp.zip .)
+```
+
+## itch.io API update через butler
+
+Для повторяемых обновлений использовать официальный itch.io CLI `butler`, а не ручной ZIP-upload в браузере.
+
+Что нужно один раз:
+
+1. Установить `butler` и убедиться, что команда доступна в `PATH`.
+2. Создать API key в itch.io account settings: `https://itch.io/user/settings/api-keys`.
+3. Добавить ключ только в локальный `.env`, не в git:
+
+```sh
+BUTLER_API_KEY=itchio_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+ITCH_CHANNEL=kukuruzo/fractality:web
+ITCH_VERSION_MESSAGE=Fractality Web MVP update
+```
+
+Dry-run:
+
+```sh
+python3 tools/itch_upload/itch_upload.py --dry-run
+```
+
+Полный upload pipeline:
+
+```sh
+python3 tools/itch_upload/itch_upload.py
+```
+
+Скрипт запускает GUT, Web export, web smoke и затем выполняет:
+
+```sh
+butler push export/web kukuruzo/fractality:web --userversion "Fractality Web MVP update"
+```
+
+Если проверки уже были выполнены локально:
+
+```sh
+python3 tools/itch_upload/itch_upload.py --skip-tests --skip-export --skip-smoke
 ```

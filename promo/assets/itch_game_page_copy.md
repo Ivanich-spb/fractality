@@ -2,7 +2,8 @@
 
 ## Draft Settings
 
-- Creator profile: `https://ivanich-spb.itch.io`
+- Creator profile: `https://kukuruzo.itch.io`
+- Game page: `https://kukuruzo.itch.io/fractality`
 - Project title: `Fractality`
 - Visibility before release: `Draft` or `Restricted`
 - Kind: HTML

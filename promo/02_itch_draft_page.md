@@ -9,7 +9,7 @@
 1. В itch.io создать новый project.
 2. Visibility оставить `Draft`.
 3. Название: `Fractality`.
-4. Creator profile: `https://ivanich-spb.itch.io`.
+4. Creator profile: `https://kukuruzo.itch.io`.
 5. Short description:
 
 ```text

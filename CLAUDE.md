@@ -94,6 +94,25 @@ node tools/web_smoke/web_smoke.mjs
 - Для itch.io загружать ZIP с содержимым `export/web`, сначала только на Draft/Restricted page. Public включать отдельным решением после проверки первого впечатления.
 - Текущий UI рассчитан на 960×540 landscape; на мобильных проверять минимум landscape viewport, portrait может letterbox-иться.
 
+### itch.io API update
+
+- Для повторяемого обновления build использовать официальный `butler` CLI через локальный wrapper:
+
+```sh
+python3 tools/itch_upload/itch_upload.py
+```
+
+- Требования:
+  - `butler` установлен и доступен в `PATH`;
+  - itch.io API key лежит только в локальном `.env` как `BUTLER_API_KEY` или `ITCH_API_KEY`;
+  - deploy target по умолчанию `kukuruzo/fractality:web`.
+- Wrapper запускает GUT, Web export, web smoke и затем `butler push export/web ...`.
+- Для проверки команд без upload:
+
+```sh
+python3 tools/itch_upload/itch_upload.py --dry-run
+```
+
 ## Соглашения по именованию
 
 - Файлы и папки: `snake_case` (board_logic.gd, game_screen.tscn)

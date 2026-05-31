@@ -6,7 +6,7 @@
 
 ## itch.io account
 
-1. Аккаунт создан: `https://ivanich-spb.itch.io`.
+1. Аккаунт создан: `https://kukuruzo.itch.io`.
 2. Использовать этот URL как основной публичный профиль проекта.
 3. Заполнить creator profile:
    - avatar или простая иконка проекта;
@@ -49,6 +49,6 @@
 
 ## Success Criteria
 
-- itch.io account готов: `https://ivanich-spb.itch.io`.
+- itch.io account готов: `https://kukuruzo.itch.io`.
 - Reddit account не выглядит как пустой промо-бот.
 - Есть место, где собирать promo assets и тексты.

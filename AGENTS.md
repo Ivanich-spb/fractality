@@ -85,6 +85,19 @@ node tools/web_smoke/web_smoke.mjs
 (cd export/web && zip -qr ../fractality-web-mvp.zip .)
 ```
 
+- Для повторяемых обновлений itch.io через API используй официальный `butler` wrapper:
+
+```sh
+python3 tools/itch_upload/itch_upload.py
+```
+
+- Требования: `butler` в `PATH`, `BUTLER_API_KEY` или `ITCH_API_KEY` в локальном `.env`, канал по умолчанию `kukuruzo/fractality:web`.
+- API key, `.env` и любые deploy-секреты не коммитить. Для проверки без upload:
+
+```sh
+python3 tools/itch_upload/itch_upload.py --dry-run
+```
+
 - Проверяй desktop 960×540 и mobile landscape. Portrait сейчас допустимо letterbox-ится, потому что игра проектируется как 16:9 board-first UI.
 
 ## Творческое направление

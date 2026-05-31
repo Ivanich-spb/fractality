@@ -6,7 +6,7 @@
 
 ## Публичный профиль
 
-- itch.io: `https://ivanich-spb.itch.io`
+- itch.io: `https://kukuruzo.itch.io`
 - Game page: создать как Draft/Restricted, не публиковать в Public до готового Web build.
 
 ## Позиционирование

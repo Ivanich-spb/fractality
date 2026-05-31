@@ -2,7 +2,7 @@
 
 ## Now
 
-- [x] itch.io creator profile exists: `https://ivanich-spb.itch.io`
+- [x] itch.io creator profile exists: `https://kukuruzo.itch.io`
 - [x] Local promo kit exists: `promo/assets`
 - [x] Temporary avatar sources exist in `promo/assets/avatars`
 - [x] Temporary avatar PNG exports exist in `promo/assets/avatars`
