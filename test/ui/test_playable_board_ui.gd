@@ -165,6 +165,27 @@ func test_board_spear_feedback_clears_after_duration() -> void:
 		"После таймаута spear-feedback очищен")
 
 
+func test_board_spear_target_overlay_is_held_until_cleared() -> void:
+	var board: Control = Board.new()
+	_track_child(board)
+	board.setup(4)
+
+	board.set_spear_target(true)
+	assert_true(board.has_feedback_overlay_for_test(),
+		"Held spear-цепь показывает overlay")
+	assert_eq(board.get_feedback_overlay_sprite_path_for_test(),
+		"res://assets/sprites/effects/scorpion_spear_target_board.png")
+
+	# Перерисовка доски (clear_access_feedback на каждом ходе) не гасит held-цепь.
+	board.clear_access_feedback()
+	assert_true(board.has_feedback_overlay_for_test(),
+		"Held spear-цепь переживает clear_access_feedback")
+
+	board.set_spear_target(false)
+	assert_false(board.has_feedback_overlay_for_test(),
+		"Снятие spear target убирает цепь")
+
+
 func test_lightning_feedback_does_not_show_board_overlay_sprite() -> void:
 	# Bug: спрайт-лента raiden_lightning_line_v1.png рисует молнию в центре
 	# 128×128 кадра. Стретчится PRESET_FULL_RECT под доску → молния всегда
@@ -219,6 +240,25 @@ func test_lightning_feedback_covers_entire_global_row() -> void:
 		var board = screen.meta_board.get_board(board_idx)
 		assert_eq(board.get_last_feedback_kind(), "lightning",
 			"Board %d в очищаемом ряду должна получить lightning feedback" % board_idx)
+
+
+func test_lightning_cell_feedback_survives_board_refresh() -> void:
+	# Bug: clear_horizontal_line вспыхивал на клетках, но следующий же _refresh_ui
+	# вызывал set_cell_owner(EMPTY) на очищенных клетках, который сбрасывал
+	# _ability_feedback_kind — молния гасла в том же кадре и была не видна.
+	var cell: Button = Cell.new()
+	_track_child(cell)
+	cell.setup(0, 0)
+
+	cell.play_ability_feedback("lightning")
+	assert_eq(cell.get_active_ability_feedback_kind_for_test(), "lightning",
+		"Lightning-вспышка активна сразу после каста")
+
+	# Имитация перерисовки доски после очистки ряда: клетка стала пустой.
+	cell.set_cell_owner(Cell.EMPTY)
+
+	assert_eq(cell.get_active_ability_feedback_kind_for_test(), "lightning",
+		"Lightning-вспышка переживает перерисовку очищенной клетки")
 
 
 func test_cell_mark_feedback_records_played_state() -> void:
@@ -910,8 +950,15 @@ func test_game_screen_ability_mode_targets_board_without_making_move() -> void:
 		"Spear target overlay не должен быть короткой вспышкой")
 
 	assert_true(screen.handle_cell_selected(0, 0), "После выбора Spear игрок делает обычный ход")
+	await wait_process_frames(1)
+	assert_true(screen.meta_board.get_board(4).has_feedback_overlay_for_test(),
+		"Цепь держится после хода кастера — соперник ещё не сходил на перенаправленную доску")
+
+	# Redirect форсит соперника на board 4; именно его ход завершает действие цепи.
+	assert_true(screen.handle_cell_selected(4, 0), "Соперник ходит на перенаправленную доску")
+	await wait_process_frames(1)
 	assert_false(screen.meta_board.get_board(4).has_feedback_overlay_for_test(),
-		"Spear target overlay очищается после обычного хода")
+		"После хода соперника цепь снимается — действие суперсилы завершено")
 
 
 func test_game_screen_lightning_ability_clears_selected_global_row() -> void:
@@ -2016,3 +2063,16 @@ func test_metaboard_marks_filled_timer_cells_in_fractality_mode() -> void:
 		"Левая нижняя таймерная клетка заполнена")
 	assert_true(right_cell.is_timer_filled_for_test(),
 		"Правая нижняя таймерная клетка заполнена")
+
+
+func test_player_panel_flips_o_side_sprite_toward_center() -> void:
+	var panel: PanelContainer = PlayerPanel.new()
+	_track_child(panel)
+
+	panel.set_character(SubZeroCharacter, "O")
+	assert_true(panel.get_sprite_flip_for_test(),
+		"Правый игрок (O) зеркалится — смотрит к центру/доске")
+
+	panel.set_character(ScorpionCharacter, "X")
+	assert_false(panel.get_sprite_flip_for_test(),
+		"Левый игрок (X) не зеркалится")

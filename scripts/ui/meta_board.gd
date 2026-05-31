@@ -29,12 +29,13 @@ func reset_meta_board() -> void:
 
 func refresh_from_game_state(game_state: Node, ability_targeting: bool = false,
 		fractality_targets: Array = [], onboarding_boards: Array = [],
-		ghost_targeting: bool = false) -> void:
+		ghost_targeting: bool = false, spear_target_board: int = -1) -> void:
 	_ensure_boards()
 	var logic = game_state.board
 	for board_idx: int in 9:
 		var board: PanelContainer = boards[board_idx]
 		board.set_fractality_mode(false)
+		board.set_spear_target(board_idx == spear_target_board)
 		for cell_idx: int in 9:
 			var owner: int = logic.small_boards[board_idx][cell_idx]
 			board.set_cell_owner(cell_idx, owner, game_state.get_character_for_player(owner))

@@ -60,6 +60,10 @@ var _match_run_id: int = 0
 var _finisher_match_run_id: int = -1
 var _last_freeze_user_player: int = BoardLogic.EMPTY
 var _last_freeze_board_idx: int = -1
+## Spear-цепь: доска, перенаправленная redirect'ом, и кастер. Цепь висит до
+## хода соперника (= конца действия суперсилы).
+var _spear_chain_board: int = -1
+var _spear_caster: int = BoardLogic.EMPTY
 var _result_fractality_success: bool = false
 
 var _ai_player = AIPlayerScript.new()
@@ -115,6 +119,8 @@ func start_new_game(game_mode: int = -1) -> void:
 	_result_fractality_success = false
 	_last_freeze_user_player = BoardLogic.EMPTY
 	_last_freeze_board_idx = -1
+	_spear_chain_board = -1
+	_spear_caster = BoardLogic.EMPTY
 	_audio.stop_draw_loop(self)
 	_audio.duck_music(self, false)
 	if eye_blink != null:
@@ -575,6 +581,10 @@ func _on_move_made(board_idx: int, cell_idx: int, _player: int) -> void:
 	onboarding.on_ability_targeting_finished()
 	if _ui_state == UI_STATE_ABILITY_TARGETING:
 		_ui_state = UI_STATE_NORMAL
+	# Spear-цепь завершается, когда соперник (не кастер) делает ход.
+	if _spear_chain_board != -1 and _player != _spear_caster:
+		_spear_chain_board = -1
+		_spear_caster = BoardLogic.EMPTY
 	onboarding.on_move_made(game_state)
 	_refresh_ui()
 	_audio.play_character(self, game_state.get_character_for_player(_player), "mark_place")
@@ -665,6 +675,10 @@ func _on_turn_changed(_player: int) -> void:
 
 func _on_ability_used(_player: int, ability_id: String, target_board_idx: int) -> void:
 	GameScreenFeedbackScript.on_ability_used(self, _player, ability_id, target_board_idx)
+	# Spear ставит held-цепь на выбранную доску до хода соперника туда.
+	if ability_id == "redirect_target_board":
+		_spear_chain_board = target_board_idx
+		_spear_caster = _player
 
 
 func _on_ability_resolved(_player: int, ability_id: String, target_board_idx: int,

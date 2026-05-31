@@ -31,6 +31,8 @@ var _feedback_kind: String = ""
 var _last_feedback_kind: String = ""
 var _fractality_selectable: bool = false
 var _fractality_mode: bool = false
+## Held spear-цепь: висит, пока доска остаётся целью redirect соперника.
+var _spear_target_held: bool = false
 var _ability_target_kind: String = ""
 var _ability_target_cells: Array[int] = []
 var _grid: GridContainer
@@ -61,6 +63,7 @@ func reset_board() -> void:
 	_feedback_kind = ""
 	_last_feedback_kind = ""
 	_fractality_mode = false
+	_spear_target_held = false
 	_ability_target_kind = ""
 	_ability_target_cells.clear()
 	_ensure_layout()
@@ -393,10 +396,21 @@ func _gui_input(event: InputEvent) -> void:
 			accept_event()
 
 
+## Held spear-цель: цепь держится на доске, пока активно действие redirect
+## (от каста до хода соперника). Не одноразовая вспышка, поэтому управляется
+## отдельным флагом и переживает clear_access_feedback.
+func set_spear_target(active: bool) -> void:
+	if _spear_target_held == active:
+		return
+	_spear_target_held = active
+	_ensure_layout()
+	_refresh_style()
+
+
 func _clear_access_feedback() -> void:
 	_feedback_kind = ""
-	if _feedback_overlay != null:
-		_feedback_overlay.visible = false
+	# visible не трогаем напрямую: _sync_feedback_overlay сам решит, показывать ли
+	# overlay (held spear-цепь должна остаться, soul/spear-вспышка — погаснуть).
 	_refresh_style()
 
 
@@ -438,11 +452,19 @@ func _sync_feedback_overlay() -> void:
 	# вводит в заблуждение. Row-индикацию обеспечивает cell-level feedback
 	# (yellow border + pulse на 9 клетках реального глобального ряда) +
 	# yellow border вокруг 3 малых досок meta-row.
-	if ["spear", "soul"].has(_feedback_kind) and not _fractality_mode:
+	# Held spear-цепь (_spear_target_held) показывает spear-strip, пока действует
+	# redirect; одноразовые spear/soul-вспышки — пока держится _feedback_kind.
+	var kind := ""
+	if not _fractality_mode:
+		if ["spear", "soul"].has(_feedback_kind):
+			kind = _feedback_kind
+		elif _spear_target_held:
+			kind = "spear"
+	if kind != "":
 		var was_hidden: bool = not _feedback_overlay.visible
 		var strip_path := SPEAR_FEEDBACK_OVERLAY_STRIP
 		var fps := SPEAR_FEEDBACK_FPS
-		if _feedback_kind == "soul":
+		if kind == "soul":
 			strip_path = SOUL_FEEDBACK_OVERLAY_STRIP
 			fps = SOUL_FEEDBACK_FPS
 		if _feedback_overlay.strip_path != strip_path:
