@@ -12,7 +12,8 @@ static func refresh(screen) -> void:
 			screen.fractality_flow.filled_timer_cells())
 	else:
 		screen.meta_board.refresh_from_game_state(screen.game_state, screen.ability_targeting, [],
-			screen.onboarding.highlight_boards, screen.onboarding.ghost_targeting)
+			screen.onboarding.highlight_boards, screen.onboarding.ghost_targeting,
+			screen._spear_chain_board)
 
 	refresh_player_panels(screen)
 	if screen.result_overlay != null:
