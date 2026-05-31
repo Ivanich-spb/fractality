@@ -67,7 +67,8 @@ func set_cell_owner(player: int, character = null) -> void:
 	_timer_filled = false
 	_ability_target_kind = ""
 	_ability_targeted = false
-	_ability_feedback_kind = ""
+	# _ability_feedback_kind НЕ сбрасываем: lightning/soul-вспышка должна пережить
+	# перерисовку доски после очистки клетки (иначе молния гаснет в том же кадре).
 	cell_owner = player
 	disabled = player != EMPTY
 	match player:
@@ -147,6 +148,10 @@ func play_ability_feedback(kind: String) -> void:
 	tween.parallel().tween_property(self, "modulate", Color("#ffffff"), 0.08)
 	tween.tween_property(self, "scale", Vector2.ONE, 0.14)
 	tween.parallel().tween_property(self, "modulate", Color.WHITE, 0.14)
+	# Молния держит жёлтую подсветку всего ряда заметно дольше, чем мгновенный pop.
+	var hold := 0.75 if kind == "lightning" else 0.0
+	if hold > 0.0:
+		tween.tween_interval(hold)
 	tween.tween_callback(_clear_ability_feedback)
 
 
@@ -156,6 +161,10 @@ func was_mark_feedback_played() -> bool:
 
 func get_last_ability_feedback_kind_for_test() -> String:
 	return _last_ability_feedback_kind
+
+
+func get_active_ability_feedback_kind_for_test() -> String:
+	return _ability_feedback_kind
 
 
 func get_mark_style_for_test() -> String:
