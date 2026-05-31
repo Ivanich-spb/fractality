@@ -1810,6 +1810,29 @@ func test_tournament_hud_menu_quits_tournament_back_to_menu() -> void:
 		"Menu в HUD/overlay завершает турнир")
 
 
+func test_destiny_back_button_returns_to_main_menu() -> void:
+	var menu: Control = MainMenu.new()
+	_track_child(menu)
+	await wait_process_frames(1)
+
+	menu.request_open_tournament_for_test()
+	await wait_process_frames(1)
+	assert_true(menu.is_destiny_screen_open_for_test(),
+		"Tournament открывает DestinySelectScreen")
+	assert_false(menu.is_menu_visible_for_test(),
+		"Меню скрыто пока открыт экран выбора бойца")
+
+	menu.get_destiny_screen_for_test().press_back_for_test()
+	await wait_process_frames(2)
+
+	assert_false(menu.is_destiny_screen_open_for_test(),
+		"Кнопка Back закрывает DestinySelectScreen")
+	assert_true(menu.is_menu_visible_for_test(),
+		"После Back главное меню снова видно")
+	assert_false(menu.is_tournament_active_for_test(),
+		"Back не запускает турнир")
+
+
 func test_tournament_overlay_configured_on_game_won() -> void:
 	var menu: Control = MainMenu.new()
 	_track_child(menu)

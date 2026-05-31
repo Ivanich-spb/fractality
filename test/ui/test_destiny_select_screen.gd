@@ -88,3 +88,21 @@ func test_destiny_screen_lists_all_four_fighters() -> void:
 	assert_true(names.has("Sub-Furro"), "Sub-Furro в списке")
 	assert_true(names.has("Shawmancer"), "Shawmancer в списке")
 	screen.free()
+
+
+func test_destiny_screen_back_button_emits_closed() -> void:
+	var screen = DestinySelectScreenScript.new()
+	screen.x_characters = [ScorpionCharacter, RaidenCharacter]
+	screen.o_characters = [SubZeroCharacter, ShangTsungCharacter]
+	add_child(screen)
+	await wait_process_frames(1)
+	watch_signals(screen)
+
+	assert_eq(screen.get_back_button_text_for_test(), "Back to menu",
+		"Кнопка возврата подписана из DESTINY_BACK")
+
+	screen.press_back_for_test()
+
+	assert_signal_emitted(screen, "closed",
+		"Кнопка Back эмитит closed для возврата в меню")
+	screen.free()
