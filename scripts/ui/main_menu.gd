@@ -144,6 +144,21 @@ func get_quest_tooltip_for_test() -> String:
 	return "" if _quest_tooltip_host == null else _quest_tooltip_host.tooltip_text
 
 
+func get_tournament_menu_index_for_test() -> int:
+	_ensure_layout()
+	return _tournament_button.get_parent().get_index()
+
+
+func get_quest_menu_index_for_test() -> int:
+	_ensure_layout()
+	return _quest_tooltip_host.get_parent().get_index()
+
+
+func get_difficulty_menu_index_for_test() -> int:
+	_ensure_layout()
+	return _difficulty_select.get_parent().get_index()
+
+
 func select_language(locale: String) -> bool:
 	if not _set_locale(locale):
 		return false
@@ -231,6 +246,30 @@ func _ensure_layout() -> void:
 	_pve_button.pressed.connect(_on_pve_pressed)
 	mode_row.add_child(_pve_button)
 
+	# Tournament и Quest — это «что играть», поэтому стоят рядом с выбором mode;
+	# AI difficulty и прочие настройки идут ниже.
+	var tournament_center := CenterContainer.new()
+	_menu_layer.add_child(tournament_center)
+	_tournament_button = _make_button()
+	_tournament_button.custom_minimum_size = Vector2(180, 32)
+	_tournament_button.pressed.connect(_on_tournament_pressed)
+	tournament_center.add_child(_tournament_button)
+
+	# Quest — заглушка: disabled-кнопка не показывает тултип, поэтому ловим
+	# наведение host-контролом, а сквозь кнопку (mouse ignore) мышь проходит к нему.
+	var quest_center := CenterContainer.new()
+	_menu_layer.add_child(quest_center)
+	_quest_tooltip_host = Control.new()
+	_quest_tooltip_host.custom_minimum_size = Vector2(180, 32)
+	_quest_tooltip_host.mouse_filter = Control.MOUSE_FILTER_STOP
+	quest_center.add_child(_quest_tooltip_host)
+	_quest_button = _make_button()
+	_quest_button.custom_minimum_size = Vector2(180, 32)
+	_quest_button.disabled = true
+	_quest_button.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_quest_button.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_quest_tooltip_host.add_child(_quest_button)
+
 	_difficulty_label = Label.new()
 	_difficulty_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_difficulty_label.add_theme_font_size_override("font_size", 12)
@@ -281,28 +320,6 @@ func _ensure_layout() -> void:
 	_stats_button.custom_minimum_size = Vector2(180, 32)
 	_stats_button.pressed.connect(_on_stats_pressed)
 	stats_center.add_child(_stats_button)
-
-	var tournament_center := CenterContainer.new()
-	_menu_layer.add_child(tournament_center)
-	_tournament_button = _make_button()
-	_tournament_button.custom_minimum_size = Vector2(180, 32)
-	_tournament_button.pressed.connect(_on_tournament_pressed)
-	tournament_center.add_child(_tournament_button)
-
-	# Quest — заглушка: disabled-кнопка не показывает тултип, поэтому ловим
-	# наведение host-контролом, а сквозь кнопку (mouse ignore) мышь проходит к нему.
-	var quest_center := CenterContainer.new()
-	_menu_layer.add_child(quest_center)
-	_quest_tooltip_host = Control.new()
-	_quest_tooltip_host.custom_minimum_size = Vector2(180, 32)
-	_quest_tooltip_host.mouse_filter = Control.MOUSE_FILTER_STOP
-	quest_center.add_child(_quest_tooltip_host)
-	_quest_button = _make_button()
-	_quest_button.custom_minimum_size = Vector2(180, 32)
-	_quest_button.disabled = true
-	_quest_button.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_quest_button.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_quest_tooltip_host.add_child(_quest_button)
 
 	_start_button = _make_button()
 	_start_button.custom_minimum_size = Vector2(180, 36)
