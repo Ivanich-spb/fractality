@@ -2096,3 +2096,16 @@ func test_player_panel_normalizes_sprite_scale_across_states() -> void:
 	assert_gt(h_thin, 0.0, "Высота кота вычислена")
 	assert_almost_eq(h_thin, h_full, 8.0,
 		"Спрайты с разным масштабом кота нормализованы к единой видимой высоте")
+
+
+func test_main_menu_has_disabled_quest_button_with_tooltip() -> void:
+	var menu: Control = MainMenu.new()
+	_track_child(menu)
+	await wait_process_frames(1)
+
+	assert_eq(menu.get_quest_button_text_for_test(), "Quest",
+		"Кнопка Quest подписана из QUEST_OPEN_BUTTON")
+	assert_false(menu.is_quest_button_enabled_for_test(),
+		"Кнопка Quest неактивна — заглушка будущего режима")
+	assert_eq(menu.get_quest_tooltip_for_test(), "Rescue Princess Catana",
+		"При наведении показывается название квеста")
