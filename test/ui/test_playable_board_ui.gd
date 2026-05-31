@@ -2109,3 +2109,32 @@ func test_main_menu_has_disabled_quest_button_with_tooltip() -> void:
 		"Кнопка Quest неактивна — заглушка будущего режима")
 	assert_eq(menu.get_quest_tooltip_for_test(), "Rescue Princess Catana",
 		"При наведении показывается название квеста")
+
+
+func test_lightning_strike_spans_row_horizontally() -> void:
+	var LightningStrikeScript = load("res://scripts/ui/lightning_strike.gd")
+	var bolt: Control = LightningStrikeScript.new()
+	_track_child(bolt)
+
+	bolt.strike(Vector2(10, 50), Vector2(210, 50))
+
+	var pts: PackedVector2Array = bolt.get_points_for_test()
+	assert_gt(pts.size(), 2, "Молния состоит из множества изломов")
+	assert_almost_eq(pts[0].x, 10.0, 1.0, "Начинается у левого края ряда")
+	assert_almost_eq(pts[pts.size() - 1].x, 210.0, 1.0, "Заканчивается у правого края ряда")
+	for p: Vector2 in pts:
+		assert_true(p.x >= 9.0 and p.x <= 211.0, "Точки в пределах ряда по X")
+		assert_lt(absf(p.y - 50.0), 12.0, "Вертикальное отклонение ограничено амплитудой")
+	assert_true(bolt.is_playing_for_test(), "После strike молния активна")
+	bolt.finish_for_test()
+
+
+func test_metaboard_plays_lightning_on_row_clear() -> void:
+	var meta = MetaBoard.new()
+	_track_child(meta)
+	await wait_process_frames(1)
+
+	meta.play_lightning_row(0)
+
+	assert_true(meta.has_active_lightning_for_test(),
+		"Очистка глобального ряда запускает процедурную молнию-разряд")
