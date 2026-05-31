@@ -7,6 +7,11 @@ signal ability_requested()
 
 const SpriteStripPlayerScript := preload("res://scripts/ui/sprite_strip_player.gd")
 const PLAYER_STRIP_FPS := 2.0
+## Нормализация портрета: видимый кот приводится к единой высоте/baseline,
+## чтобы спрайты с разным масштабом внутри кадра не «прыгали» по размеру.
+const PORTRAIT_AREA := 148.0
+const TARGET_CAT_HEIGHT := 130.0
+const PORTRAIT_BASELINE_PAD := 6.0
 var _symbol_label: Label
 var _portrait_texture: TextureRect
 var _portrait_strip
@@ -292,6 +297,8 @@ func _ensure_layout() -> void:
 
 	var portrait_stack := Control.new()
 	portrait_stack.custom_minimum_size = Vector2(148, 148)
+	# Нормализованный спрайт может выходить за рамку портрета — обрезаем лишнее.
+	portrait_stack.clip_contents = true
 	portrait_margin.add_child(portrait_stack)
 
 	_portrait_texture = TextureRect.new()
@@ -530,10 +537,38 @@ func _refresh_sprite_state() -> void:
 		if _portrait_strip.load_strip(path, Vector2i(96, 96), 4, PLAYER_STRIP_FPS, true):
 			_portrait_texture.visible = false
 			_portrait_label.visible = false
+			_normalize_portrait_strip()
 			return
 
 	_portrait_strip.clear_strip()
 	_set_portrait_texture(str(_last_character.sprite_refs.get("portrait", "")))
+
+
+## Подгоняет геометрию strip так, чтобы видимый кот имел единую высоту и стоял
+## на одном baseline — независимо от того, как крупно он нарисован в кадре.
+## По X центрируем по центру кадра (симметрично), чтобы flip_h не сдвигал кота.
+func _normalize_portrait_strip() -> void:
+	var content: Rect2i = _portrait_strip.get_first_frame_content_rect()
+	var frame_h := float(_portrait_strip.frame_size.y)
+	if frame_h <= 0.0 or content.size.y <= 0:
+		_portrait_strip.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		return
+	var scale_px := TARGET_CAT_HEIGHT * frame_h / float(content.size.y)
+	var bottom_in_frame := float(content.position.y + content.size.y)
+	_portrait_strip.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_portrait_strip.size = Vector2(scale_px, scale_px)
+	_portrait_strip.position = Vector2(
+		(PORTRAIT_AREA - scale_px) / 2.0,
+		(PORTRAIT_AREA - PORTRAIT_BASELINE_PAD) - (bottom_in_frame / frame_h) * scale_px)
+
+
+func get_visible_cat_height_for_test() -> float:
+	_ensure_layout()
+	var content: Rect2i = _portrait_strip.get_first_frame_content_rect()
+	var frame_h := float(_portrait_strip.frame_size.y)
+	if frame_h <= 0.0:
+		return 0.0
+	return (float(content.size.y) / frame_h) * _portrait_strip.size.y
 
 
 func _sprite_state_key() -> String:
