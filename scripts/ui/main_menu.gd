@@ -39,6 +39,9 @@ var _music_button: Button
 var _stats_button: Button
 var _stats_panel: PanelContainer
 var _tournament_button: Button
+## Заглушка будущего режима Quest: неактивная кнопка с тултипом-названием.
+var _quest_button: Button
+var _quest_tooltip_host: Control
 var _destiny_screen: Control
 var _tournament_controller: Control
 var _tournament_game_screen: Control
@@ -124,6 +127,21 @@ func request_music_toggle_for_test() -> void:
 func get_music_button_text_for_test() -> String:
 	_ensure_layout()
 	return "" if _music_button == null else _music_button.text
+
+
+func get_quest_button_text_for_test() -> String:
+	_ensure_layout()
+	return "" if _quest_button == null else _quest_button.text
+
+
+func is_quest_button_enabled_for_test() -> bool:
+	_ensure_layout()
+	return _quest_button != null and not _quest_button.disabled
+
+
+func get_quest_tooltip_for_test() -> String:
+	_ensure_layout()
+	return "" if _quest_tooltip_host == null else _quest_tooltip_host.tooltip_text
 
 
 func select_language(locale: String) -> bool:
@@ -271,6 +289,21 @@ func _ensure_layout() -> void:
 	_tournament_button.pressed.connect(_on_tournament_pressed)
 	tournament_center.add_child(_tournament_button)
 
+	# Quest — заглушка: disabled-кнопка не показывает тултип, поэтому ловим
+	# наведение host-контролом, а сквозь кнопку (mouse ignore) мышь проходит к нему.
+	var quest_center := CenterContainer.new()
+	_menu_layer.add_child(quest_center)
+	_quest_tooltip_host = Control.new()
+	_quest_tooltip_host.custom_minimum_size = Vector2(180, 32)
+	_quest_tooltip_host.mouse_filter = Control.MOUSE_FILTER_STOP
+	quest_center.add_child(_quest_tooltip_host)
+	_quest_button = _make_button()
+	_quest_button.custom_minimum_size = Vector2(180, 32)
+	_quest_button.disabled = true
+	_quest_button.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_quest_button.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_quest_tooltip_host.add_child(_quest_button)
+
 	_start_button = _make_button()
 	_start_button.custom_minimum_size = Vector2(180, 36)
 	_start_button.pressed.connect(_on_start_pressed)
@@ -344,6 +377,10 @@ func _refresh_texts() -> void:
 		_stats_button.text = tr("STATS_OPEN_BUTTON")
 	if _tournament_button != null:
 		_tournament_button.text = tr("TOURNAMENT_OPEN_BUTTON")
+	if _quest_button != null:
+		_quest_button.text = tr("QUEST_OPEN_BUTTON")
+	if _quest_tooltip_host != null:
+		_quest_tooltip_host.tooltip_text = tr("QUEST_TOOLTIP")
 	_update_music_button()
 	_refresh_mode_buttons()
 	if _left_preview != null:
