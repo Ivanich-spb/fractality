@@ -2016,3 +2016,16 @@ func test_metaboard_marks_filled_timer_cells_in_fractality_mode() -> void:
 		"Левая нижняя таймерная клетка заполнена")
 	assert_true(right_cell.is_timer_filled_for_test(),
 		"Правая нижняя таймерная клетка заполнена")
+
+
+func test_player_panel_flips_o_side_sprite_toward_center() -> void:
+	var panel: PanelContainer = PlayerPanel.new()
+	_track_child(panel)
+
+	panel.set_character(SubZeroCharacter, "O")
+	assert_true(panel.get_sprite_flip_for_test(),
+		"Правый игрок (O) зеркалится — смотрит к центру/доске")
+
+	panel.set_character(ScorpionCharacter, "X")
+	assert_false(panel.get_sprite_flip_for_test(),
+		"Левый игрок (X) не зеркалится")
