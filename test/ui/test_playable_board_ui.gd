@@ -2076,3 +2076,23 @@ func test_player_panel_flips_o_side_sprite_toward_center() -> void:
 	panel.set_character(ScorpionCharacter, "X")
 	assert_false(panel.get_sprite_flip_for_test(),
 		"Левый игрок (X) не зеркалится")
+
+
+func test_player_panel_normalizes_sprite_scale_across_states() -> void:
+	# Bug: scorpion/idle нарисован мельче (кот ~60px против ~84px в остальных
+	# спрайтах), поэтому в простое Скорпион «ужимался». Панель нормализует
+	# видимый масштаб по bbox кота, чтобы размер не прыгал между состояниями.
+	var thin: PanelContainer = PlayerPanel.new()
+	_track_child(thin)
+	thin.set_character(ScorpionCharacter, "X")
+
+	var full: PanelContainer = PlayerPanel.new()
+	_track_child(full)
+	full.set_character(SubZeroCharacter, "O")
+	await wait_process_frames(1)
+
+	var h_thin: float = thin.get_visible_cat_height_for_test()
+	var h_full: float = full.get_visible_cat_height_for_test()
+	assert_gt(h_thin, 0.0, "Высота кота вычислена")
+	assert_almost_eq(h_thin, h_full, 8.0,
+		"Спрайты с разным масштабом кота нормализованы к единой видимой высоте")
