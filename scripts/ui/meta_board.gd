@@ -10,6 +10,7 @@ const PLAYER1 := 1
 const PLAYER2 := 2
 const FREE_CHOICE := -1
 const BoardScene := preload("res://scenes/game/board.tscn")
+const LightningStrikeScript := preload("res://scripts/ui/lightning_strike.gd")
 
 var boards: Array[PanelContainer] = []
 
@@ -70,6 +71,34 @@ func clear_fractality_challenge() -> void:
 	_ensure_boards()
 	for board: PanelContainer in boards:
 		board.set_fractality_mode(false)
+
+
+## Процедурный разряд-молния по глобальному ряду (0..8): рисуется поверх
+## трёх малых досок этого ряда. Геометрия — координаты ряда внутри meta-board.
+func play_lightning_row(global_row: int) -> void:
+	_ensure_boards()
+	if global_row < 0 or global_row > 8:
+		return
+	var meta_row := int(global_row / 3)
+	var local_row := global_row % 3
+	var left: Control = boards[meta_row * 3]
+	var right: Control = boards[meta_row * 3 + 2]
+	var x0 := left.position.x
+	var x1 := right.position.x + right.size.x
+	var y := left.position.y + left.size.y * (float(local_row) + 0.5) / 3.0
+	var bolt := LightningStrikeScript.new()
+	# top_level: не попадать в grid-flow, рисуем в координатах meta-board.
+	bolt.set_as_top_level(true)
+	add_child(bolt)
+	bolt.global_position = global_position
+	bolt.strike(Vector2(x0, y), Vector2(x1, y))
+
+
+func has_active_lightning_for_test() -> bool:
+	for child: Node in get_children():
+		if child.has_method("is_playing_for_test") and child.is_playing_for_test():
+			return true
+	return false
 
 
 func update_cell(board_idx: int, cell_idx: int, player: int) -> void:

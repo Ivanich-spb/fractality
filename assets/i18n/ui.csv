@@ -110,6 +110,8 @@ DESTINY_SIDE_O,Side O,Сторона O
 DESTINY_HINT,Pick your fighter,Выбери бойца
 DESTINY_BACK,Back to menu,Назад в меню
 TOURNAMENT_OPEN_BUTTON,Tournament,Турнир
+QUEST_OPEN_BUTTON,Quest,Квест
+QUEST_TOOLTIP,Rescue Princess Catana,Спасение принцессы Катаны
 TOURNAMENT_NEXT_OPPONENT,Next opponent: {name},Следующий: {name}
 TOURNAMENT_VICTORY,Tournament complete!,Турнир пройден!
 TOURNAMENT_DEFEAT,Defeated by {name},Поражение от {name}
