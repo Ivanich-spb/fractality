@@ -2138,3 +2138,16 @@ func test_metaboard_plays_lightning_on_row_clear() -> void:
 
 	assert_true(meta.has_active_lightning_for_test(),
 		"Очистка глобального ряда запускает процедурную молнию-разряд")
+
+
+func test_main_menu_places_modes_above_settings() -> void:
+	var menu: Control = MainMenu.new()
+	_track_child(menu)
+	await wait_process_frames(1)
+
+	# Tournament и Quest — это «что играть», стоят рядом с выбором mode (выше),
+	# а AI difficulty и прочие настройки — ниже.
+	assert_lt(menu.get_tournament_menu_index_for_test(), menu.get_difficulty_menu_index_for_test(),
+		"Tournament стоит выше выбора сложности")
+	assert_lt(menu.get_quest_menu_index_for_test(), menu.get_difficulty_menu_index_for_test(),
+		"Quest стоит выше выбора сложности")
