@@ -62,6 +62,9 @@ static func on_ability_resolved(screen, _player: int, ability_id: String,
 				return
 			_play_cell_feedback(screen, row_cells, "lightning")
 			_play_board_feedback(screen, row_cells, "lightning")
+			# Процедурный разряд поверх всего глобального ряда.
+			var global_row: int = int(target_board_idx / 3) * 3 + int(target_cell_idx / 3)
+			screen.meta_board.play_lightning_row(global_row)
 		"erase_symbol":
 			if affected_cells.is_empty():
 				return
