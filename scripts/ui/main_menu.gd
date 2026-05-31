@@ -576,12 +576,20 @@ func _open_destiny_screen() -> void:
 	_destiny_screen.x_characters = X_CHARACTERS
 	_destiny_screen.o_characters = O_CHARACTERS
 	_destiny_screen.fighter_selected.connect(_on_destiny_fighter_selected)
+	_destiny_screen.closed.connect(_on_destiny_closed)
 	add_child(_destiny_screen)
 
 
 func _on_destiny_fighter_selected(character, side: String) -> void:
 	_close_destiny_screen()
 	_start_tournament(character, side)
+
+
+## Возврат из выбора бойца в главное меню без старта турнира.
+func _on_destiny_closed() -> void:
+	_close_destiny_screen()
+	if _menu_root != null:
+		_menu_root.visible = true
 
 
 func _close_destiny_screen() -> void:
@@ -725,6 +733,14 @@ func _dispose_tournament_controller() -> void:
 
 func is_destiny_screen_open_for_test() -> bool:
 	return _destiny_screen != null and is_instance_valid(_destiny_screen)
+
+
+func get_destiny_screen_for_test() -> Control:
+	return _destiny_screen
+
+
+func is_menu_visible_for_test() -> bool:
+	return _menu_root != null and _menu_root.visible
 
 
 func is_tournament_active_for_test() -> bool:

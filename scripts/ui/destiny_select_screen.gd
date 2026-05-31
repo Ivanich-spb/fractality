@@ -16,6 +16,7 @@ var o_characters: Array = []
 var _title_label: Label
 var _x_side_label: Label
 var _o_side_label: Label
+var _back_button: Button
 var _fighter_buttons: Array[Button] = []
 
 
@@ -32,6 +33,8 @@ func _refresh_texts() -> void:
 		_x_side_label.text = tr("DESTINY_SIDE_X")
 	if _o_side_label != null:
 		_o_side_label.text = tr("DESTINY_SIDE_O")
+	if _back_button != null:
+		_back_button.text = tr("DESTINY_BACK")
 
 
 func get_title_for_test() -> String:
@@ -49,6 +52,16 @@ func get_displayed_names_for_test() -> Array:
 
 func select_fighter_for_test(character, side: String) -> void:
 	fighter_selected.emit(character, side)
+
+
+func get_back_button_text_for_test() -> String:
+	_ensure_layout()
+	return _back_button.text
+
+
+func press_back_for_test() -> void:
+	_ensure_layout()
+	_back_button.pressed.emit()
 
 
 func _announce_destiny() -> void:
@@ -106,6 +119,18 @@ func _ensure_layout() -> void:
 	stack.add_child(o_row)
 	for character in o_characters:
 		o_row.add_child(_make_fighter_button(character, TournamentRunScript.SIDE_O))
+
+	# Кнопка возврата в главное меню: турнирный выбор бойца не должен быть тупиком.
+	var back_row := HBoxContainer.new()
+	back_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	stack.add_child(back_row)
+	_back_button = Button.new()
+	_back_button.focus_mode = Control.FOCUS_NONE
+	_back_button.custom_minimum_size = Vector2(150, 40)
+	_back_button.pressed.connect(func() -> void:
+		closed.emit()
+	)
+	back_row.add_child(_back_button)
 
 
 func _make_fighter_button(character, side: String) -> Button:

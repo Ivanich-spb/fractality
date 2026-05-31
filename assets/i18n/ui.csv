@@ -108,6 +108,7 @@ DESTINY_TITLE,Choose your destiny,Выбери судьбу
 DESTINY_SIDE_X,Side X,Сторона X
 DESTINY_SIDE_O,Side O,Сторона O
 DESTINY_HINT,Pick your fighter,Выбери бойца
+DESTINY_BACK,Back to menu,Назад в меню
 TOURNAMENT_OPEN_BUTTON,Tournament,Турнир
 TOURNAMENT_NEXT_OPPONENT,Next opponent: {name},Следующий: {name}
 TOURNAMENT_VICTORY,Tournament complete!,Турнир пройден!
