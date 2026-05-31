@@ -30,6 +30,8 @@ var _finisher_kind: String = ""
 var _accent_color: Color = Color("#f7f1de")
 var _state_text: String = ""
 var _motion_tween: Tween = null
+## Правый игрок (символ O) зеркалится, чтобы смотреть к центру/доске.
+var _sprite_flipped: bool = false
 
 
 func _ready() -> void:
@@ -43,6 +45,9 @@ func set_character(character, player_symbol: String) -> void:
 	_last_character = character
 	_symbol_label.text = player_symbol
 	_portrait_label.text = player_symbol
+	# O — правая сторона versus-layout: зеркалим, чтобы боец смотрел к доске.
+	_sprite_flipped = player_symbol == "O"
+	_apply_sprite_flip()
 
 	if character == null:
 		_name_label.text = tr("UI_FIGHTER_UNKNOWN")
@@ -499,8 +504,22 @@ func _set_portrait_texture(path: String) -> void:
 	_portrait_label.visible = texture == null
 
 
+func get_sprite_flip_for_test() -> bool:
+	_ensure_layout()
+	return _portrait_strip.flip_h
+
+
+## Зеркалит спрайт/портрет по стороне игрока (flip_h сохраняется при load_strip).
+func _apply_sprite_flip() -> void:
+	if _portrait_strip != null:
+		_portrait_strip.flip_h = _sprite_flipped
+	if _portrait_texture != null:
+		_portrait_texture.flip_h = _sprite_flipped
+
+
 func _refresh_sprite_state() -> void:
 	_ensure_layout()
+	_apply_sprite_flip()
 	if _last_character == null:
 		_portrait_strip.clear_strip()
 		_set_portrait_texture("")
