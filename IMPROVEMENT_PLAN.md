@@ -12,6 +12,23 @@
 (коммиты `15fc310`…`af559ff`, merge `84d32ae`): устранены C1, C5, C6.
 Полный прогон GUT — 166/166 зелёных. Остальные пункты ещё открыты.
 
+**Прогресс (обновлено 2026-05-31):** все P0-блокеры релиза закрыты —
+подробности в `docs/superpowers/specs/2026-05-31-mvp-release-readiness.md`.
+- **C3 (ростер):** фактически закрыт — все 4 бойца (Scorched Paw, Sub-Furro,
+  Raithunder, Shawmancer) имеют подключённые спрайты, аудио, finisher/marks/
+  victim-states (MVP-качество).
+- **C2 (тесты UI):** существенно закрыт — GUT-сьют вырос до 277 зелёных,
+  UI-слой (game_screen, fractality_flow, panels, board/cell, menu) покрыт.
+- **A1 / материалы первого впечатления:** cover есть, добавлены реальные
+  геймплейные скриншоты и killer finisher-GIF (`promo/shipping/gameplay/`,
+  записаны через `tools/web_smoke/play_smoke.mjs` и `record_finisher.mjs`).
+- **Размер web-билда:** `index.pck` ужат 56→14 МБ (исключены `source_sheets`).
+- **Onboarding в браузере:** проверен автотестом `play_smoke` (первая партия,
+  ходы, ответы AI, hint-переходы, 0 ошибок).
+
+Остаётся (P1+): C4 (длина партии), финальный art/audio pass, volume-слайдер/
+пауза, C7 (`--dry-run`), отзыв засвеченного ElevenLabs-ключа.
+
 ---
 
 ## 1. Краткое резюме
