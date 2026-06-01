@@ -38,19 +38,16 @@ func _run() -> void:
 		await _wait(step_seconds * 3.0)
 		if not _ok():
 			return
-		# Авто-вводим весь паттерн Fractality → success → character-specific finisher.
+		# Быстро авто-вводим весь паттерн Fractality → success → finisher.
 		if _screen.is_fractality_active():
 			for target: Vector2i in _screen.get_fractality_targets_for_test():
 				if not _ok():
 					return
 				_screen.handle_fractality_cell_selected(target.x, target.y)
-				await _wait(step_seconds * 0.4)
-		await _wait(step_seconds * 5.0)
-		if not _ok():
-			return
-		if _screen.is_finisher_playing():
-			_screen.finish_finisher_for_test()
-		await _wait(step_seconds * 4.0)
+				await _wait(step_seconds * 0.18)
+		# Не форсируем завершение: даём character-specific finisher проиграться
+		# естественно и побыть на экране (это и есть killer-момент для GIF).
+		await _wait(step_seconds * 9.0)
 		# Чередуем победителя: Scorched Paw (X) и Sub-Furro (O) показывают разные finisher.
 		winner = BoardLogic.PLAYER2 if winner == BoardLogic.PLAYER1 else BoardLogic.PLAYER1
 

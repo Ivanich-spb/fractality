@@ -57,6 +57,9 @@ func _demo_request() -> String:
 func _launch_finisher_demo() -> void:
 	_audio.stop_music(self)
 	var screen: Control = GameScreenScene.instantiate()
+	# Showcase-тайминги: короче win-beat, дольше виден finisher payoff.
+	screen.win_beat_delay = 1.0
+	screen.finisher_result_delay = 2.2
 	add_child(screen)
 	_finisher_demo = FinisherDemoScript.new()
 	screen.add_child(_finisher_demo)

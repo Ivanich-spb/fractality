@@ -2166,12 +2166,12 @@ func test_finisher_demo_drives_match_to_fractality_finisher() -> void:
 	screen.add_child(demo)
 	demo.start(screen)
 
-	# Демо форсит победу и авто-успех Fractality → должен дойти до finisher/Fractality.
+	# Демо форсит победу и авто-успех Fractality → должен реально дойти до finisher.
 	var reached: bool = await wait_until(
-		func() -> bool: return screen.is_fractality_active() or screen.is_finisher_playing(), 4.0)
+		func() -> bool: return screen.is_finisher_playing(), 6.0)
 	demo.stop()
 
-	assert_true(reached, "Демо доводит партию до Fractality/finisher для записи GIF")
+	assert_true(reached, "Демо доводит партию до character-specific finisher для записи GIF")
 
 
 func test_splash_demo_mode_launches_finisher_demo() -> void:
