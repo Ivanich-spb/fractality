@@ -16,8 +16,8 @@ Keep one row per asset before committing or publishing it. If an asset is tempor
 | Sub-Zero finisher placeholders | `assets/sprites/finishers/sub_zero/*.png` | pixel-art bitmap | deterministic project script | project-owned MVP placeholder | internal/playable placeholder | Original ice/slip payoff frames, no external source. |
 | Draw scene placeholders | `assets/sprites/draw_scene/*.png` | pixel-art bitmap | deterministic project script | project-owned MVP placeholder | internal/playable placeholder | Disco ball, bowls, and milk-break cats for draw payoff. |
 | Cover image | TBD | bitmap | TBD | TBD | TBD | Add imagegen/source notes before upload. |
-| Gameplay screenshot 1 | TBD | screenshot | recorded from game build | project-owned | TBD | Must show real gameplay. |
-| Gameplay GIF 1 | TBD | GIF/video | recorded from game build | project-owned | TBD | Must show real gameplay. |
+| Gameplay screenshots 1-3 | `promo/shipping/gameplay/gameplay-{menu,match-start,match-played}.png` | screenshot | recorded from web build via `tools/web_smoke/play_smoke.mjs` | project-owned | baseline, заменяемый | Real gameplay из собранного web-билда (versus-меню, старт партии, ход игры). Killer finisher-кадр пока не записан. |
+| Gameplay GIF 1 | `promo/shipping/gameplay/gameplay.gif` | GIF/video | recorded from web build via `play_smoke.mjs` + ffmpeg | project-owned | baseline, заменяемый | Живая партия (ходы + AI). Killer finisher-GIF требует ручной записи или demo-режима. |
 | UI sound pack | TBD | audio | TBD, possible ElevenLabs | TBD | TBD | No API keys in repo. |
 
 ## AI Disclosure Rule
