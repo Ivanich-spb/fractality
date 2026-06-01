@@ -2151,3 +2151,34 @@ func test_main_menu_places_modes_above_settings() -> void:
 		"Tournament стоит выше выбора сложности")
 	assert_lt(menu.get_quest_menu_index_for_test(), menu.get_difficulty_menu_index_for_test(),
 		"Quest стоит выше выбора сложности")
+
+
+func test_finisher_demo_drives_match_to_fractality_finisher() -> void:
+	var FinisherDemoScript = load("res://scripts/ui/finisher_demo.gd")
+	var screen: Control = GameScreen.new()
+	screen.win_beat_delay = 0.0
+	screen.finisher_result_delay = 0.01
+	_track_child(screen)
+	await wait_process_frames(1)
+
+	var demo = FinisherDemoScript.new()
+	demo.step_seconds = 0.02
+	screen.add_child(demo)
+	demo.start(screen)
+
+	# Демо форсит победу и авто-успех Fractality → должен реально дойти до finisher.
+	var reached: bool = await wait_until(
+		func() -> bool: return screen.is_finisher_playing(), 6.0)
+	demo.stop()
+
+	assert_true(reached, "Демо доводит партию до character-specific finisher для записи GIF")
+
+
+func test_splash_demo_mode_launches_finisher_demo() -> void:
+	var splash: Control = StartupSplash.new()
+	splash.set_demo_override_for_test("finisher")
+	_track_child(splash)
+	await wait_process_frames(2)
+
+	assert_true(splash.is_demo_running_for_test(),
+		"?demo=finisher запускает finisher-демо вместо обычного splash→menu")
