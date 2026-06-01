@@ -75,7 +75,8 @@ const webm = files.filter(f => f.endsWith(".webm")).sort().pop();
 if (webm) {
   const gif = path.join(outDir, "gameplay.gif");
   await new Promise((resolve) => {
-    execFile("ffmpeg", ["-y", "-i", path.join(outDir, webm),
+    // -ss 11: пропускаем Godot boot + splash skip, чтобы GIF начинался с игры.
+    execFile("ffmpeg", ["-y", "-ss", "11", "-i", path.join(outDir, webm),
       "-vf", "fps=12,scale=480:-1:flags=lanczos", gif],
       (err) => { console.log(err ? "ffmpeg gif skipped: " + err.message : "gif: " + gif); resolve(); });
   });
