@@ -59,7 +59,7 @@
 - Создать Web export preset с single-threaded/no-threads export и `index.html` entrypoint. Статус: done.
 - Экспортировать Web build, проверить запуск локально и в браузере. Статус: done.
 - Добавить first-run polish: короткие EN/RU hints, причины невалидных кликов, визуальные состояния доступности досок. Статус: done.
-- Подготовить cover image, минимум 3 скриншота/GIF и краткое описание без прямого упоминания Mortal Kombat.
+- Подготовить cover image, минимум 3 скриншота/GIF и краткое описание без прямого упоминания Mortal Kombat. Статус: done — cover в `promo/shipping/`, реальные геймплейные скриншоты и killer finisher-GIF в `promo/shipping/gameplay/`.
 - Сначала использовать Draft/Restricted page, публично публиковать только после полировки первого впечатления.
 
 ## Phase 5 — Roster Expansion и Polish
@@ -74,10 +74,10 @@
 - Добавить gameplay polish: возврат `match -> menu`, result hints, понятные ability result hints и объяснение `Freeze -> choose any`. Статус: done.
 - Пересобрать матчевый UI в versus layout: кото-панели игроков по бокам, доска в центре, подсказки и действия снизу. Статус: done.
 - Добавить первые MVP-портреты кото-бойцов, UI-only feedback на ход/ability/AI-turn/result и source notes для generated assets. Статус: done.
-- Расширить ростер после вертикального среза, не раньше.
-- Добавить новые способности по одной, через tests-first цикл.
-- Отполировать AI difficulty, animation timing, SFX mix и feedback на ходах.
-- Добавить настройки громкости, выбор языка, перезапуск партии, паузу и минимальный onboarding.
+- Расширить ростер после вертикального среза, не раньше. Статус: done — подключены все 4 бойца (Scorched Paw, Sub-Furro, Raithunder, Shawmancer) со спрайтами, аудио, finisher/marks/victim-states (MVP-качество).
+- Добавить новые способности по одной, через tests-first цикл. Статус: done для 4 способностей (Freeze, Spear, Lightning Line, Soul Erase).
+- Отполировать AI difficulty, animation timing, SFX mix и feedback на ходах. Статус: частично (AI difficulty + feedback done; SFX mix/тайминги дорабатываются).
+- Добавить настройки громкости, выбор языка, перезапуск партии, паузу и минимальный onboarding. Статус: язык/restart/onboarding done; volume-слайдер и пауза остаются.
 - Подготовить публичные имена, финальный roster copy и страницу itch.io.
 
 ## Phase 6 — Killer Juice: Animated Identity и Fractality
