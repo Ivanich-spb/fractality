@@ -4,6 +4,8 @@ extends Control
 ## Короткая стартовая заставка перед главным меню.
 
 const MainMenuScene := preload("res://scenes/ui/main_menu.tscn")
+const GameScreenScene := preload("res://scenes/game/game_screen.tscn")
+const FinisherDemoScript := preload("res://scripts/ui/finisher_demo.gd")
 const MatchAudioBridgeScript := preload("res://scripts/ui/match_audio_bridge.gd")
 
 const EMBLEM_PATH := "res://assets/sprites/branding/fractality_cat_emblem.png"
@@ -25,11 +27,48 @@ var _run_id: int = 0
 var _finished: bool = false
 var _opened_menu: Control
 var _wordmark_final_y: float = 0.0
+var _demo_override: String = ""
+var _finisher_demo
 
 
 func _ready() -> void:
 	_ensure_layout()
+	# Скрытый demo-режим записи finisher-GIF (?demo=finisher) — обычный flow не трогает.
+	if _demo_request() == "finisher":
+		_launch_finisher_demo()
+		return
 	_begin_sequence()
+
+
+## Источник demo-флага: override (тест) → web query string → cmdline user args.
+func _demo_request() -> String:
+	if not _demo_override.is_empty():
+		return _demo_override
+	if OS.has_feature("web"):
+		var search = JavaScriptBridge.eval("window.location.search", true)
+		if typeof(search) == TYPE_STRING and "demo=finisher" in search:
+			return "finisher"
+	for arg: String in OS.get_cmdline_user_args():
+		if "demo=finisher" in arg:
+			return "finisher"
+	return ""
+
+
+func _launch_finisher_demo() -> void:
+	_audio.stop_music(self)
+	var screen: Control = GameScreenScene.instantiate()
+	add_child(screen)
+	_finisher_demo = FinisherDemoScript.new()
+	screen.add_child(_finisher_demo)
+	_finisher_demo.start(screen)
+
+
+func set_demo_override_for_test(value: String) -> void:
+	_demo_override = value
+
+
+func is_demo_running_for_test() -> bool:
+	return _finisher_demo != null and is_instance_valid(_finisher_demo) and _finisher_demo.is_running()
 
 
 func _notification(what: int) -> void:
