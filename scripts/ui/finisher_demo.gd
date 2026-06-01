@@ -38,13 +38,13 @@ func _run() -> void:
 		await _wait(step_seconds * 3.0)
 		if not _ok():
 			return
-		# Быстро авто-вводим весь паттерн Fractality → success → finisher.
+		# Мгновенно решаем весь паттерн Fractality → success → finisher. Медленный
+		# solving не нужен в killer-GIF: акцент на payoff (FRACTALITY + расправа).
 		if _screen.is_fractality_active():
 			for target: Vector2i in _screen.get_fractality_targets_for_test():
 				if not _ok():
 					return
 				_screen.handle_fractality_cell_selected(target.x, target.y)
-				await _wait(step_seconds * 0.18)
 		# Не форсируем завершение: даём character-specific finisher проиграться
 		# естественно и побыть на экране (это и есть killer-момент для GIF).
 		await _wait(step_seconds * 9.0)
