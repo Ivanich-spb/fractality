@@ -19,6 +19,8 @@ Keep one row per asset before committing or publishing it. If an asset is tempor
 | Gameplay screenshots 1-3 | `promo/shipping/gameplay/gameplay-{menu,match-start,match-played}.png` | screenshot | recorded from web build via `tools/web_smoke/play_smoke.mjs` | project-owned | baseline, заменяемый | Real gameplay из собранного web-билда (versus-меню, старт партии, ход игры). Killer finisher-кадр пока не записан. |
 | Gameplay GIF 1 | `promo/shipping/gameplay/gameplay.gif` | GIF/video | recorded from web build via `play_smoke.mjs` + ffmpeg | project-owned | baseline, заменяемый | Живая партия (ходы + AI). |
 | Finisher GIF | `promo/shipping/gameplay/finisher.gif` | GIF/video | recorded from `?demo=finisher` demo mode via `record_finisher.mjs` + ffmpeg | project-owned | baseline, заменяемый | Победа + Fractality + character finisher, чередует Scorched Paw/Sub-Furro. Тайминги payoff можно докрутить под более «сочный» killer-кадр. |
+| itch theme: Background | `promo/shipping/itch-page-background.{png,jpg}` | bitmap 1920×1080 | imagegen (Codex), styled from finisher banner | AI-generated | itch page theme | Тёмный читаемый центр под текст, кото-пилоны + лава/лёд по краям. JPG для лёгкой загрузки. AI-assisted, оригинальный мотив. |
+| itch theme: Embed BG | `promo/shipping/itch-embed-bg.{png,jpg}` | bitmap 1920×1080 | imagegen (Codex), styled from finisher banner | AI-generated | itch page theme | Фон за игровым плеером: морда кота с горящими глазами сверху, арена с лавой, лёд в углах, тёмный центр под окно 960×540. AI-assisted, оригинальный мотив. |
 | UI sound pack | TBD | audio | TBD, possible ElevenLabs | TBD | TBD | No API keys in repo. |
 
 ## AI Disclosure Rule
