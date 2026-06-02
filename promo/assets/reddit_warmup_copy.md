@@ -55,7 +55,7 @@ Feedback I need:
 - Was the ability timing interesting or confusing?
 - Did you want a rematch?
 
-Playable in browser: [itch link]
+Playable in browser: https://kukuruzo.itch.io/fractality  ([прикрепить gameplay.gif])
 ```
 
 ## Release Post Draft
@@ -67,7 +67,7 @@ I released Fractality, a small browser tactics duel made in Godot.
 
 It is Ultimate Tic-Tac-Toe with cat fighters and once-per-match abilities. The goal was to keep matches short, make the board state readable, and add a fighting-game rhythm without turning it into a large project.
 
-Playable in browser: [itch link]
+Playable in browser: https://kukuruzo.itch.io/fractality  ([прикрепить gameplay.gif])
 ```
 
 ## Do Not Post
