@@ -21,6 +21,7 @@ Keep one row per asset before committing or publishing it. If an asset is tempor
 | Finisher GIF | `promo/shipping/gameplay/finisher.gif` | GIF/video | recorded from `?demo=finisher` demo mode via `record_finisher.mjs` + ffmpeg | project-owned | baseline, заменяемый | Победа + Fractality + character finisher, чередует Scorched Paw/Sub-Furro. Тайминги payoff можно докрутить под более «сочный» killer-кадр. |
 | itch theme: Background | `promo/shipping/itch-page-background.{png,jpg}` | bitmap 1920×1080 | imagegen (Codex), styled from finisher banner | AI-generated | itch page theme | Тёмный читаемый центр под текст, кото-пилоны + лава/лёд по краям. JPG для лёгкой загрузки. AI-assisted, оригинальный мотив. |
 | itch theme: Embed BG | `promo/shipping/itch-embed-bg.{png,jpg}` | bitmap 1920×1080 | imagegen (Codex), styled from finisher banner | AI-generated | itch page theme | Фон за игровым плеером: морда кота с горящими глазами сверху, арена с лавой, лёд в углах, тёмный центр под окно 960×540. AI-assisted, оригинальный мотив. |
+| Fighter cards ×4 | `promo/shipping/spotlight_{scorched_paw,sub_furro,raithunder,shawmancer}.{png,jpg}` | bitmap 1024×1536 | imagegen (Codex); raithunder/shawmancer styled from scorched_paw/sub_furro cards | AI-generated | promo galleries | Вертикальные карточки бойцов (имя + способность). Комплект из 4 для галерей/тредов. JPG — лёгкие для соцсетей. AI-assisted, оригинальные коты. |
 | UI sound pack | TBD | audio | TBD, possible ElevenLabs | TBD | TBD | No API keys in repo. |
 
 ## AI Disclosure Rule
