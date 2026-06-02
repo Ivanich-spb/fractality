@@ -19,8 +19,8 @@ The current focus is first-minute readability: active board, invalid moves, and 
 
 I’d appreciate feedback on the UI/readability side, especially in a small 16:9 browser viewport.
 
-[GIF]
-[itch link if links are allowed]
+[прикрепить gameplay.gif]
+https://kukuruzo.itch.io/fractality  (если ссылки разрешены каналом)
 ```
 
 Shorter variant:
@@ -30,7 +30,7 @@ Testing a Godot HTML5 tactics prototype: Ultimate Tic-Tac-Toe, but cat fighters 
 
 Main question: is the active board readable fast enough?
 
-[GIF]
+[прикрепить gameplay.gif]
 ```
 
 ## Discord — Indie Showcase / Playtest
@@ -46,9 +46,9 @@ I’m looking for playtest feedback on:
 - whether the ability layer makes you want a rematch.
 
 Playable in browser:
-[itch link]
+https://kukuruzo.itch.io/fractality
 
-[GIF]
+[прикрепить gameplay.gif]
 ```
 
 ## Discord — Progress Update
@@ -60,7 +60,7 @@ The design goal is a one-screen tactics game that feels like an arcade duel: fas
 
 Current feedback ask: does the ability targeting read clearly from the GIF?
 
-[GIF]
+[прикрепить finisher.gif]
 ```
 
 ## itch.io Devlog — MVP Playtest
@@ -104,21 +104,21 @@ Feedback on clarity, pacing and replayability is welcome.
 
 ```text
 Заголовок:
-Делаю браузерную тактическую игру на Godot: кото-бойцы и Ultimate Tic-Tac-Toe
+Выложил браузерную тактическую игру на Godot: кото-бойцы и Ultimate Tic-Tac-Toe
 
 Текст:
-Собираю Fractality — короткую браузерную тактическую дуэль на Godot.
+Выложил в браузер Fractality — короткую тактическую дуэль на Godot.
 
-Основа — Ultimate Tic-Tac-Toe: ход в маленькую клетку отправляет соперника в соответствующую большую доску. Сверху добавлен слой кото-бойцов: у каждого персонажа есть одна способность за матч, которая может сломать правило в нужный момент.
+Основа — Ultimate Tic-Tac-Toe: ход в маленькую клетку отправляет соперника в соответствующую большую доску. Сверху — слой кото-бойцов: у каждого из 4 персонажей одна суперспособность за матч, которая ломает правило в нужный момент (перенаправить соперника, заморозить доску, стереть ряд, удалить символ). Есть PvP, игра против ИИ (4 сложности), турнир и Fractality-добивание после победы.
 
-Сейчас цель не “больше контента”, а понятный первый запуск:
+Сейчас это ранняя версия, и мне важен понятный первый запуск:
 - видно ли, куда можно ходить;
 - понятно ли, почему ход запрещён;
 - интересно ли использовать способность;
 - хочется ли реванша.
 
-[GIF]
-[itch link]
+[прикрепить finisher.gif]
+https://kukuruzo.itch.io/fractality
 ```
 
 ## GameDev.ru — Feedback Thread RU
@@ -128,9 +128,9 @@ Feedback on clarity, pacing and replayability is welcome.
 Fractality — браузерная тактическая дуэль на Godot
 
 Текст:
-Делаю небольшой HTML5-проект на Godot: тактическая дуэль кото-бойцов на основе Ultimate Tic-Tac-Toe.
+Выложил небольшой HTML5-проект на Godot: тактическая дуэль кото-бойцов на основе Ultimate Tic-Tac-Toe. 4 бойца со способностями, PvP, ИИ на 4 сложности, турнир.
 
-Игра сейчас в MVP/прототипе. Нужен фидбек не по “контента мало”, а по базовым вещам:
+Игра сейчас в ранней версии. Нужен фидбек не по “контента мало”, а по базовым вещам:
 
 - понятно ли правило активной доски;
 - читается ли UI;
@@ -139,7 +139,7 @@ Fractality — браузерная тактическая дуэль на Godot
 - есть ли смысл развивать визуал/звук дальше.
 
 Ссылка:
-[itch link]
+https://kukuruzo.itch.io/fractality
 
 Буду благодарен за прямую критику по первому впечатлению.
 ```
@@ -161,25 +161,25 @@ Current goals:
 - make character abilities feel tactical rather than random;
 - keep the browser build fast and short.
 
-I’ll use this thread for progress updates, UI experiments, playtest notes and release prep.
+I’ll use this thread for progress updates, UI experiments, playtest notes and post-release content.
 
-[GIF]
-[itch link when public/playtest-ready]
+[прикрепить gameplay.gif]
+Playable now: https://kukuruzo.itch.io/fractality
 ```
 
 ## IndieDB — News Draft
 
 ```text
 Title:
-Fractality browser MVP is now playable
+Fractality is now playable in the browser
 
 Body:
-Fractality is a small browser tactics duel made in Godot. Two cat fighters battle across a 9-board Ultimate Tic-Tac-Toe grid, using once-per-match abilities to redirect, freeze, erase or reshape the board state.
+Fractality is a small browser tactics duel made in Godot. Cat fighters battle across a 9-board Ultimate Tic-Tac-Toe grid; choose from four fighters, each with a once-per-match ability — redirect the opponent, freeze a board, clear a row, or erase a symbol. Includes local PvP, VS AI (four difficulty levels), a tournament gauntlet, and a Fractality finisher after every win.
 
-The current MVP focuses on fast matches, readable tactical choices and arcade-style presentation.
+This early release focuses on fast matches, readable tactical choices and arcade-style presentation.
 
 Playable browser build:
-[itch link]
+https://kukuruzo.itch.io/fractality
 ```
 
 ## Alpha Beta Gamer — Submission Copy
@@ -187,15 +187,15 @@ Playable browser build:
 ```text
 Fractality is a short browser tactics duel made in Godot.
 
-It takes Ultimate Tic-Tac-Toe and frames it as a cat-fighter arcade match: every move sends the opponent to a target board, while each fighter has one once-per-match ability that can bend that rule.
+It takes Ultimate Tic-Tac-Toe and frames it as a cat-fighter arcade match: every move sends the opponent to a target board, while each of the four fighters has one once-per-match ability that can bend that rule. Local PvP, VS AI (four difficulties), tournament mode, and a Fractality finisher after a win.
 
-The MVP is playable in browser and I’m looking for feedback on first-minute clarity, match pacing and replayability.
+It’s playable in browser now and I’m looking for feedback on first-minute clarity, match pacing and replayability.
 
 Playable link:
-[itch link]
+https://kukuruzo.itch.io/fractality
 
 Screens/GIF:
-[links]
+promo/shipping/gameplay/finisher.gif, gameplay-menu.png, gameplay-match-played.png
 ```
 
 ## Games Press — Release Note Draft
@@ -210,7 +210,7 @@ Fractality, a small Godot-made browser tactics game, is now playable on itch.io.
 The game combines Ultimate Tic-Tac-Toe board control with cat-fighter abilities. Each match plays out across nine smaller boards, and each character can bend the rules once per match with a signature ability.
 
 Play Fractality:
-[itch link]
+https://kukuruzo.itch.io/fractality
 
 Press kit:
 [press kit link]

@@ -29,13 +29,13 @@ The funny part of Ultimate Tic-Tac-Toe is that every move is also a threat about
 ```text
 Fractality is out on itch.io: a short browser tactics duel where cat fighters bend Ultimate Tic-Tac-Toe rules with once-per-match abilities.
 
-[itch link]
+https://kukuruzo.itch.io/fractality  ([прикрепить finisher.gif])
 ```
 
 ```text
 Released my small Godot HTML5 game today. Fast tactics, cat fighters, and one fractal board that keeps getting meaner.
 
-[itch link]
+https://kukuruzo.itch.io/fractality  ([прикрепить finisher.gif])
 ```
 
 ## Visual Caption Ideas
