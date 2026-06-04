@@ -160,22 +160,31 @@ Play it: https://kukuruzo.itch.io/fractality
 7. **Post**.
 
 ### 4.3. r/indiegames — «смотрите, как круто» (showcase)
-Картинка: **finisher.gif** + 4 карточки.
-1. `https://www.reddit.com/r/indiegames/` → **Rules**.
-2. **Create Post** → community **r/indiegames** → вкладка **Images & Video**.
-3. **Title:**
+⚠️ **Важно: r/indiegames НЕ принимает прямую ссылку на itch app page.** По их правилам пост должен быть **ссылкой на геймплей-видео/гифку (imgur / gfycat / youtube)**, а ссылку на игру кладут **в комментарий**. Нативная загрузка тоже может отклониться автомодератором — поэтому идём через **imgur-ссылку**.
+
+**Шаг A — залить геймплей на imgur (1 раз):**
+1. Открой `https://imgur.com/` → **New post** → перетащи файл `promo/shipping/gameplay/finisher.mp4` (или `finisher.gif`). Imgur сам сделает видео-плеер.
+2. После загрузки открой пост и **скопируй ссылку** вида `https://imgur.com/xxxxxx` (кнопка Share/Copy link). Это твоя «gameplay link».
+
+**Шаг B — пост на r/indiegames:**
+1. `https://www.reddit.com/r/indiegames/` → прочитать **Rules** (там и сказано про imgur/gfycat/youtube).
+2. **Create Post** → community **r/indiegames** → вкладка **Link**.
+3. **URL:** вставить **imgur-ссылку** из шага A (НЕ itch!).
+4. **Title:**
    ```
    Fractality — cat fighters bending Ultimate Tic-Tac-Toe rules in a browser tactics duel
    ```
-4. **Upload по порядку** (галерея): `finisher.gif`, затем `spotlight_scorched_paw.jpg`, `spotlight_sub_furro.jpg`, `spotlight_raithunder.jpg`, `spotlight_shawmancer.jpg`.
 5. **Add flair** → `Video` / `Promotion`.
 6. **Post**.
-7. **Первым комментарием:**
+7. **Первым комментарием** (вот тут уже можно itch-ссылку и карточки):
    ```
    Four cat fighters, each with one rule-bending ability per match (redirect / freeze / clear a row / erase). Win the board, then race a short timer for a character-specific Fractality finisher.
 
    Playable in browser: https://kukuruzo.itch.io/fractality
    ```
+
+> Альтернатива — **self-post (вкладка Text)**: Title + в тело вставить imgur-ссылку на геймплей + itch-ссылку + описание (это «more detailed post with several links» из правил саба). Тоже разрешено.
+> То же правило (видео-линк в посте, app-ссылка в комментах) часто действует и на других showcase-сабах — если пост отклонили, читай авто-ответ модератора, он прямо пишет, что им нужно.
 
 ---
 
