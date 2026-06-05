@@ -105,3 +105,9 @@ On top of that sits an arcade **cat-fighter** layer — four fighters, each with
 ## Notes
 
 Some promotional images and placeholder audio are AI-assisted; final assets are being reworked. No franchise names, logos, or characters are used — Fractality's cats, silhouettes, and lore are original.
+
+## License
+
+- **Source code** — [MIT](LICENSE).
+- **Art, audio, character designs and the *Fractality* brand** — © 2026 Ivanich-spb, all rights reserved (not covered by MIT).
+- The vendored [GUT](addons/gut/) test framework uses its own license.
